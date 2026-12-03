@@ -8,14 +8,14 @@
 .painted-plane[data-plane="sky"] { filter: brightness(var(--light-sky)) saturate(var(--light-saturation)); }
 .painted-plane[data-plane="far"] { filter: brightness(var(--light-far)) saturate(var(--light-saturation)); }
 .painted-plane[data-plane="near"] { filter: brightness(var(--light-near)) saturate(var(--light-saturation)); }
-.painted-window::after { content: ""; position: absolute; inset: 0; background: var(--hour-overlay); opacity: var(--hour-overlay-opacity); }
+.painted-window::after { content: ""; position: absolute; inset: 0; background: var(--hour-overlay); opacity: var(--hour-overlay-opacity); mix-blend-mode: var(--hour-blend, normal); }
 /* One restrained grade per hour, preserving the painting's existing hues. */
-[data-hour="dawn"] { --light-sky: 1.06; --light-far: 1; --light-mid: .9; --light-near: .78; --light-saturation: .88; --hour-overlay: linear-gradient(155deg, var(--accent-ground), transparent 75%); --hour-overlay-opacity: .25; }
+[data-hour="dawn"] { --light-sky: 1.02; --light-far: .98; --light-mid: .9; --light-near: .8; --light-saturation: .92; --hour-overlay: linear-gradient(175deg, var(--earth-400), var(--paper-50) 45%, transparent 85%); --hour-overlay-opacity: .5; --hour-blend: soft-light; }
 [data-hour="morning"] { --light-sky: 1.08; --light-far: 1.04; --light-mid: 1; --light-near: .94; --light-saturation: .98; --hour-overlay: linear-gradient(155deg, var(--text-on-art), transparent 75%); --hour-overlay-opacity: .09; }
 [data-hour="midday"] { --light-sky: 1.06; --light-far: 1.03; --light-mid: 1; --light-near: .98; --light-saturation: 1; --hour-overlay: linear-gradient(to top, var(--bg-canvas), transparent 75%); --hour-overlay-opacity: .06; }
 [data-hour="afternoon"] { --light-sky: 1; --light-far: .98; --light-mid: .9; --light-near: .8; --light-saturation: .94; --hour-overlay: linear-gradient(135deg, var(--accent-ground), transparent 75%); --hour-overlay-opacity: .14; }
-[data-hour="dusk"] { --light-sky: .9; --light-far: .84; --light-mid: .69; --light-near: .48; --light-saturation: .8; --hour-overlay: linear-gradient(160deg, var(--accent-ground), transparent 75%); --hour-overlay-opacity: .32; }
-[data-hour="night"] { --light-sky: .57; --light-far: .48; --light-mid: .35; --light-near: .22; --light-saturation: .65; --hour-overlay: linear-gradient(to top, var(--bg-canvas), transparent 75%); --hour-overlay-opacity: .35; }
+[data-hour="dusk"] { --light-sky: .96; --light-far: .82; --light-mid: .64; --light-near: .44; --light-saturation: .85; --hour-overlay: linear-gradient(175deg, var(--earth-400) 0%, var(--art-september-far) 45%, var(--ink-950) 100%); --hour-overlay-opacity: .6; --hour-blend: multiply; }
+[data-hour="night"] { --light-sky: .78; --light-far: .62; --light-mid: .46; --light-near: .3; --light-saturation: .6; --hour-overlay: linear-gradient(180deg, var(--art-june-far), var(--art-september-far) 60%, var(--ink-950)); --hour-overlay-opacity: .78; --hour-blend: multiply; }
 @media (max-width: 768px) {
   .painted-art { --art-ratio: 0.462085 !important; }
   .painted-plane { --travel-x: var(--phone-travel-x); }
