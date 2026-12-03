@@ -20,5 +20,31 @@
     "meadows",
     "meadows-lift",
     "salmon-ridge"
-  ]
+  ],
+  "homePlaces": {
+    "hero": {
+      "place": "mirror-lake",
+      "hour": "dawn"
+    },
+    "asheville-dispensary": {
+      "place": "meadows-lift",
+      "hour": "morning"
+    },
+    "vegavengers": {
+      "place": "ramona",
+      "hour": "midday"
+    },
+    "ghosted": {
+      "place": "bald-mountain",
+      "hour": "afternoon"
+    },
+    "contact": {
+      "place": "over-hood",
+      "hour": "dusk"
+    },
+    "footer": {
+      "place": "mirror-lake",
+      "hour": "night"
+    }
+  }
 }

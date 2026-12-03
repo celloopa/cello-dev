@@ -1,0 +1,17 @@
+{
+  "sky": {
+    "desktop": "/scenes/bald-mountain/painted-sky-desktop.webp",
+    "phone": "/scenes/bald-mountain/painted-sky-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "far": {
+    "desktop": "/scenes/bald-mountain/painted-far-desktop.webp",
+    "phone": "/scenes/bald-mountain/painted-far-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "near": {
+    "desktop": "/scenes/bald-mountain/painted-near-desktop.webp",
+    "phone": "/scenes/bald-mountain/painted-near-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  }
+}

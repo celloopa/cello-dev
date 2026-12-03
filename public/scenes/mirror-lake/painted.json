@@ -1,0 +1,22 @@
+{
+  "sky": {
+    "desktop": "/scenes/mirror-lake/painted-sky-desktop.webp",
+    "phone": "/scenes/mirror-lake/painted-sky-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "far": {
+    "desktop": "/scenes/mirror-lake/painted-far-desktop.webp",
+    "phone": "/scenes/mirror-lake/painted-far-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "mid": {
+    "desktop": "/scenes/mirror-lake/painted-mid-desktop.webp",
+    "phone": "/scenes/mirror-lake/painted-mid-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "near": {
+    "desktop": "/scenes/mirror-lake/painted-near-desktop.webp",
+    "phone": "/scenes/mirror-lake/painted-near-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  }
+}

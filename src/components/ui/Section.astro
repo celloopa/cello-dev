@@ -31,6 +31,7 @@ const Inner = contained ? "div" : Fragment;
 ---
 
 <section class:list={["section", className]} aria-labelledby={title ? titleId : undefined} {...rest}>
+  <slot name="background" />
   <Inner {...(contained ? { class: "container" } : {})}>
     {
       title && (

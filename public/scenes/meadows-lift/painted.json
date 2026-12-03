@@ -1,0 +1,22 @@
+{
+  "sky": {
+    "desktop": "/scenes/meadows-lift/painted-sky-desktop.webp",
+    "phone": "/scenes/meadows-lift/painted-sky-phone.webp",
+    "phoneCropRatio": 0.34652777777777777
+  },
+  "far": {
+    "desktop": "/scenes/meadows-lift/painted-far-desktop.webp",
+    "phone": "/scenes/meadows-lift/painted-far-phone.webp",
+    "phoneCropRatio": 0.34652777777777777
+  },
+  "lift": {
+    "desktop": "/scenes/meadows-lift/painted-lift-desktop.webp",
+    "phone": "/scenes/meadows-lift/painted-lift-phone.webp",
+    "phoneCropRatio": 0.34652777777777777
+  },
+  "terrain": {
+    "desktop": "/scenes/meadows-lift/painted-terrain-desktop.webp",
+    "phone": "/scenes/meadows-lift/painted-terrain-phone.webp",
+    "phoneCropRatio": 0.34652777777777777
+  }
+}

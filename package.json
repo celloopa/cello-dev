@@ -37,7 +37,6 @@
     "posthog-js": "^1.447.3",
     "qrcode": "^1.5.4",
     "svelte": "^5.57.2",
-    "three": "^0.186.1",
     "typescript": "^6.0.3"
   },
   "devDependencies": {

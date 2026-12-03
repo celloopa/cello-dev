@@ -1,8 +1,8 @@
 ---
-/* The home opening owns the only live 3D; the existing copy and work timeline stay HTML. */
+/* One painted day on the mountain; all copy remains HTML. */
 import { getCollection } from "astro:content";
 import SceneLayout from "@/layouts/SceneLayout.astro";
-import TerrainOpening from "@/components/TerrainOpening.astro";
+import PaintedPlace from "@/components/scene/PaintedPlace.astro";
 import Button from "@/components/ui/Button.astro";
 import ChapterRail from "@/components/scene/ChapterRail.astro";
 import WorkItem from "@/components/scene/WorkItem.astro";
@@ -10,10 +10,10 @@ import ArrowLink from "@/components/ui/ArrowLink.astro";
 import Section from "@/components/ui/Section.astro";
 import WorkWithMe from "@/components/WorkWithMe.astro";
 import { workWithMe } from "@/data/work-with-me";
-import { homeScene, homeSection, sceneForProject } from "@/lib/scene/pairing";
+import { homePlace } from "@/lib/scene/pairing";
 import { projectEyebrow } from "@/lib/project-label";
 
-const PLACE = homeScene(); // no-JS fallback from the shared hero slot
+const hero = homePlace("hero");
 
 const allProjects = await getCollection("projects");
 const HOME_ORDER = ["asheville-dispensary", "vegavengers", "ghosted"];
@@ -21,10 +21,6 @@ const featuredProjects = allProjects
   .filter((p) => p.data.featured && p.data.complete)
   // Owners first (CDEV-115 grill): the automation and the editors' site, then Ghosted.
   .sort((a, b) => HOME_ORDER.indexOf(a.id) - HOME_ORDER.indexOf(b.id));
-
-// the places behind the reading parts (backdrops): each case study's, then each section's
-const sections = { contact: homeSection("contact"), footer: homeSection("footer") };
-const backdrops = [...featuredProjects.map((p) => sceneForProject(p.id)), ...Object.values(sections)];
 
 const homeTitle = "Cello — Designer, Products & Prototypes";
 const homeDescription =
@@ -34,17 +30,16 @@ const homeDescription =
 <SceneLayout
   title={homeTitle}
   description={homeDescription}
-  place={PLACE}
-  backdrops={backdrops}
-  footerPlace={sections.footer}
-  guide
+  place={hero.place}
+  painted
+  footerPainting={homePlace("footer")}
 >
   <ChapterRail projects={featuredProjects.map(p => ({ slug: p.id, title: p.data.title }))} />
-  <TerrainOpening>
-  <section id="arrival" class="hero" aria-labelledby="hero-name" data-scene-hero>
+  <section id="arrival" class="hero painted-stop" aria-labelledby="hero-name" data-scene-hero>
+    <PaintedPlace {...hero} eager />
     <div class="hero-copy">
       <div class="hero-greeting">
-        <div class="hero-bubbles copy-scrim">
+        <div class="hero-bubbles">
           <h1 class="hero-name" id="hero-name">Hi, I’m Cello.</h1>
           <p class="hero-bubble hero-line">Tell me the thing your team redoes every week. I’ll build a tool that does it, and you still approve what goes out.</p>
         </div>
@@ -59,7 +54,6 @@ const homeDescription =
     </div>
 
   </section>
-  </TerrainOpening>
 
 
   <Section
@@ -84,7 +78,7 @@ const homeDescription =
               role={projectEyebrow(project.data)}
               slug={project.id}
               index={i}
-              place={sceneForProject(project.id)}
+              painting={homePlace(project.id as "asheville-dispensary" | "vegavengers" | "ghosted")}
             />
           ))
         }
@@ -93,17 +87,17 @@ const homeDescription =
   </Section>
 
   <Section
-    class="contact"
+    class="contact painted-stop"
     id="contact"
     title="Let’s Talk"
     titleId="contact-heading"
     intro={workWithMe.intro}
     data-scene-stop="Let’s Talk"
-    data-scene-backdrop={sections.contact}
   >
+      <PaintedPlace slot="background" {...homePlace("contact")} />
       <WorkWithMe source="home" extra={{ href: "/resume", label: "View résumé" }} />
   </Section>
-  <noscript><p class="container"><a href="/about/">About and How I Build →</a></p></noscript>
+  <noscript><p class="container home-fallback"><a href="/about/">About and How I Build →</a></p></noscript>
   <script is:inline>
     // URL fragments never reach the server. Keep historical section links usable.
     if (location.hash === "#about" || location.hash === "#how") location.replace("/about/" + location.hash);
@@ -116,159 +110,25 @@ const homeDescription =
 
 
 <style>
-  /* ---------- arrival: identity, role and the route to work, over the scene at once ---------- */
-  .hero {
-    position: relative;
-    overflow-x: clip; /* the copy scrim must not widen the page */
-    display: grid;
-    align-items: end;
-    justify-items: center;
-    min-height: calc(100svh - var(--scene-bar));
-    padding: var(--space-96) var(--space-96) var(--scene-copy-bottom);
-  }
-
-  /* Greeting on the left, the guide standing on his own to its right with his feet level with the
-     first route; the two smaller routes share a row underneath. */
-  .hero-copy {
-    display: grid;
-    grid-template-columns: minmax(0, 30rem) calc(var(--space-96) * 2 + var(--space-64));
-    grid-template-rows: auto auto auto auto;
-    column-gap: var(--space-96);
-    color: var(--text-on-art);
-  }
-
-  /* the shade's solid core reaches up past the name (its feathered top edge would sit on the name otherwise) */
-  .hero-bubbles::before { inset: -45% -10% -40%; }
-  /* The left feather would otherwise fall on the first route. The top stops in the gap above the
-     routes: the routes paint above the greeting, so a taller shade dimmed the last line of the
-     second bubble (screen audit 2026-11-13). The greeting's own shade already reaches down
-     behind the first route. */
-  .hero-routes::before { inset: -4% -8% -12% -25%; }
-  /* the controls and routes paint above the greeting's extended shade */
-  .hero-routes { position: relative; z-index: 3; }
-  .intro-controls { position: relative; z-index: 4; } /* above the routes' shade, which reaches up behind it */
-  /* Let the mountains breathe: on arrival the screen-wide ink is lighter and fades out toward the
-     top of the hero. The copy keeps its own local shade. */
-  :global(html:has(.chapter-rail):not(.scene-reading) .scene-atmos-arrive) { opacity: var(--hero-atmos, .4); -webkit-mask-image: linear-gradient(to top, black 20%, transparent 50%); mask-image: linear-gradient(to top, black 20%, transparent 50%); }
-  /* A tight ink halo also hugs each letter over snow and sky. */
-  .hero { --hero-halo: 0 0 var(--space-4) var(--bg-canvas), 0 0 var(--space-12) var(--bg-canvas), 0 0 var(--space-24) var(--bg-canvas); }
-  .hero-routes a { text-shadow: var(--hero-halo); }
-  /* thin text: only the soft outer halo, or the tight layer eats its strokes and it reads grey */
-  .intro-controls button { text-shadow: 0 0 var(--space-12) var(--bg-canvas), 0 0 var(--space-24) var(--bg-canvas); }
-  .hero-greeting { display: contents; }
-  /* The guide stands beside what he says: feet level with the bottom of the chat.
-     The negative top margin lets him rise above a short greeting without stretching its row. */
-  .hero-avatar { grid-column: 2; grid-row: 1 / 4; align-self: end; justify-self: end; margin-top: calc(var(--space-96) * -3); width: calc(var(--space-64) * 5); max-width: none; height: auto; /* wider than his column: he grows leftward into the gap, over the space above the pair */ position: relative; z-index: 2; pointer-events: none; transform-origin: 50% 100%; filter: drop-shadow(0 0 var(--space-8) var(--bg-muted)) drop-shadow(0 0 var(--space-24) var(--border-muted)); /* a soft light lifts his hair off the dark trees */ }
-  .hero-avatar, .hero-routes a { animation: none; }
-  .hero-bubbles { grid-column: 1; grid-row: 1; min-width: 0; }
-  .hero-bubble { max-width: 48ch; margin: 0 0 var(--space-8); padding: var(--space-12) var(--space-16); background: var(--bg-plate); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: var(--space-12); font-size: var(--type-ui); line-height: var(--leading-read); }
-  .message-row { display: grid; }
-  .message-copy, .message-visual { grid-area: 1 / 1; min-width: 0; }
-  .message-visual { display: none; }
-  .hero-routes { grid-column: 1 / -1; grid-row: 3 / 5; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; column-gap: var(--space-96); row-gap: 0; margin: var(--space-8) 0 var(--space-24); }
-  .hero-routes a { position: relative; display: grid; align-content: start; gap: var(--space-4); color: inherit; text-decoration: none; }
-  .hero-routes a::before { content: ""; position: absolute; inset: min(0px, calc(50% - var(--touch-target) / 2)); } /* a 44px tap area, same look */
-  .hero-routes a:first-child { grid-column: 1; }
-  /* spaced with a top margin rather than the subgrid's row spacing, which would be split onto the first route's row and lift it off the guide's feet */
-  .hero-routes a:nth-child(n + 2) { margin-top: var(--space-32); }
-  .hero-routes a:nth-child(2) { grid-area: 2 / 1; }
-  .hero-routes a:nth-child(3) { grid-area: 2 / 2; }
-  .hero-routes strong { text-decoration: underline; text-underline-offset: .25em; font-size: var(--type-ui); }
-  .hero-routes a:hover strong { color: var(--text-accent); }
-  .hero-routes a > span { font-size: var(--type-small); line-height: var(--leading-read); max-width: 48ch; }
-  /* the secondary pair: smaller, side by side */
-  .hero-routes a:not(:first-child) strong { font-size: var(--type-small); }
-  .hero-routes a:not(:first-child) > span { font-size: var(--type-label); }
-  /* The work heading, its slots and the links under them share the one scene frame and one left edge. */
-  .hero-name {
-    margin: 0 0 var(--space-12);
-    font-family: var(--font-title);
-    text-shadow: var(--hero-halo);
-    font-size: var(--type-page-title);
-    font-weight: var(--weight-semibold);
-    line-height: var(--leading-display);
-    letter-spacing: var(--track-tight);
-  }
-
-  .contact-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-12) var(--space-24);
-  }
-
-  /* ---------- reading: the content over the focused scene ---------- */
-  .work {
-    padding-block: var(--space-96) var(--space-64);
-  }
-
-  .work-list {
-    width: min(100% - 2 * var(--layout-frame-gutter), var(--layout-frame));
-    margin: var(--space-32) auto 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .view-all {
-    margin-top: var(--space-32);
-  }
-
-  .view-all-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-16) var(--space-32);
-  }
-
-  /* The chapter rail is fixed at the left from 900px up; every column here starts clear of it
-     (it covered the first letters of the work rows and Let’s Talk at 1024–1440; screen audit
-     2026-11-13). The clearance is the rail's inset, its stops at their 1.15 scale and one gap. */
-  @media (width >= 900px) {
-    .work, .contact { --rail-clearance: max(var(--layout-frame-gutter), calc(var(--space-16) * 2 + var(--touch-target) * 1.15)); }
-    .work :global(.container), .work-list, .contact :global(.container) { width: min(100% - 2 * var(--rail-clearance), var(--layout-frame)); }
-  }
-
-  .contact {
-    padding-block: var(--space-64);
-  }
-
-  .contact {
-    padding-bottom: var(--space-96);
-  }
-
-  .contact-actions {
-    margin-top: var(--space-24);
-  }
-
-  /* ---------- phones: the guide stands on the right, behind the greeting; the rail is in the top row ---------- */
+  .hero { display: grid; align-items: end; justify-items: center; min-height: calc(100svh - var(--scene-bar)); padding: var(--space-96) var(--layout-gutter) var(--space-64); }
+  .hero-copy { --bg-sign: var(--text-on-art); --text-sign: var(--text-inverse); position: relative; width: min(100%, 36rem); padding: var(--space-32); background: var(--bg-sign); color: var(--text-sign); border: var(--stroke-frame) solid var(--text-sign); border-radius: var(--space-4); transform: rotate(-1deg); }
+  .hero-copy::after { content: ""; position: absolute; z-index: -1; top: 100%; left: 16%; width: var(--space-12); height: var(--space-64); background: var(--accent-ground); border: var(--stroke-control) solid var(--text-sign); box-shadow: 22rem 0 0 var(--accent-ground); }
+  .hero-name { margin: 0 0 var(--space-12); font: var(--weight-semibold) var(--type-page-title) / var(--leading-display) var(--font-title); letter-spacing: var(--track-tight); }
+  .hero-line { max-width: 46ch; margin: 0; line-height: var(--leading-read); }
+  .hero-actions { display: grid; justify-items: start; gap: var(--space-12); margin-top: var(--space-24); }
+  .hero-quiet { display: flex; flex-wrap: wrap; gap: var(--space-24); }
+  .hero-quiet a { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; text-underline-offset: .25em; }
+  .work { padding: 0; }
+  .work :global(.section-head), .view-all-row, .contact :global(.container), .home-fallback { position: relative; padding: var(--space-32); background: var(--bg-plate); color: var(--text-primary); }
+  .work :global(.section-head) { padding-block: var(--space-48); }
+  .work-list { margin: 0; padding: 0; list-style: none; }
+  .view-all-row { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-32); padding-block: var(--space-32); }
+  .contact { min-height: 100svh; display: grid; align-items: center; padding-block: var(--space-96); }
   @media (width < 900px) {
-    /* the place caption would sit on the routes when the greeting runs long; the scene speaks for itself here */
-    :global(body:has(.chapter-rail) .place-label) { display: none; }
-    .hero {
-      justify-items: stretch;
-      padding: var(--space-96) var(--layout-gutter) var(--space-64);
-    }
-    /* clear the fixed top row, with room for the guide to rise above the name */
-    .hero-copy { grid-template-columns: minmax(0, 1fr) calc(var(--space-96) + var(--space-64)); column-gap: 0; margin-top: var(--space-48); }
-    .hero-bubbles { grid-column: 1 / -1; max-width: 100%; z-index: 2; }
-    /* he stands beside the whole greeting, feet on the first route's line, like desktop */
-    .hero-avatar { display: none; grid-row: 1 / 4; justify-self: end; z-index: 3; /* in front of the chat's corner, so his wave reads */ width: 100%; margin-top: calc(var(--space-96) * -2); }
-    /* titles only: the phone reads short */
-    .hero-routes a > span { display: none; }
-    /* a lighter, tighter shade (the letter halo carries more of the contrast here) */
-    .hero .copy-scrim::before { opacity: .7; }
-    .hero-bubbles::before { inset: -30% -6% -20%; }
-    .hero-routes::before { inset: -25% -6% -12% -12%; }
-    .intro-controls { grid-column: 1 / -1; }
-    /* one left-aligned column: the primary route, then the two smaller ones stacked */
-    .hero-routes { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: var(--space-16); margin: var(--space-32) 0 0; }
-    .hero-routes a:first-child { grid-column: 1 / -1; }
-    .hero-routes a:nth-child(n + 2) { grid-area: auto; margin-top: 0; }
+    .hero { padding-bottom: var(--space-48); }
+    .hero-copy { padding: var(--space-24); }
     .hero-name { font-size: var(--type-section-title); }
-    .hero-bubble { padding: var(--space-8) var(--space-12); font-size: var(--type-small); line-height: var(--leading-ui); }
-    .intro-controls { margin-bottom: 0; }
+    .hero-copy::after { left: 12%; box-shadow: 14rem 0 0 var(--accent-ground); }
+    .work :global(.section-head), .contact :global(.container) { padding: var(--space-24); }
   }
-  .hero-line { max-width: 34ch; }
-  .hero-actions { grid-column: 1 / -1; position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16) var(--space-24); margin-top: var(--space-24); }
-  .hero-quiet { display: flex; gap: var(--space-24); }
-  .hero-quiet a { white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--touch-target); color: inherit; text-shadow: var(--hero-halo); }
 </style>

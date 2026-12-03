@@ -1,0 +1,63 @@
+---
+import fs from "node:fs";
+import { loadScene } from "@/lib/scene/catalog";
+import library from "@/data/scene-library.json";
+import type { PlaceHour } from "@/lib/scene/pairing";
+import "@/styles/painted-place.css";
+interface Props { place: string; hour: PlaceHour; eager?: boolean; }
+const { place, hour, eager = false } = Astro.props;
+const scene = loadScene(place);
+const catalog = library.scenes.find(s => s.id === place)!;
+const delivery = JSON.parse(fs.readFileSync(`public/scenes/${place}/painted.json`, "utf8")) as Record<string, { desktop: string; phone: string; phoneCropRatio: number }>;
+const layers = scene.layers.map(layer => {
+  const entry = catalog.layers.find(l => l.name === layer.name) as { capSourcePx?: number[]; recommendedHorizontalSourcePx?: number; testedHorizontalSourcePx?: number };
+  const cap = entry.capSourcePx ?? (entry.recommendedHorizontalSourcePx !== undefined || entry.testedHorizontalSourcePx !== undefined ? [entry.recommendedHorizontalSourcePx ?? entry.testedHorizontalSourcePx ?? 0, 0] : layer.cap);
+  const x = Math.min(cap[0], layer.cap[0]);
+  const y = Math.min(cap[1], layer.cap[1]);
+  // Translation spends 60% of the bound. Uniform scale spends at most 40% at any edge.
+  // Horizontal-only cuts cannot scale safely: scaling would introduce untested vertical travel.
+  const scale = Math.min(x / scene.grid[0], y / scene.grid[1]) * .8;
+  const art = delivery[layer.name];
+  const style = `--travel-x:${x / scene.grid[0] * 60}%;--travel-y:${y / scene.grid[1] * 60}%;--phone-travel-x:${x / scene.grid[0] * 60 / art.phoneCropRatio}%;--plane-scale:${1 + scale};`;
+  return { ...layer, art, style };
+});
+---
+<div class="painted-place" data-painted-place={place} data-hour={hour} data-eager={eager || undefined} aria-hidden="true">
+  <div class="painted-window">
+    <div class="painted-art" style={`--art-ratio:${scene.layers[0].width / scene.layers[0].height}`}>
+      {eager ? layers.map(layer => <picture class="painted-plane" data-plane={layer.slot ?? (layer.name === "terrain" ? "mid" : layer.name === "wing" ? "near" : layer.name)} style={layer.style}>
+        <source media="(max-width: 768px)" srcset={layer.art.phone} />
+        <img src={layer.art.desktop} width={layer.width} height={layer.height} alt="" fetchpriority="high" decoding="async" />
+      </picture>) : <>
+        <template data-painted-layers>{layers.map(layer => <picture class="painted-plane" data-plane={layer.slot ?? (layer.name === "terrain" ? "mid" : layer.name === "wing" ? "near" : layer.name)} style={layer.style}>
+          <source media="(max-width: 768px)" srcset={layer.art.phone} />
+          <img src={layer.art.desktop} width={layer.width} height={layer.height} alt="" decoding="async" />
+        </picture>)}</template>
+        <noscript>{layers.map(layer => <picture class="painted-plane" data-plane={layer.slot ?? layer.name}>
+          <source media="(max-width: 768px)" srcset={layer.art.phone} />
+          <img src={layer.art.desktop} width={layer.width} height={layer.height} alt="" loading="lazy" decoding="async" />
+        </picture>)}</noscript>
+      </>}
+    </div>
+  </div>
+</div>
+<script>
+  // Loading only: scrolling and handoffs are entirely CSS. Inert templates make the
+  // hero the only scene requested at arrival, regardless of native lazy-load distance.
+  const templates = document.querySelectorAll<HTMLTemplateElement>("template[data-painted-layers]");
+  const mount = (template: HTMLTemplateElement) => template.replaceWith(template.content.cloneNode(true));
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        const template = entry.target.querySelector<HTMLTemplateElement>("template[data-painted-layers]");
+        if (template) mount(template);
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: "450px 0px" });
+    const observe = () => templates.forEach(template => observer.observe(template.closest("[data-painted-place]")!));
+    // Keep later art off the first screen's connection. A direct section link still loads
+    // its place immediately; ordinary arrival begins proximity loading on the first scroll.
+    if (location.hash || scrollY > 0) observe();
+    else addEventListener("scroll", observe, { once: true, passive: true });
+  } else templates.forEach(mount);
+</script>

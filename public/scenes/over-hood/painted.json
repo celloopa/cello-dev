@@ -1,0 +1,17 @@
+{
+  "sky": {
+    "desktop": "/scenes/over-hood/painted-sky-desktop.webp",
+    "phone": "/scenes/over-hood/painted-sky-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "terrain": {
+    "desktop": "/scenes/over-hood/painted-terrain-desktop.webp",
+    "phone": "/scenes/over-hood/painted-terrain-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "wing": {
+    "desktop": "/scenes/over-hood/painted-wing-desktop.webp",
+    "phone": "/scenes/over-hood/painted-wing-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  }
+}

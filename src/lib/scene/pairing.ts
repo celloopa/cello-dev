@@ -42,3 +42,9 @@ export function homeSection(key: string): string {
   if (!id) throw new Error(`[scene] src/data/scene-pairings.json has no homeSections.${key}`);
   return checked(id, `homeSections.${key}`);
 }
+
+// Home is an authored walk; reading-page pairings remain independent.
+export type PlaceHour = "dawn" | "morning" | "midday" | "afternoon" | "dusk" | "night";
+export function homePlace(key: keyof typeof pairings.homePlaces): { place: string; hour: PlaceHour } {
+  return pairings.homePlaces[key] as { place: string; hour: PlaceHour };
+}

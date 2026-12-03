@@ -26,9 +26,11 @@ import "@/styles/animations.css";
 import "@/styles/focus.css";
 import "@/styles/print.css";
 import "@/styles/scene.css";
+import PaintedPlace from "@/components/scene/PaintedPlace.astro";
+import type { PlaceHour } from "@/lib/scene/pairing";
 import ContextBar from "@/components/scene/ContextBar.astro";
 import Scene from "@/components/scene/Scene.astro";
-import { loadScene, sceneBackdrop, sceneMoves } from "@/lib/scene/catalog";
+import { loadScene, sceneBackdrop } from "@/lib/scene/catalog";
 import KeyboardManager from "@/components/KeyboardManager.astro";
 import Mark from "@/components/scene/Mark.astro";
 import IconButton from "@/components/ui/IconButton.astro";
@@ -39,6 +41,8 @@ import Bsky from "@/icons/Bsky.astro";
 import type { SocialIcon } from "@/types";
 
 interface Props {
+  painted?: boolean;
+  footerPainting?: { place: string; hour: PlaceHour };
   title?: string;
   description?: string;
   image?: string;
@@ -73,10 +77,9 @@ const siteDescription =
   "Product designer and design engineer focused on design systems and human-centered AI tools. I build and run what I design.";
 const siteImage = socialImage.src;
 
-const { title = siteName, description = siteDescription, image, canonicalPath, place, reading, focus, backdrops, footerPlace, guide, heroChoices } = Astro.props;
+const { painted, footerPainting, title = siteName, description = siteDescription, image, canonicalPath, place, reading, focus, backdrops, footerPlace, guide, heroChoices } = Astro.props;
 // the backdrop places' stills, as data at the end of the page (scenery.js builds their layer)
 const readingImage = reading || focus ? loadScene(place).read : undefined;
-const moving = (heroChoices?.length ? heroChoices : [place]).some(id => sceneMoves(loadScene(id), !!reading || !!focus));
 const backdropData = [...new Set(backdrops ?? [])].filter((id) => heroChoices?.length || id !== place).map(sceneBackdrop);
 const { url, email, profiles } = basics;
 const canonicalUrl = canonicalPath ? new URL(`${canonicalPath.replace(/\/$/, "")}/`, url).toString() : url;
@@ -94,9 +97,8 @@ const current = (href: string) => {
 <html
   lang="en"
   data-theme="dark"
-  class:list={["scene-page", reading && "scene-reading scene-read-page", !reading && focus && "scene-focus-page"]}
+  class:list={["scene-page", painted && "painted-home", reading && "scene-reading scene-read-page", !reading && focus && "scene-focus-page"]}
   data-place={place}
-  data-scene-motion={moving ? "interaction" : undefined}
 >
   <head>
     <meta charset="UTF-8" />
@@ -122,21 +124,6 @@ const current = (href: string) => {
         r.classList.add("js");
         if ("ontouchstart" in window || navigator.maxTouchPoints > 0) r.classList.add("touch");
         else r.style.setProperty("--bar-kbd", /mac|iphone|ipad/i.test(navigator.userAgent) ? '"⌘K"' : '"Ctrl+K"');
-        // Reading/index pages and zero-travel scenes keep their still. Moving scenes may
-        // upgrade after the still paints and the first interaction; it stays visible until
-        // a complete rendered frame arrives. scenery.js adds the WebGL capability check.
-        const c = navigator.connection || {};
-        const ok =
-          r.hasAttribute("data-scene-motion") &&
-          !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-          c.saveData !== true &&
-          !/(^|-)2g$/.test(c.effectiveType || "") &&
-          new URLSearchParams(location.search).get("gl") !== "0";
-        if (ok) {
-          r.classList.add("scene-3d");
-          if (document.hidden || r.classList.contains("scene-read-page") || r.classList.contains("scene-focus-page"))
-            r.classList.add("scene-still-on");
-        }
       })();
     </script>
 
@@ -164,11 +151,12 @@ const current = (href: string) => {
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <ContextBar context={reading?.title} all={reading?.all} />
-    <Scene place={place} focused={!!reading || !!focus} backdrops={backdrops} guide={guide} choices={heroChoices} />
+    {!painted && <Scene place={place} focused={!!reading || !!focus} backdrops={backdrops} guide={guide} choices={heroChoices} />}
     <main id="main">
       <slot />
     </main>
-    <footer class="site-footer" data-scene-backdrop={footerPlace}>
+    <footer class:list={["site-footer", painted && "painted-stop"]} data-scene-backdrop={footerPlace}>
+      {footerPainting && <PaintedPlace {...footerPainting} />}
       <div class="footer-inner container">
         <div class="footer-row">
           <a href="/" class="footer-logo" aria-label="Home"><Mark class="footer-mark" /></a>

@@ -2,6 +2,8 @@
 /* Large product artifacts stay in the DOM; project marks repeat the rail’s destinations. */
 import MediaVideo from "@/components/media/MediaVideo.astro";
 import ArrowLink from "@/components/ui/ArrowLink.astro";
+import PaintedPlace from "./PaintedPlace.astro";
+import type { PlaceHour } from "@/lib/scene/pairing";
 import ProjectMark from "./ProjectMark.astro";
 import { projectStories } from "@/data/project-stories";
 
@@ -16,15 +18,17 @@ interface Props {
   index?: number;
   /** The scene this case study is paired with (a backdrop on home's Scene). */
   place?: string;
+  painting?: { place: string; hour: PlaceHour };
 }
 
-const { title, description, image, url, role, slug, index = 0, place } = Astro.props;
+const { title, description, image, url, role, slug, index = 0, place, painting } = Astro.props;
 const isVideo = image?.endsWith(".webm") || image?.endsWith(".mp4");
 const story = projectStories[slug];
 const href = `/projects/${slug}`;
 ---
 
-<li id={`project-${slug}`} class="work-item" data-scene-stop={title} data-scene-backdrop={place} data-flip={index % 2 === 1 ? "" : undefined}>
+<li id={`project-${slug}`} class:list={["work-item", painting && "painted-stop"]} data-scene-stop={title} data-scene-backdrop={place} data-flip={index % 2 === 1 ? "" : undefined}>
+  {painting && <PaintedPlace {...painting} />}
   <div class="work-media">
     {
       image ? (
@@ -58,7 +62,9 @@ const href = `/projects/${slug}`;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: var(--space-fluid-32-96);
     align-items: center;
-    padding-block: var(--space-fluid-32-64);
+    --place-gutter: max(var(--layout-frame-gutter), calc((100% - var(--layout-frame)) / 2));
+    padding: var(--space-96) var(--place-gutter);
+    min-height: 100svh;
   }
 
   .work-item[data-flip] { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
@@ -76,7 +82,7 @@ const href = `/projects/${slug}`;
     transition: transform var(--motion-ui) var(--ease-out);
   }
 
-  .work-copy { min-width: 0; max-width: var(--layout-measure-wide-read); color: var(--text-on-art); }
+  .work-copy { position: relative; padding: var(--space-32); background: var(--bg-plate); min-width: 0; max-width: var(--layout-measure-wide-read); color: var(--text-primary); }
   .work-role { font-size: var(--type-small); text-transform: uppercase; letter-spacing: var(--track-caps); }
   h3 { font-family: var(--font-title); font-size: var(--type-hero-line); line-height: var(--leading-tight); margin: var(--space-12) 0 var(--space-24); }
   h3 a { display: flex; align-items: center; gap: var(--space-12); color: inherit; text-decoration: none; }
@@ -102,7 +108,7 @@ const href = `/projects/${slug}`;
       grid-template-columns: 1fr;
       gap: var(--space-24);
       min-height: auto;
-      padding-block: var(--space-48);
+      padding: var(--space-64) var(--layout-gutter);
     }
 
     .work-item[data-flip] .work-media {

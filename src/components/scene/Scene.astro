@@ -1,12 +1,10 @@
 ---
-import { loadScene, sceneMoves } from "@/lib/scene/catalog";
+import { loadScene } from "@/lib/scene/catalog";
 import SceneFrame from "./SceneFrame.astro";
-import SceneMotion from "./SceneMotion.astro";
 import SceneStill from "./SceneStill.astro";
 interface Props { place: string; guide?: boolean; focused?: boolean; backdrops?: string[]; choices?: string[]; }
 const { place, guide, focused, backdrops, choices = [] } = Astro.props;
 const options = [...new Set(choices)];
-const moving = (options.length ? options : [place]).some(id => sceneMoves(loadScene(id), focused));
 ---
 {options.length > 0 ? <>
   <noscript><SceneFrame scene={loadScene(place)} {guide} {focused} {backdrops} /></noscript>
@@ -32,4 +30,4 @@ const moving = (options.length ? options : [place]).some(id => sceneMoves(loadSc
     })();
   </script>
 </> : <SceneFrame scene={loadScene(place)} {guide} {focused} {backdrops} />}
-{moving ? <SceneMotion /> : <SceneStill />}
+<SceneStill />

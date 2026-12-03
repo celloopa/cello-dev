@@ -1,33 +1,5 @@
-/*
- * Scene, the DOM half (no three.js). Ported from the rewrite prototype (shared/scenery.js on
- * claude/rewrite-exploration, verified there); behavior unchanged. What changed in the port: the
- * still, the atmosphere, the place label, the Admire controls and the bar's reading context are
- * server-rendered by Scene.astro / ContextBar.astro (so the still is in the HTML and works with no
- * JavaScript), the scene data is embedded by the build (catalog.ts), and the focus and motion
- * values come from the A3 tokens.
- *
- * - A complete flattened poster is the page when there's no WebGL, under
- *   reduced motion, with ?gl=0, or if textures fail; otherwise the WebGL renderer (renderer.js)
- *   loads delivery cuts after the first interaction and replaces the poster after a complete frame.
- * - Attention states, all reversible:
- *     arrival  the intro copy over the scene, readable at once (nothing waits for the assembly)
- *     reading  once the focus target (the Work section) reaches the reading line, the scene
- *              softens, dims and quiets; the place label goes; the bar shows the project in view
- *              + All work. A reading page (html.scene-read-page: a case study or a post) is in
- *              this state from the first paint and never leaves it; no renderer is shipped
- *              for a reading or index page.
- * - Backdrops (Scene `backdrops`): while reading, the part of the page in view (the nearest
- *   [data-scene-stop] or [data-scene-backdrop] to the reading line, or the one holding keyboard
- *   focus) brings its own place in behind the words: its reading still, focused like the scene,
- *   cross-fading in over the last (--motion-scene-fade, the house curve; a cut under reduced
- *   motion). A part with no place of its own shows the page's scene. Each still loads as its part
- *   nears, after the first screen. The renderer is untouched: it settles focused and stops drawing
- *   under the still. /projects drives the same layer from its hover (setBackdrop).
- *
- * Root classes: scene-3d (a renderer is expected), scene-still-on (show the still under/instead of
- * the canvas), scene-gl-on (the canvas has drawn), scene-reading. The inline head
- * script in SceneLayout sets scene-3d / scene-still-on before first paint.
- */
+/* Reading-page attention and lazy still backdrops. The painted home has its own CSS
+ * timelines; reading pages retain their established stills, focus state and cross-fades. */
 import { readingLayers } from "./reading-drift.js";
 import { afterFirstScreen, whenNear } from "./lazy.js";
 // re-exported so a page script (/card) takes them from this chunk, not a request of their own
@@ -142,51 +114,11 @@ export function setBackdrop(id) {
   backdropApi?.show(id);
 }
 
-/** The A3 tokens the renderer needs, read from the generated tokens.css. */
-function readTokens() {
-  const cs = getComputedStyle(root);
-  const num = (n) => parseFloat(cs.getPropertyValue(n));
-  const sec = (n) => { const v = cs.getPropertyValue(n).trim(); return v.endsWith("ms") ? parseFloat(v) / 1000 : parseFloat(v); };
-  return {
-    focus: {
-      desktop: { blur: num("--focus-blur"), bright: num("--focus-brightness"), sat: num("--focus-saturate") },
-      mobile: { blur: num("--focus-blur-mobile"), bright: num("--focus-brightness-mobile"), sat: num("--focus-saturate-mobile") },
-      scale: num("--focus-scale"),
-    },
-    focusSeconds: sec("--motion-focus"),
-    arrivalStagger: sec("--motion-arrival-stagger"),
-    arrivalOvershoot: num("--motion-arrival-overshoot"),
-  };
-}
-
-/**
- * The 3D gate. No 3D (the still is the page) under reduced motion, Save-Data, 2G, ?gl=0, or
- * without WebGL. The head script already ruled out the first four before paint.
- */
-function webglOK() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch { return false; }
-}
-export function skip3D() {
-  const conn = navigator.connection || {};
-  return reduce.matches || conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || "") ||
-    new URLSearchParams(location.search).get("gl") === "0" || !webglOK();
-}
-
-/** @param {null | (() => Promise<typeof import("./renderer.js")>)} [loadRenderer] */
-export function start(loadRenderer = null) {
+/** Legacy attention controls; every page now uses the existing still path. */
+export function start() {
   const host = document.querySelector("[data-scene]");
   if (!host) return;
   const scene = JSON.parse(host.querySelector("script[data-scene-json]").textContent);
-  const scenery = host;
-  const imgs = [...host.querySelectorAll(".scene-layer")];
-  const moves = !root.matches(".scene-read-page, .scene-focus-page") && scene.layers.some(l => !l.sprite && (l.motion || l.cap.some(v => v !== 0)));
-  const noGL = !loadRenderer || !moves || skip3D();
-  if (noGL) root.classList.remove("scene-3d", "scene-still-on");
-
-  const hero = document.querySelector("[data-scene-hero]");
   const context = document.querySelector("[data-scene-context]");
   const title = context?.querySelector("[data-scene-context-title]");
 
@@ -196,20 +128,16 @@ export function start(loadRenderer = null) {
   const readPage = root.classList.contains("scene-read-page");
   // An index page (html.scene-focus-page: /projects, /blog) keeps the scene focused from the
   // first paint like a reading page, while the bar stays in the exploring context.
-  const focusPage = root.classList.contains("scene-focus-page");
   const state = { reading: readPage };
-  let gl = null;
-  const glState = () => ({ reading: state.reading || focusPage });
   const apply = () => {
     root.classList.toggle("scene-reading", state.reading);
     context?.toggleAttribute("inert", !state.reading);
-    gl?.setState(glState());
   };
 
   /* ---- reading: the focus target crossing the reading line ---- */
   const first = document.querySelector("[data-scene-focus]");
   const stops = [...document.querySelectorAll("[data-scene-stop]")];
-  const backdrop = createBackdrop(host, on => gl?.setCovered(on));
+  const backdrop = createBackdrop(host, () => {});
   backdropApi = backdrop;
   const zones = backdrop ? [...document.querySelectorAll("[data-scene-stop], [data-scene-backdrop]")] : [];
   // The reading line, 45% down the screen. On a page with backdrops it slides to the bottom edge
@@ -276,7 +204,6 @@ export function start(loadRenderer = null) {
       if (reading && title && title.textContent !== parts.title) title.textContent = parts.title;
       backdrop?.show(parts.place);
     }
-    gl?.setScroll(clamp01(scrollY / Math.max(1, hero?.offsetHeight ?? innerHeight)));
   }
   // each place's still loads as its part nears, once the first screen is complete
   const placed = zones.filter((z) => z.dataset.sceneBackdrop);
@@ -286,97 +213,6 @@ export function start(loadRenderer = null) {
   apply();
   onScroll();
 
-  // The still shows when there's no renderer (yet): it stays under the opaque canvas if the
-  // renderer arrives late, and shows again if the context is lost.
-  let stillOff = 0;
-  const showStill = (why) => {
-    if (why) console.info(`[scene] showing the still: ${why}`);
-    clearTimeout(stillOff);
-    root.classList.add("scene-still-on");
-    root.classList.remove("scene-gl-on");
-    backdrop?.freeze();
-  };
-
-  // review hook (also used by the build's checks)
-  window.__scene = { scene, state: () => ({ ...state, gl: !!gl && root.classList.contains("scene-gl-on"), still: !root.classList.contains("scene-3d") || root.classList.contains("scene-still-on"), backdrop: host.querySelector("[data-scene-backdrops]")?.dataset.on ?? null }), gl: () => gl };
-
-  /* ---- WebGL, after paint, when allowed ---- */
-  if (noGL) return;
-  // "ready" = the canvas has drawn a frame on screen (never while hidden). The 6 s fallback
-  // counts visible time only: it's cancelled while hidden and re-armed when visible again.
-  let ready = false, giveUp = 0;
-  const armGiveUp = () => {
-    clearTimeout(giveUp);
-    if (!ready && !document.hidden) giveUp = setTimeout(() => { if (!ready && !document.hidden) showStill("renderer not ready after 6 s"); }, 6000);
-  };
-  document.addEventListener("visibilitychange", () => {
-    if (ready) return;
-    if (document.hidden) {
-      clearTimeout(giveUp);
-      // hidden before the first frame: keep the art on screen, skip the assembly later
-      root.classList.add("scene-still-on");
-      gl?.skipArrival();
-    } else if (started) armGiveUp();
-  });
-  // the canvas has drawn on screen: cross-fade it in, then stop compositing the still under it
-  const handoff = () => {
-    ready = true;
-    clearTimeout(giveUp);
-    // The opaque canvas fades over a complete, opaque still. Fading both at once exposes the
-    // dark scene background and causes a brightness dip even when their pixels match.
-    root.classList.add("scene-still-on", "scene-gl-on");
-    backdrop?.refresh();
-    const duration = getComputedStyle(host.querySelector(".scene-gl")).transitionDuration.split(",")[0].trim();
-    const fadeMs = parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000) || 0;
-    stillOff = setTimeout(() => root.classList.remove("scene-still-on"), fadeMs + 50);
-  };
-  let started = false;
-  const go = async () => {
-    if (started || skip3D()) return;
-    started = true;
-    armGiveUp();
-    try {
-      for (const img of imgs) if (!img.getAttribute('src') && img.dataset.src) img.src=mobileQ.matches ? img.dataset.mobileSrc || img.dataset.src : img.dataset.src;
-      const { createLandscape } = await loadRenderer();
-      const canvas = document.createElement("canvas");
-      canvas.className = "scene-gl";
-      scenery.querySelector(".scene-still").after(canvas); // under the backdrops and the atmosphere
-      gl = await createLandscape({
-        canvas, scene, imgs,
-        tokens: readTokens(),
-        mobile: () => mobileQ.matches,
-        dark: true, // scene pages hold one grade (strength from --scene-dusk-strength); no Day/Dusk switch
-        reading: glState().reading,
-        onLost: () => { gl = null; showStill("WebGL context lost"); },
-        onFirstFrame: handoff,
-      });
-      // A preference change while decode/import was pending must not re-enable animation.
-      if (reduce.matches) { gl.stop(); gl = null; return; }
-      gl.setState(glState());
-      gl.setCovered(!!backdrop?.current());
-      gl.setScroll(clamp01(scrollY / Math.max(1, hero?.offsetHeight ?? innerHeight)));
-      gl.start(); // its first on-screen frame calls handoff (deferred while the tab is hidden)
-    } catch (err) {
-      clearTimeout(giveUp);
-      gl?.stop(); gl = null;
-      console.warn("[scene] 3D disabled, showing the still:", err);
-      showStill();
-    }
-  };
-  reduce.addEventListener("change", () => { if (reduce.matches) { gl?.stop(); gl = null; showStill("reduced motion turned on"); } });
-  // Interaction is the upgrade boundary. Register early so an input during decode is
-  // remembered, then wait for two animation frames after the complete still and fonts.
-  let painted = false, interacted = false;
-  const maybeStart = () => { if (painted && interacted && !document.hidden) void go(); };
-  const interact = () => { interacted = true; maybeStart(); };
-  for (const event of ["pointerdown", "keydown", "scroll"])
-    addEventListener(event, interact, { once: true, passive: true });
-  document.addEventListener("visibilitychange", maybeStart);
-  const poster = host.querySelector("[data-scene-poster]");
-  Promise.all([poster ? poster.decode() : Promise.resolve(), document.fonts.ready])
-    .then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
-      painted = true;
-      maybeStart();
-    })))
-    .catch(() => showStill("poster unavailable"));
+  // Existing inspector shape, now always on the registered still path.
+  window.__scene = { scene, state: () => ({ ...state, gl: false, still: true, backdrop: host.querySelector("[data-scene-backdrops]")?.dataset.on ?? null }), gl: () => null };
 }
