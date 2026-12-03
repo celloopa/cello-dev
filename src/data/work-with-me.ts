@@ -10,8 +10,8 @@ export const workWithMe = {
     "I design and build for small businesses and product teams: the brand, the site, the tools behind them, and the repeat work your team does every week. I’m also open to a full-time role with the right team.",
   availability: "Open for new work now. Calls Tuesday to Thursday.",
   ways: [
-    { name: "Consult", detail: "One problem, on a call or in a private session.", price: "From $95 a session" },
-    { name: "Retainer", detail: "Ongoing design and build each month. I build it, then your team runs it.", price: "From $1,500 a month" },
+    { name: "Consult", detail: "We work through one problem together, on a call or in a private session.", price: "From $95 a session" },
+    { name: "Retainer", detail: "I design and build with you each month, and your team runs what I build.", price: "From $1,500 a month" },
     { name: "In-house", detail: "A full-time role with the right team.", price: "Ask me about the role" },
   ],
   book: "Book a free intro call",
