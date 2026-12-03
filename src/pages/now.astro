@@ -9,8 +9,14 @@ import MediaVideo from "@/components/media/MediaVideo.astro";
 import ArrowLink from "@/components/ui/ArrowLink.astro";
 import WorkWithMe from "@/components/WorkWithMe.astro";
 import { homeSection } from "@/lib/scene/pairing";
-import { nowEntries, nowPage } from "@/data/now";
+import { nowEntries, nowPage as originalNowPage } from "@/data/now";
 
+const nowPage = {
+  ...originalNowPage,
+  description: "What Cello is building now: Ghosted, the agent kit with Pocket Startup, and Crest, with what each one does and where it stands.",
+  lede: "Ghosted and the agent kit are live. Pocket Startup is planned, and Crest is in daily use by me. Each one says where it stands.",
+};
+const products = nowEntries.filter((entry) => ["ghosted", "agent-kit", "crest"].includes(entry.id));
 const place = homeSection("how");
 ---
 
@@ -30,7 +36,7 @@ const place = homeSection("how");
 
     <ol class="now-list">
       {
-        nowEntries.map((entry) => (
+        products.map((entry) => (
           <Panel as="li" class:list={["entry", { "entry--wide": entry.clips?.length }]} id={entry.id} aria-labelledby={`${entry.id}-hook`}>
             <h2 class="entry-hook" id={`${entry.id}-hook`}>{entry.hook}</h2>
             {(entry.image || entry.clips) && (
