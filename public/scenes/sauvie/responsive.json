@@ -1,0 +1,89 @@
+{
+  "/scenes/sauvie/sky.webp": {
+    "src": "/scenes/sauvie/sky-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/sauvie/sky-small.webp 1280w, /scenes/sauvie/sky-large.webp 1536w",
+    "small": {
+      "src": "/scenes/sauvie/sky-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/sauvie/far.webp": {
+    "src": "/scenes/sauvie/far-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/sauvie/far-small.webp 1280w, /scenes/sauvie/far-large.webp 1536w",
+    "small": {
+      "src": "/scenes/sauvie/far-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/sauvie/near.webp": {
+    "src": "/scenes/sauvie/near-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/sauvie/near-small.webp 1280w, /scenes/sauvie/near-large.webp 1536w",
+    "small": {
+      "src": "/scenes/sauvie/near-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/sauvie/still.webp": {
+    "src": "/scenes/sauvie/still-large.webp",
+    "width": 1306,
+    "height": 871,
+    "srcset": "/scenes/sauvie/still-small.webp 768w, /scenes/sauvie/still-large.webp 1306w",
+    "small": {
+      "src": "/scenes/sauvie/still-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/sauvie/still-phone.webp",
+      "width": 900,
+      "height": 900
+    }
+  },
+  "/scenes/sauvie/read.webp": {
+    "src": "/scenes/sauvie/read-large.webp",
+    "width": 768,
+    "height": 512,
+    "srcset": "/scenes/sauvie/read-large.webp 768w",
+    "small": {
+      "src": "/scenes/sauvie/read-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/sauvie/read-phone.webp",
+      "width": 512,
+      "height": 512
+    }
+  },
+  "/scenes/sauvie/flat.webp": {
+    "src": "/scenes/sauvie/flat-large.webp",
+    "width": 1306,
+    "height": 871,
+    "srcset": "/scenes/sauvie/flat-small.webp 768w, /scenes/sauvie/flat-large.webp 1306w",
+    "small": {
+      "src": "/scenes/sauvie/flat-small.webp",
+      "width": 768,
+      "height": 512
+    }
+  },
+  "/scenes/sauvie/flat-tall.webp": {
+    "src": "/scenes/sauvie/flat-tall-large.webp",
+    "width": 576,
+    "height": 1024,
+    "srcset": "/scenes/sauvie/flat-tall-large.webp 576w",
+    "small": {
+      "src": "/scenes/sauvie/flat-tall-small.webp",
+      "width": 576,
+      "height": 1024
+    }
+  }
+}

@@ -285,8 +285,8 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
           // The first canvas frame therefore matches it even on a short or wide phone.
           const m = scene.still.mobile, scale = Math.max(w / m.width, h / m.height);
           const left = m.crops[p.l.name];
-          p.domSize = [iw * scale, ih * scale];
-          p.domBase = [((iw - m.width) / 2 - left) * scale, 0];
+          p.domSize = [scene.still.width * scale, scene.still.height * scale];
+          p.domBase = [((scene.still.width - m.width) / 2 - left) * scale, 0];
         }
         p.mesh?.scale.set(Wd, Hd, 1);
       }

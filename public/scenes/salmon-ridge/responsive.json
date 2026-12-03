@@ -1,0 +1,67 @@
+{
+  "/scenes/salmon-ridge/sky-v2.webp": {
+    "src": "/scenes/salmon-ridge/sky-v2-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/salmon-ridge/sky-v2-small.webp 1280w, /scenes/salmon-ridge/sky-v2-large.webp 1536w",
+    "small": {
+      "src": "/scenes/salmon-ridge/sky-v2-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/salmon-ridge/far.webp": {
+    "src": "/scenes/salmon-ridge/far-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/salmon-ridge/far-small.webp 1280w, /scenes/salmon-ridge/far-large.webp 1536w",
+    "small": {
+      "src": "/scenes/salmon-ridge/far-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/salmon-ridge/near.webp": {
+    "src": "/scenes/salmon-ridge/near-large.webp",
+    "width": 1306,
+    "height": 871,
+    "srcset": "/scenes/salmon-ridge/near-small.webp 1280w, /scenes/salmon-ridge/near-large.webp 1306w",
+    "small": {
+      "src": "/scenes/salmon-ridge/near-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/salmon-ridge/still.webp": {
+    "src": "/scenes/salmon-ridge/still-large.webp",
+    "width": 1306,
+    "height": 871,
+    "srcset": "/scenes/salmon-ridge/still-small.webp 768w, /scenes/salmon-ridge/still-large.webp 1306w",
+    "small": {
+      "src": "/scenes/salmon-ridge/still-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/salmon-ridge/still-phone.webp",
+      "width": 900,
+      "height": 900
+    }
+  },
+  "/scenes/salmon-ridge/read.webp": {
+    "src": "/scenes/salmon-ridge/read-large.webp",
+    "width": 768,
+    "height": 512,
+    "srcset": "/scenes/salmon-ridge/read-large.webp 768w",
+    "small": {
+      "src": "/scenes/salmon-ridge/read-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/salmon-ridge/read-phone.webp",
+      "width": 512,
+      "height": 512
+    }
+  }
+}

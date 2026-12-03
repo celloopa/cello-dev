@@ -1,0 +1,89 @@
+{
+  "/scenes/ramona/sky.webp": {
+    "src": "/scenes/ramona/sky-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/ramona/sky-small.webp 1280w, /scenes/ramona/sky-large.webp 1536w",
+    "small": {
+      "src": "/scenes/ramona/sky-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/ramona/mid.webp": {
+    "src": "/scenes/ramona/mid-large.webp",
+    "width": 1110,
+    "height": 740,
+    "srcset": "/scenes/ramona/mid-small.webp 1280w, /scenes/ramona/mid-large.webp 1110w",
+    "small": {
+      "src": "/scenes/ramona/mid-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/ramona/near.webp": {
+    "src": "/scenes/ramona/near-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/ramona/near-small.webp 1280w, /scenes/ramona/near-large.webp 1536w",
+    "small": {
+      "src": "/scenes/ramona/near-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/ramona/still.webp": {
+    "src": "/scenes/ramona/still-large.webp",
+    "width": 1306,
+    "height": 871,
+    "srcset": "/scenes/ramona/still-small.webp 768w, /scenes/ramona/still-large.webp 1306w",
+    "small": {
+      "src": "/scenes/ramona/still-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/ramona/still-phone.webp",
+      "width": 900,
+      "height": 900
+    }
+  },
+  "/scenes/ramona/read.webp": {
+    "src": "/scenes/ramona/read-large.webp",
+    "width": 768,
+    "height": 512,
+    "srcset": "/scenes/ramona/read-large.webp 768w",
+    "small": {
+      "src": "/scenes/ramona/read-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/ramona/read-phone.webp",
+      "width": 512,
+      "height": 512
+    }
+  },
+  "/scenes/ramona/flat.webp": {
+    "src": "/scenes/ramona/flat-large.webp",
+    "width": 1306,
+    "height": 871,
+    "srcset": "/scenes/ramona/flat-small.webp 768w, /scenes/ramona/flat-large.webp 1306w",
+    "small": {
+      "src": "/scenes/ramona/flat-small.webp",
+      "width": 768,
+      "height": 512
+    }
+  },
+  "/scenes/ramona/flat-tall.webp": {
+    "src": "/scenes/ramona/flat-tall-large.webp",
+    "width": 576,
+    "height": 1024,
+    "srcset": "/scenes/ramona/flat-tall-large.webp 576w",
+    "small": {
+      "src": "/scenes/ramona/flat-tall-small.webp",
+      "width": 576,
+      "height": 1024
+    }
+  }
+}

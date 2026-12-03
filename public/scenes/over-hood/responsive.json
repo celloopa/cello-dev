@@ -1,0 +1,89 @@
+{
+  "/scenes/over-hood/sky.webp": {
+    "src": "/scenes/over-hood/sky-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/over-hood/sky-small.webp 1280w, /scenes/over-hood/sky-large.webp 1536w",
+    "small": {
+      "src": "/scenes/over-hood/sky-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/over-hood/terrain.webp": {
+    "src": "/scenes/over-hood/terrain-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/over-hood/terrain-small.webp 1280w, /scenes/over-hood/terrain-large.webp 1536w",
+    "small": {
+      "src": "/scenes/over-hood/terrain-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/over-hood/wing.webp": {
+    "src": "/scenes/over-hood/wing-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/over-hood/wing-small.webp 1280w, /scenes/over-hood/wing-large.webp 1536w",
+    "small": {
+      "src": "/scenes/over-hood/wing-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/over-hood/still.webp": {
+    "src": "/scenes/over-hood/still-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/over-hood/still-small.webp 768w, /scenes/over-hood/still-large.webp 1536w",
+    "small": {
+      "src": "/scenes/over-hood/still-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/over-hood/still-phone.webp",
+      "width": 900,
+      "height": 900
+    }
+  },
+  "/scenes/over-hood/read.webp": {
+    "src": "/scenes/over-hood/read-large.webp",
+    "width": 768,
+    "height": 512,
+    "srcset": "/scenes/over-hood/read-large.webp 768w",
+    "small": {
+      "src": "/scenes/over-hood/read-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/over-hood/read-phone.webp",
+      "width": 512,
+      "height": 512
+    }
+  },
+  "/scenes/over-hood/flat.webp": {
+    "src": "/scenes/over-hood/flat-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/over-hood/flat-small.webp 768w, /scenes/over-hood/flat-large.webp 1536w",
+    "small": {
+      "src": "/scenes/over-hood/flat-small.webp",
+      "width": 768,
+      "height": 512
+    }
+  },
+  "/scenes/over-hood/flat-tall.webp": {
+    "src": "/scenes/over-hood/flat-tall-large.webp",
+    "width": 576,
+    "height": 1024,
+    "srcset": "/scenes/over-hood/flat-tall-large.webp 576w",
+    "small": {
+      "src": "/scenes/over-hood/flat-tall-small.webp",
+      "width": 576,
+      "height": 1024
+    }
+  }
+}

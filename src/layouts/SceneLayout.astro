@@ -28,7 +28,7 @@ import "@/styles/print.css";
 import "@/styles/scene.css";
 import ContextBar from "@/components/scene/ContextBar.astro";
 import Scene from "@/components/scene/Scene.astro";
-import { loadScene, sceneBackdrop } from "@/lib/scene/catalog";
+import { loadScene, sceneBackdrop, sceneMoves } from "@/lib/scene/catalog";
 import KeyboardManager from "@/components/KeyboardManager.astro";
 import Mark from "@/components/scene/Mark.astro";
 import IconButton from "@/components/ui/IconButton.astro";
@@ -75,7 +75,8 @@ const siteImage = socialImage.src;
 
 const { title = siteName, description = siteDescription, image, canonicalPath, place, reading, focus, backdrops, footerPlace, guide, heroChoices } = Astro.props;
 // the backdrop places' stills, as data at the end of the page (scenery.js builds their layer)
-const readingImage = reading || focus ? loadScene(place).read?.src : undefined;
+const readingImage = reading || focus ? loadScene(place).read : undefined;
+const moving = (heroChoices?.length ? heroChoices : [place]).some(id => sceneMoves(loadScene(id), !!reading || !!focus));
 const backdropData = [...new Set(backdrops ?? [])].filter((id) => heroChoices?.length || id !== place).map(sceneBackdrop);
 const { url, email, profiles } = basics;
 const canonicalUrl = canonicalPath ? new URL(`${canonicalPath.replace(/\/$/, "")}/`, url).toString() : url;
@@ -95,6 +96,7 @@ const current = (href: string) => {
   data-theme="dark"
   class:list={["scene-page", reading && "scene-reading scene-read-page", !reading && focus && "scene-focus-page"]}
   data-place={place}
+  data-scene-motion={moving ? "interaction" : undefined}
 >
   <head>
     <meta charset="UTF-8" />
@@ -102,7 +104,10 @@ const current = (href: string) => {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#001A11" />
     <meta name="color-scheme" content="dark" />
-    {readingImage && <link rel="preload" href={readingImage} as="image" fetchpriority="high" />}
+    {readingImage && <>
+      <link rel="preload" href={readingImage.delivery.mobile?.src ?? readingImage.src} as="image" media="(max-width: 768px) and (orientation: portrait)" fetchpriority="high" />
+      <link rel="preload" href={readingImage.src} imagesrcset={readingImage.delivery.srcset} imagesizes="max(100vw, 150vh)" as="image" media="(min-width: 769px), (orientation: landscape)" fetchpriority="high" />
+    </>}
     <link rel="preload" href={geistMono400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistMono700} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={nationalParkLatin} as="font" type="font/woff2" crossorigin />
@@ -117,13 +122,12 @@ const current = (href: string) => {
         r.classList.add("js");
         if ("ontouchstart" in window || navigator.maxTouchPoints > 0) r.classList.add("touch");
         else r.style.setProperty("--bar-kbd", /mac|iphone|ipad/i.test(navigator.userAgent) ? '"⌘K"' : '"Ctrl+K"');
-        // the scene's 3D gate, before paint (scenery.js adds the WebGL check): a renderer is
-        // expected, but the still remains visible until a rendered frame arrives; a page that loads hidden
-        // keeps the still and its renderer arrives settled. A reading or index page has no
-        // arrival: its still shows (focused) from the first paint and the renderer, which
-        // arrives settled and focused too, takes over without a visible change.
+        // Reading/index pages and zero-travel scenes keep their still. Moving scenes may
+        // upgrade after the still paints and the first interaction; it stays visible until
+        // a complete rendered frame arrives. scenery.js adds the WebGL capability check.
         const c = navigator.connection || {};
         const ok =
+          r.hasAttribute("data-scene-motion") &&
           !matchMedia("(prefers-reduced-motion: reduce)").matches &&
           c.saveData !== true &&
           !/(^|-)2g$/.test(c.effectiveType || "") &&

@@ -1,0 +1,89 @@
+{
+  "/scenes/bald-mountain/sky-depth-clean.webp": {
+    "src": "/scenes/bald-mountain/sky-depth-clean-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/bald-mountain/sky-depth-clean-small.webp 1280w, /scenes/bald-mountain/sky-depth-clean-large.webp 1536w",
+    "small": {
+      "src": "/scenes/bald-mountain/sky-depth-clean-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/bald-mountain/far-depth-clean.webp": {
+    "src": "/scenes/bald-mountain/far-depth-clean-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/bald-mountain/far-depth-clean-small.webp 1280w, /scenes/bald-mountain/far-depth-clean-large.webp 1536w",
+    "small": {
+      "src": "/scenes/bald-mountain/far-depth-clean-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/bald-mountain/near-depth-clean.webp": {
+    "src": "/scenes/bald-mountain/near-depth-clean-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/bald-mountain/near-depth-clean-small.webp 1280w, /scenes/bald-mountain/near-depth-clean-large.webp 1536w",
+    "small": {
+      "src": "/scenes/bald-mountain/near-depth-clean-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/bald-mountain/still.webp": {
+    "src": "/scenes/bald-mountain/still-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/bald-mountain/still-small.webp 768w, /scenes/bald-mountain/still-large.webp 1536w",
+    "small": {
+      "src": "/scenes/bald-mountain/still-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/bald-mountain/still-phone.webp",
+      "width": 900,
+      "height": 900
+    }
+  },
+  "/scenes/bald-mountain/read.webp": {
+    "src": "/scenes/bald-mountain/read-large.webp",
+    "width": 768,
+    "height": 512,
+    "srcset": "/scenes/bald-mountain/read-large.webp 768w",
+    "small": {
+      "src": "/scenes/bald-mountain/read-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/bald-mountain/read-phone.webp",
+      "width": 512,
+      "height": 512
+    }
+  },
+  "/scenes/bald-mountain/flat.webp": {
+    "src": "/scenes/bald-mountain/flat-large.webp",
+    "width": 1306,
+    "height": 871,
+    "srcset": "/scenes/bald-mountain/flat-small.webp 768w, /scenes/bald-mountain/flat-large.webp 1306w",
+    "small": {
+      "src": "/scenes/bald-mountain/flat-small.webp",
+      "width": 768,
+      "height": 512
+    }
+  },
+  "/scenes/bald-mountain/flat-tall.webp": {
+    "src": "/scenes/bald-mountain/flat-tall-large.webp",
+    "width": 576,
+    "height": 1024,
+    "srcset": "/scenes/bald-mountain/flat-tall-large.webp 576w",
+    "small": {
+      "src": "/scenes/bald-mountain/flat-tall-small.webp",
+      "width": 576,
+      "height": 1024
+    }
+  }
+}

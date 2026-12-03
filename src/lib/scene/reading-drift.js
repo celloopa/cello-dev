@@ -37,7 +37,7 @@ export async function readingLayers(item, scene, still, allowed) {
   stack.className = 'scene-reading-layers';
   const planes = scene.layers.map((l, i) => {
     const img = new Image(l.width, l.height);
-    img.alt = ''; img.decoding = 'async'; img.src = l.src;
+    img.alt = ''; img.decoding = 'async'; img.src = matchMedia('(max-width: 768px)').matches ? l.delivery?.small.src || l.src : l.src;
     img.className = 'scene-layer';
     img.style.cssText = `--ax:${l.anchor[0]*100}%;--ay:${l.anchor[1]*100}%;--mx:${l.mobileAnchor[0]*100}%;--my:${l.mobileAnchor[1]*100}%`;
     stack.append(img);

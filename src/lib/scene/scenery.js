@@ -8,14 +8,14 @@
  *
  * - A complete flattened poster is the page when there's no WebGL, under
  *   reduced motion, with ?gl=0, or if textures fail; otherwise the WebGL renderer (renderer.js)
- *   loads the original cuts hidden and replaces the poster after a complete frame.
+ *   loads delivery cuts after the first interaction and replaces the poster after a complete frame.
  * - Attention states, all reversible:
  *     arrival  the intro copy over the scene, readable at once (nothing waits for the assembly)
  *     reading  once the focus target (the Work section) reaches the reading line, the scene
  *              softens, dims and quiets; the place label goes; the bar shows the project in view
  *              + All work. A reading page (html.scene-read-page: a case study or a post) is in
- *              this state from the first paint and never leaves it; its renderer arrives
- *              settled and already focused.
+ *              this state from the first paint and never leaves it; no renderer is shipped
+ *              for a reading or index page.
  * - Backdrops (Scene `backdrops`): while reading, the part of the page in view (the nearest
  *   [data-scene-stop] or [data-scene-backdrop] to the reading line, or the one holding keyboard
  *   focus) brings its own place in behind the words: its reading still, focused like the scene,
@@ -64,6 +64,7 @@ function createBackdrop(host, covered) {
     img.width = b.width;
     img.height = b.height;
     img.dataset.src = b.src;
+    img.dataset.mobileSrc = b.delivery?.mobile?.src || b.src;
     img.style.cssText = b.position;
     item.append(img);
     layer.append(item);
@@ -73,7 +74,7 @@ function createBackdrop(host, covered) {
   let current = "", top = 0, settle = 0;
   const load = (id) => {
     const img = items.get(id)?.querySelector("img");
-    if (img && !img.getAttribute("src")) img.src = img.dataset.src;
+    if (img && !img.getAttribute("src")) img.src = mobileQ.matches && innerWidth <= innerHeight ? img.dataset.mobileSrc : img.dataset.src;
     return img;
   };
   const animate = (id,item,img) => {
@@ -174,13 +175,15 @@ export function skip3D() {
     new URLSearchParams(location.search).get("gl") === "0" || !webglOK();
 }
 
-export function start() {
+/** @param {null | (() => Promise<typeof import("./renderer.js")>)} [loadRenderer] */
+export function start(loadRenderer = null) {
   const host = document.querySelector("[data-scene]");
   if (!host) return;
   const scene = JSON.parse(host.querySelector("script[data-scene-json]").textContent);
   const scenery = host;
   const imgs = [...host.querySelectorAll(".scene-layer")];
-  const noGL = skip3D();
+  const moves = !root.matches(".scene-read-page, .scene-focus-page") && scene.layers.some(l => !l.sprite && (l.motion || l.cap.some(v => v !== 0)));
+  const noGL = !loadRenderer || !moves || skip3D();
   if (noGL) root.classList.remove("scene-3d", "scene-still-on");
 
   const hero = document.querySelector("[data-scene-hero]");
@@ -306,7 +309,6 @@ export function start() {
     clearTimeout(giveUp);
     if (!ready && !document.hidden) giveUp = setTimeout(() => { if (!ready && !document.hidden) showStill("renderer not ready after 6 s"); }, 6000);
   };
-  armGiveUp();
   document.addEventListener("visibilitychange", () => {
     if (ready) return;
     if (document.hidden) {
@@ -314,7 +316,7 @@ export function start() {
       // hidden before the first frame: keep the art on screen, skip the assembly later
       root.classList.add("scene-still-on");
       gl?.skipArrival();
-    } else armGiveUp();
+    } else if (started) armGiveUp();
   });
   // the canvas has drawn on screen: cross-fade it in, then stop compositing the still under it
   const handoff = () => {
@@ -328,11 +330,14 @@ export function start() {
     const fadeMs = parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000) || 0;
     stillOff = setTimeout(() => root.classList.remove("scene-still-on"), fadeMs + 50);
   };
+  let started = false;
   const go = async () => {
-    if (skip3D()) return;
+    if (started || skip3D()) return;
+    started = true;
+    armGiveUp();
     try {
-      for (const img of imgs) if (!img.getAttribute('src') && img.dataset.src) img.src=img.dataset.src;
-      const { createLandscape } = await import("./renderer.js");
+      for (const img of imgs) if (!img.getAttribute('src') && img.dataset.src) img.src=mobileQ.matches ? img.dataset.mobileSrc || img.dataset.src : img.dataset.src;
+      const { createLandscape } = await loadRenderer();
       const canvas = document.createElement("canvas");
       canvas.className = "scene-gl";
       scenery.querySelector(".scene-still").after(canvas); // under the backdrops and the atmosphere
@@ -359,15 +364,19 @@ export function start() {
     }
   };
   reduce.addEventListener("change", () => { if (reduce.matches) { gl?.stop(); gl = null; showStill("reduced motion turned on"); } });
-  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 120));
-  const queue = () => {
-    if (document.hidden) document.addEventListener('visibilitychange',queue,{once:true});
-    else idle(go,{timeout:600});
-  };
-  const poster = host.querySelector('[data-scene-poster]');
-  if (poster) {
-    // Paint the complete poster and text before fetching the initially hidden cuts.
-    Promise.all([poster.decode().catch(() => {}), document.fonts.ready]).then(() =>
-      requestAnimationFrame(() => requestAnimationFrame(queue)));
-  } else queue();
+  // Interaction is the upgrade boundary. Register early so an input during decode is
+  // remembered, then wait for two animation frames after the complete still and fonts.
+  let painted = false, interacted = false;
+  const maybeStart = () => { if (painted && interacted && !document.hidden) void go(); };
+  const interact = () => { interacted = true; maybeStart(); };
+  for (const event of ["pointerdown", "keydown", "scroll"])
+    addEventListener(event, interact, { once: true, passive: true });
+  document.addEventListener("visibilitychange", maybeStart);
+  const poster = host.querySelector("[data-scene-poster]");
+  Promise.all([poster ? poster.decode() : Promise.resolve(), document.fonts.ready])
+    .then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+      painted = true;
+      maybeStart();
+    })))
+    .catch(() => showStill("poster unavailable"));
 }
