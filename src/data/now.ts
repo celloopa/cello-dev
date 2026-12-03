@@ -30,7 +30,6 @@ export const nowPage = {
   description:
     "What Cello is building now: Ghosted, the agent kit and Pocket Startup, Crest, Tabor, Plate and Second Chair, with what each one does and where it stands.",
   lede: "Three of these are live today: Ghosted, the agent kit and Second Chair’s code. The rest I use myself while I build them, and each one says where it stands.",
-  updated: "Updated November 2026",
 } as const;
 
 export const nowEntries: NowEntry[] = [

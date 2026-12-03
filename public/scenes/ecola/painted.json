@@ -1,0 +1,22 @@
+{
+  "sky": {
+    "desktop": "/scenes/ecola/painted-sky-desktop.webp",
+    "phone": "/scenes/ecola/painted-sky-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "far": {
+    "desktop": "/scenes/ecola/painted-far-desktop.webp",
+    "phone": "/scenes/ecola/painted-far-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "mid": {
+    "desktop": "/scenes/ecola/painted-mid-desktop.webp",
+    "phone": "/scenes/ecola/painted-mid-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "near": {
+    "desktop": "/scenes/ecola/painted-near-desktop.webp",
+    "phone": "/scenes/ecola/painted-near-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  }
+}

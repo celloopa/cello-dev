@@ -166,7 +166,7 @@ const current = (href: string) => {
               <li><a href="/about" aria-current={current("/about")}>About</a></li>
               <li><a href="/now" aria-current={current("/now")}>Now</a></li>
               <li><a href="/blog" aria-current={current("/blog")}>Writing</a></li>
-              <li><a href="/book" data-cta="book-footer">Book a call</a></li>
+              <li><a href="/studio" data-cta="studio-open" aria-current={current("/studio")}>Studio</a></li>
               <li><a href="/resume" aria-current={current("/resume")}>Resume</a></li>
             </ul>
           </nav>
@@ -354,6 +354,8 @@ const current = (href: string) => {
       .footer-utils a:focus-visible {
         color: var(--text-primary);
       }
+
+      .footer-nav [data-cta="studio-open"]:active { color: var(--text-accent); }
 
       .footer-nav a {
         padding-block: var(--space-8);

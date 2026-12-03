@@ -26,15 +26,15 @@
       "place": "mirror-lake",
       "hour": "dawn"
     },
-    "asheville-dispensary": {
+    "now": {
       "place": "meadows-lift",
       "hour": "morning"
     },
-    "vegavengers": {
+    "work": {
       "place": "ramona",
       "hour": "midday"
     },
-    "ghosted": {
+    "writing": {
       "place": "bald-mountain",
       "hour": "afternoon"
     },
@@ -46,5 +46,9 @@
       "place": "mirror-lake",
       "hour": "night"
     }
+  },
+  "studioPlace": {
+    "place": "ecola",
+    "hour": "dusk"
   }
 }

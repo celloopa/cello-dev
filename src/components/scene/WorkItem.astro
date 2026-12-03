@@ -85,7 +85,7 @@ const href = `/projects/${slug}`;
   .work-copy { position: relative; padding: var(--space-32); background: var(--bg-plate); min-width: 0; max-width: var(--layout-measure-wide-read); color: var(--text-primary); }
   .work-role { font-size: var(--type-small); text-transform: uppercase; letter-spacing: var(--track-caps); }
   h3 { font-family: var(--font-title); font-size: var(--type-hero-line); line-height: var(--leading-tight); margin: var(--space-12) 0 var(--space-24); }
-  h3 a { display: flex; align-items: center; gap: var(--space-12); color: inherit; text-decoration: none; }
+  h3 a { display: flex; align-items: center; gap: var(--space-12); min-width: 0; color: inherit; text-decoration: none; overflow-wrap: anywhere; hyphens: auto; }
   h3 a:hover { color: var(--text-accent); }
   .work-copy > p { line-height: var(--leading-read); }
   .work-outcome { font-size: var(--type-small); }

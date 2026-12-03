@@ -60,6 +60,7 @@ const blog = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		description: z.string(),
+		video: z.object({ youtubeId: z.string().regex(/^[A-Za-z0-9_-]{11}$/), title: z.string().min(1) }).optional(),
 		publishDate: z.coerce.date(),
 		updatedDate: z.coerce.date().optional(),
 		image: z.string().optional(),

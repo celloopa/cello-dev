@@ -48,3 +48,5 @@ export type PlaceHour = "dawn" | "morning" | "midday" | "afternoon" | "dusk" | "
 export function homePlace(key: keyof typeof pairings.homePlaces): { place: string; hour: PlaceHour } {
   return pairings.homePlaces[key] as { place: string; hour: PlaceHour };
 }
+
+export const studioPlace = pairings.studioPlace as { place: string; hour: PlaceHour };

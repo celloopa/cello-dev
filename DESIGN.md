@@ -37,6 +37,7 @@ Use the type roles (`--type-label` … `--type-display-hero`) and their leading 
 
 - Heavy uppercase display for poster moments
 - Short tracked uppercase labels
+- A project's eyebrow is one tracked uppercase label line whose facts are separated by a middle dot ("My product · Since January 2026 · …", from `projectEyebrow`): kept on purpose as the site's way to set short facts on one line
 - Avoid all-caps body copy
 
 ## Shape Language

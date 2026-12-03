@@ -11,6 +11,7 @@ import "@fontsource-variable/geist/wght-italic.css";
 import { getCollection, render } from "astro:content";
 import SceneLayout from "@/layouts/SceneLayout.astro";
 import Prose from "@/components/ui/Prose.astro";
+import YouTubeFacade from "@/components/media/YouTubeFacade.astro";
 import Embed from "@/components/blog/Embed.astro";
 import ReadHead from "@/components/scene/ReadHead.astro";
 import StoryEnd from "@/components/scene/StoryEnd.astro";
@@ -71,6 +72,7 @@ const all = { href: "/blog", label: "All posts" };
     </ReadHead>
 
     <div class="read-body container">
+      {post.data.video && <YouTubeFacade {...post.data.video} />}
       <Prose>
         <Content components={{ Embed }} />
       </Prose>

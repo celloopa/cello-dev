@@ -8,23 +8,26 @@ import ChapterRail from "@/components/scene/ChapterRail.astro";
 import WorkItem from "@/components/scene/WorkItem.astro";
 import ArrowLink from "@/components/ui/ArrowLink.astro";
 import Section from "@/components/ui/Section.astro";
-import WorkWithMe from "@/components/WorkWithMe.astro";
-import { workWithMe } from "@/data/work-with-me";
+import Panel from "@/components/ui/Panel.astro";
+import NowLog from "@/components/scene/NowLog.astro";
+import YouTubeFacade from "@/components/media/YouTubeFacade.astro";
+import { basics } from "@cv";
 import { homePlace } from "@/lib/scene/pairing";
 import { projectEyebrow } from "@/lib/project-label";
 
 const hero = homePlace("hero");
 
 const allProjects = await getCollection("projects");
-const HOME_ORDER = ["asheville-dispensary", "vegavengers", "ghosted"];
-const featuredProjects = allProjects
-  .filter((p) => p.data.featured && p.data.complete)
-  // Owners first (CDEV-115 grill): the automation and the editors' site, then Ghosted.
-  .sort((a, b) => HOME_ORDER.indexOf(a.id) - HOME_ORDER.indexOf(b.id));
+const HOME_ORDER = ["ghosted", "asheville-dispensary", "vegavengers"];
+const featuredProjects = HOME_ORDER.flatMap(id => allProjects.filter(p => p.id === id && p.data.complete));
+const posts = (await getCollection("blog"))
+  .filter(post => !post.data.draft)
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
+  .slice(0, 3);
 
 const homeTitle = "Cello, product designer and design engineer";
 const homeDescription =
-  "I’m Cello, a product designer and design engineer. I build tools that take over the work your team redoes every week, and you still approve what goes out.";
+  "I design products and build them myself. Right now that’s Ghosted and the agents I build it with.";
 ---
 
 <SceneLayout
@@ -34,30 +37,37 @@ const homeDescription =
   painted
   footerPainting={homePlace("footer")}
 >
-  <ChapterRail projects={featuredProjects.map(p => ({ slug: p.id, title: p.data.title }))} />
+  <ChapterRail />
   <section id="arrival" class="hero painted-stop" aria-labelledby="hero-name" data-scene-hero>
     <PaintedPlace {...hero} eager />
     <div class="hero-copy">
       <div class="hero-greeting">
         <div class="hero-bubbles">
           <h1 class="hero-name" id="hero-name">Hi, I’m Cello.</h1>
-          <p class="hero-bubble hero-line">Tell me the thing your team redoes every week. I’ll build a tool that does it, and you still approve what goes out.</p>
+          <p class="hero-bubble hero-line">{homeDescription}</p>
         </div>
       </div>
       <div class="hero-actions">
-        <Button href="/book" data-cta="book-call" data-cta-source="home-hero">Book a free 20-minute call</Button>
+        <Button href="/resume" data-cta="resume-open" data-cta-source="home-hero">Open my résumé</Button>
         <nav class="hero-quiet" aria-label="More">
+          <a href={`mailto:${basics.email}`} data-cta="email">Email me</a>
           <a href="#work">See the work <span aria-hidden="true">↓</span></a>
-          <a href="/resume">Résumé</a>
+          <a href="/studio" data-cta="studio-open">Hiring for a project? See the studio</a>
         </nav>
       </div>
     </div>
 
   </section>
-
+  <Section class="now painted-stop painted-chapter" contained={false} id="now" title="What I’m building now" titleId="now-heading" data-scene-stop="What I’m building now">
+    <PaintedPlace slot="background" {...homePlace("now")} />
+    <div class="container chapter-content">
+      <NowLog limit={3} />
+      <div class="chapter-link"><ArrowLink href="/now">Everything I’m building</ArrowLink></div>
+    </div>
+  </Section>
 
   <Section
-    class="work"
+    class="work painted-stop"
     contained={false}
     id="work"
     title="Selected Case Studies"
@@ -66,6 +76,7 @@ const homeDescription =
     intro="Work for clients and a product of my own. Each case study starts with the problem and ends with what works now."
     data-scene-focus
   >
+      <PaintedPlace slot="background" {...homePlace("work")} />
       <ol class="work-list">
         {
           featuredProjects.map((project, i) => (
@@ -78,24 +89,42 @@ const homeDescription =
               role={projectEyebrow(project.data)}
               slug={project.id}
               index={i}
-              painting={homePlace(project.id as "asheville-dispensary" | "vegavengers" | "ghosted")}
             />
           ))
         }
       </ol>
-      <div class="container view-all-row"><ArrowLink href="/projects" class="view-all">All Case Studies</ArrowLink><ArrowLink href="/now" class="view-all">What I’m building now</ArrowLink></div>
+      <div class="container view-all-row"><ArrowLink href="/projects" class="view-all">All case studies</ArrowLink></div>
+  </Section>
+
+  <Section class="writing painted-stop painted-chapter" contained={false} id="writing" title="Writing and videos" titleId="writing-heading" data-scene-stop="Writing and videos">
+    <PaintedPlace slot="background" {...homePlace("writing")} />
+    <div class="container chapter-content">
+      {posts.length ? <ol class="writing-list">
+        {posts.map(post => <Panel as="li" class="writing-entry">
+          <h3><a href={`/blog/${post.id}`}>{post.data.title}</a></h3>
+          <time datetime={post.data.publishDate.toISOString().slice(0, 10)}>{post.data.publishDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</time>
+          <p>{post.data.description}</p>
+          {post.data.video && <YouTubeFacade {...post.data.video} />}
+        </Panel>)}
+      </ol> : <Panel><p>No posts yet. Check back soon!</p></Panel>}
+      <div class="chapter-link"><ArrowLink href="/blog">All writing</ArrowLink></div>
+    </div>
   </Section>
 
   <Section
     class="contact painted-stop"
     id="contact"
-    title="Let’s Talk"
+    title="Let’s talk"
     titleId="contact-heading"
-    intro={workWithMe.intro}
-    data-scene-stop="Let’s Talk"
+    intro="I’m looking for a full-time design engineer role, and I’m glad to talk about it."
+    data-scene-stop="Let’s talk"
   >
       <PaintedPlace slot="background" {...homePlace("contact")} />
-      <WorkWithMe source="home" extra={{ href: "/resume", label: "View résumé" }} />
+      <div class="contact-actions">
+        <Button href={`mailto:${basics.email}`} data-cta="email" data-cta-source="home-contact">Email me</Button>
+        <ArrowLink href="/resume" data-cta="resume-open" data-cta-source="home-contact">Open my résumé</ArrowLink>
+      </div>
+      <p class="contact-studio"><a class="quiet-link" href="/studio" data-cta="studio-open">Hiring for a project? See the studio</a></p>
   </Section>
   <noscript><p class="container home-fallback"><a href="/about/">About and How I Build →</a></p></noscript>
   <script is:inline>
@@ -116,8 +145,27 @@ const homeDescription =
   .hero-name { margin: 0 0 var(--space-12); font: var(--weight-semibold) var(--type-page-title) / var(--leading-display) var(--font-title); letter-spacing: var(--track-tight); }
   .hero-line { max-width: 46ch; margin: 0; line-height: var(--leading-read); }
   .hero-actions { display: grid; justify-items: start; gap: var(--space-12); margin-top: var(--space-24); }
-  .hero-quiet { display: flex; flex-wrap: wrap; gap: var(--space-24); }
+  .hero-quiet { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-24); }
   .hero-quiet a { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; text-underline-offset: .25em; }
+  .hero-quiet a:hover, .hero-quiet a:focus-visible { text-decoration-thickness: var(--stroke-control); }
+  .hero-quiet a:active { transform: translateY(var(--stroke-control)); }
+  .painted-chapter { min-height: 100svh; padding-block: var(--space-96); }
+  .painted-chapter :global(.section-head) { padding: var(--space-32); background: var(--bg-plate); color: var(--text-primary); }
+  .chapter-content { display: grid; gap: var(--space-32); margin-top: var(--space-32); }
+  .chapter-content :global(.now-log), .writing-list { width: 100%; max-width: var(--layout-measure); }
+  .chapter-link { width: fit-content; max-width: 100%; padding: var(--space-24); background: var(--bg-plate); color: var(--text-primary); }
+  .writing-list { display: grid; gap: var(--space-24); margin: 0; padding: 0; list-style: none; }
+  .writing-entry { padding: var(--space-24); }
+  .writing-entry h3 { margin: 0 0 var(--space-12); font: var(--weight-bold) var(--type-heading) / var(--leading-tight) var(--font-title); }
+  .writing-entry h3 a { color: inherit; text-decoration: underline; text-underline-offset: .25em; }
+  .writing-entry h3 a:hover, .writing-entry h3 a:focus-visible, .quiet-link:hover, .quiet-link:focus-visible { color: var(--text-accent); }
+  .writing-entry time { color: var(--text-muted); font-size: var(--type-small); }
+  .writing-entry p { max-width: var(--layout-measure); margin: var(--space-16) 0 0; font-size: var(--type-body); line-height: var(--leading-read); }
+  .writing-entry :global(.video-facade) { margin-top: var(--space-24); }
+  .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-24); margin-top: var(--space-24); }
+  .contact-studio { margin: var(--space-16) 0 0; }
+  .quiet-link { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; text-underline-offset: .25em; }
+  .writing-entry a:active, .quiet-link:active, .chapter-link :global(a:active), .contact-actions :global(.arrow-link:active), .view-all-row :global(a:active) { color: var(--text-muted); }
   .work { padding: 0; }
   .work :global(.section-head), .view-all-row, .contact :global(.container), .home-fallback { position: relative; padding: var(--space-32); background: var(--bg-plate); color: var(--text-primary); }
   .work :global(.section-head) { padding-block: var(--space-48); }
@@ -129,6 +177,6 @@ const homeDescription =
     .hero-copy { padding: var(--space-24); }
     .hero-name { font-size: var(--type-section-title); }
     .hero-copy::after { left: 12%; box-shadow: 14rem 0 0 var(--accent-ground); }
-    .work :global(.section-head), .contact :global(.container) { padding: var(--space-24); }
+    .work :global(.section-head), .contact :global(.container), .painted-chapter :global(.section-head) { padding: var(--space-24); }
   }
 </style>

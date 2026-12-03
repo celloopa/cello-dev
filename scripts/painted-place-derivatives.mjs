@@ -1,4 +1,4 @@
-// Home-only delivery copies. All cuts keep a registered viewport crop at each density.
+// Painted-page delivery copies. All cuts keep a registered viewport crop at each density.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const req = createRequire(createRequire(import.meta.url).resolve('astro/package.json'));
@@ -6,7 +6,7 @@ const sharp = req('sharp');
 const library = JSON.parse(fs.readFileSync('src/data/scene-library.json'));
 const framing = JSON.parse(fs.readFileSync('src/data/scene-framing.json'));
 const pairings = JSON.parse(fs.readFileSync('src/data/scene-pairings.json'));
-for (const id of new Set(Object.values(pairings.homePlaces).map(p => p.place))) {
+for (const id of new Set([...Object.values(pairings.homePlaces), pairings.studioPlace].map(p => p.place))) {
   const entry = library.scenes.find(s => s.id === id);
   const manifest = JSON.parse(fs.readFileSync(`public/scenes/${id}/scene.json`));
   const delivery = {};

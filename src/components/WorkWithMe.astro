@@ -57,7 +57,7 @@ const email = basics.email;
   <div class="actions">
     <Button href={bookingHref} data-cta={`book-${source}`}>{workWithMe.book}</Button>
     {email && <ArrowLink href={`mailto:${email}`} data-cta="email">{workWithMe.email}</ArrowLink>}
-    {extra && <ArrowLink href={extra.href}>{extra.label}</ArrowLink>}
+    {extra && <ArrowLink href={extra.href} data-cta={extra.href === "/resume" ? "resume-open" : undefined} data-cta-source={source}>{extra.label}</ArrowLink>}
   </div>
 </div>
 
@@ -99,6 +99,8 @@ const email = basics.email;
     align-items: center;
     margin-top: var(--space-24);
   }
+
+  .actions :global([data-cta="resume-open"]:active) { color: var(--text-muted); }
 
   .work-with-me--short {
     margin-top: var(--space-64);
