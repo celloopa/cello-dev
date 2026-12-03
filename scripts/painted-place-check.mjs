@@ -41,7 +41,7 @@ try {
     for (const mode of ['reduced','no-js']) {
       const context = await browser.newContext({viewport:{width,height},reducedMotion:'reduce',javaScriptEnabled:mode !== 'no-js'});
       const p = await context.newPage(); await p.goto(base, {waitUntil:'networkidle'});
-      if (!(await p.getByRole('link',{name:'Book a 20-minute call',exact:true}).isVisible())) throw new Error(`${mode}: booking missing`);
+      if (!(await p.locator('#arrival').getByRole('link',{name:'Book a free 20-minute call',exact:true}).isVisible())) throw new Error(`${mode}: booking missing`);
       await p.screenshot({path:`${out}/rowan-${mode}-${width}-en.png`});
       findings.push(`| ${mode}-${width} | Read arrival and book | pass | rowan-${mode}-${width}-en.png |`);
       await context.close();

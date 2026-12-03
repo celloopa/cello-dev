@@ -14,7 +14,7 @@ export const workWithMe = {
     { name: "Retainer", detail: "I design and build with you each month, and your team runs what I build.", price: "From $1,500 a month" },
     { name: "In-house", detail: "A full-time role with the right team.", price: "Ask me about the role" },
   ],
-  book: "Book a free intro call",
+  book: "Book a free 20-minute call",
   email: "Email me",
   /** The short version at the end of a case study. */
   caseEnd: "I take on work like this for small businesses and product teams. The first call is free.",
