@@ -151,17 +151,17 @@ export async function createExpedition(canvas, o) {
 	const skyGeometry = new BufferGeometry();
 	skyGeometry.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
 	const skyMaterial = new ShaderMaterial({
-		uniforms: { uDay: uniforms.uDay }, depthTest: false, depthWrite: false,
+		uniforms: { uDay: uniforms.uDay, uAspect: { value: 1.6 } }, depthTest: false, depthWrite: false,
 		vertexShader: `varying vec2 vSky; void main() { vSky = position.xy * 0.5 + 0.5; gl_Position = vec4(position, 1.0); }`,
 		fragmentShader: `
-			uniform float uDay; varying vec2 vSky;
+			uniform float uDay; uniform float uAspect; varying vec2 vSky;
 			void main() {
 				float light = smoothstep(0.08, 0.9, uDay);
 				vec3 night = mix(vec3(0.15, 0.17, 0.22), vec3(0.055, 0.07, 0.105), vSky.y);
 				vec3 day = mix(vec3(0.8, 0.86, 0.93), vec3(0.27, 0.48, 0.72), vSky.y);
 				float dawn = smoothstep(0.1, 0.45, uDay) * (1.0 - smoothstep(0.55, 0.9, uDay));
 				vec3 col = mix(night, day, light) + dawn * vec3(0.2, 0.07, 0.01) * (1.0 - vSky.y);
-				float moon = 1.0 - smoothstep(0.016, 0.023, length((vSky - vec2(0.8, 0.85)) * vec2(1.6, 1.0)));
+				float moon = 1.0 - smoothstep(0.016, 0.023, length((vSky - vec2(0.8, 0.85)) * vec2(uAspect, 1.0)));
 				gl_FragColor = vec4(mix(col, vec3(0.85, 0.86, 0.81), moon * (1.0 - light)), 1.0);
 			}`
 	});
@@ -202,6 +202,7 @@ export async function createExpedition(canvas, o) {
 		renderer.setPixelRatio(dpr);
 		renderer.setSize(w, hgt, false);
 		camera.aspect = w / hgt;
+		skyMaterial.uniforms.uAspect.value = w / hgt;
 		camera.fov = camera.aspect < 1 ? Math.min(78, (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (1.6 / camera.aspect) * 0.62) * 180) / Math.PI) : fov;
 		if (o.lift || o.shiftX) camera.setViewOffset(w, hgt, -(o.shiftX ?? 0) * w, (o.lift ?? 0) * hgt, w, hgt);
 		camera.updateProjectionMatrix();

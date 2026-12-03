@@ -3,9 +3,9 @@
 import { getCollection } from "astro:content";
 import SceneLayout from "@/layouts/SceneLayout.astro";
 import TerrainOpening from "@/components/TerrainOpening.astro";
+import Button from "@/components/ui/Button.astro";
 import ChapterRail from "@/components/scene/ChapterRail.astro";
 import WorkItem from "@/components/scene/WorkItem.astro";
-import NowStrip from "@/components/scene/NowStrip.astro";
 import ArrowLink from "@/components/ui/ArrowLink.astro";
 import Section from "@/components/ui/Section.astro";
 import WorkWithMe from "@/components/WorkWithMe.astro";
@@ -16,9 +16,11 @@ import { projectEyebrow } from "@/lib/project-label";
 const PLACE = homeScene(); // no-JS fallback from the shared hero slot
 
 const allProjects = await getCollection("projects");
+const HOME_ORDER = ["asheville-dispensary", "vegavengers", "ghosted"];
 const featuredProjects = allProjects
   .filter((p) => p.data.featured && p.data.complete)
-  .sort((a, b) => a.data.order - b.data.order);
+  // Owners first (CDEV-115 grill): the automation and the editors' site, then Ghosted.
+  .sort((a, b) => HOME_ORDER.indexOf(a.id) - HOME_ORDER.indexOf(b.id));
 
 // the places behind the reading parts (backdrops): each case study's, then each section's
 const sections = { contact: homeSection("contact"), footer: homeSection("footer") };
@@ -40,30 +42,25 @@ const homeDescription =
   <ChapterRail projects={featuredProjects.map(p => ({ slug: p.id, title: p.data.title }))} />
   <TerrainOpening>
   <section id="arrival" class="hero" aria-labelledby="hero-name" data-scene-hero>
-    <div class="hero-copy" data-scene-intro>
+    <div class="hero-copy">
       <div class="hero-greeting">
-        <img class="hero-avatar" data-scene-guide-foreground src="/images/characters/cello-hiker-v2.webp" alt="" aria-hidden="true" width="384" height="576" fetchpriority="high" />
         <div class="hero-bubbles copy-scrim">
-          <h1 class="hero-name message-row" id="hero-name" data-intro-message><span class="message-copy">Hi, I’m Cello.</span><span class="message-visual" aria-hidden="true"></span></h1>
-          <div class="message-deck">
-          <p class="hero-bubble message-row" data-intro-message><span class="message-copy">Welcome to Mt. Hood. I come here a lot, so I thought I’d bring you along this time.</span><span class="message-visual" aria-hidden="true"></span></p>
-          <p class="hero-bubble message-row" data-intro-message><span class="message-copy">I’m a product designer and design engineer. I turn ideas into useful products, connecting the interface, the system behind it, and the details that make it work.</span><span class="message-visual" aria-hidden="true"></span></p>
-          </div>
+          <h1 class="hero-name" id="hero-name">Hi, I’m Cello.</h1>
+          <p class="hero-bubble hero-line">Tell me the thing your team redoes every week. I’ll build a tool that does it, and you still approve what goes out.</p>
         </div>
       </div>
-      <div class="intro-controls"><button type="button" data-intro-control hidden>Skip intro</button></div>
-      <nav class="hero-routes copy-scrim" aria-label="Start exploring">
-        <a href="#work"><strong>Here for the work? <span aria-hidden="true">↓</span></strong><span>Scroll down, or choose a project logo on the rail to jump straight to it.</span></a>
-        <a href="/blog/"><strong>See what I’m learning <span aria-hidden="true">↗</span></strong><span>I document my work and share what I learn in Writing.</span></a>
-        <a href="/about/"><strong>A little more about me <span aria-hidden="true">↗</span></strong><span>I’m taken, but you can still read my About page.</span></a>
-      </nav>
+      <div class="hero-actions">
+        <Button href="/book" data-cta="book-call" data-cta-source="home-hero">Book a 20-minute call</Button>
+        <nav class="hero-quiet" aria-label="More">
+          <a href="#work">See the work <span aria-hidden="true">↓</span></a>
+          <a href="/resume">Résumé</a>
+        </nav>
+      </div>
     </div>
 
   </section>
   </TerrainOpening>
 
-  <!-- CDEV-82: /now's entries under the hero; the reading starts here, so the scene focuses as it comes in -->
-  <NowStrip data-scene-focus />
 
   <Section
     class="work"
@@ -270,4 +267,8 @@ const homeDescription =
     .hero-bubble { padding: var(--space-8) var(--space-12); font-size: var(--type-small); line-height: var(--leading-ui); }
     .intro-controls { margin-bottom: 0; }
   }
+  .hero-line { max-width: 34ch; }
+  .hero-actions { grid-column: 1 / -1; position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16) var(--space-24); margin-top: var(--space-24); }
+  .hero-quiet { display: flex; gap: var(--space-24); }
+  .hero-quiet a { white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--touch-target); color: inherit; text-shadow: var(--hero-halo); }
 </style>
