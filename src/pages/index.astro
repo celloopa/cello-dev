@@ -1,8 +1,8 @@
 ---
-/* Home keeps the existing landscape and cursor depth. Arrival, featured work, and contact
- * share a project timeline; About and How I Build now live at /about. */
+/* The home opening owns the only live 3D; the existing copy and work timeline stay HTML. */
 import { getCollection } from "astro:content";
 import SceneLayout from "@/layouts/SceneLayout.astro";
+import TerrainOpening from "@/components/TerrainOpening.astro";
 import ChapterRail from "@/components/scene/ChapterRail.astro";
 import WorkItem from "@/components/scene/WorkItem.astro";
 import NowStrip from "@/components/scene/NowStrip.astro";
@@ -11,7 +11,6 @@ import Section from "@/components/ui/Section.astro";
 import WorkWithMe from "@/components/WorkWithMe.astro";
 import { workWithMe } from "@/data/work-with-me";
 import { homeScene, homeSection, sceneForProject } from "@/lib/scene/pairing";
-import { sceneOptions } from "@/lib/scene/slots";
 import { projectEyebrow } from "@/lib/project-label";
 
 const PLACE = homeScene(); // no-JS fallback from the shared hero slot
@@ -34,12 +33,12 @@ const homeDescription =
   title={homeTitle}
   description={homeDescription}
   place={PLACE}
-  heroChoices={sceneOptions("hero")}
   backdrops={backdrops}
   footerPlace={sections.footer}
   guide
 >
   <ChapterRail projects={featuredProjects.map(p => ({ slug: p.id, title: p.data.title }))} />
+  <TerrainOpening>
   <section id="arrival" class="hero" aria-labelledby="hero-name" data-scene-hero>
     <div class="hero-copy" data-scene-intro>
       <div class="hero-greeting">
@@ -60,35 +59,8 @@ const homeDescription =
       </nav>
     </div>
 
-    <script is:inline>
-      // Before first paint, put the greeting in the state the module below will start from, so it
-      // never paints both messages stacked and then collapses (links jumping, messages crossfading).
-      (() => {
-        const intro = document.querySelector("[data-scene-intro]");
-        if (!intro || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        let seen = false;
-        try { seen = sessionStorage.getItem("cello-hello-seen") === "yes"; } catch { /* storage optional */ }
-        const rows = [...intro.querySelectorAll("[data-intro-message]")];
-        const settle = () => {
-          intro.classList.remove("intro-playing");
-          rows.forEach((row, i) => {
-            row.classList.toggle("message-active", i === rows.length - 1);
-            row.classList.toggle("message-past", i > 0 && i < rows.length - 1);
-          });
-        };
-        intro.classList.add("intro-focused");
-        if (!seen && scrollY < innerHeight / 2 && !location.hash) {
-          intro.classList.add("intro-playing");
-          // if the greeting module never arrives, show the words rather than an empty bubble
-          setTimeout(() => {
-            if ("introBound" in intro.dataset) return;
-            settle();
-            try { sessionStorage.setItem("cello-hello-seen", "yes"); } catch { /* a late module then finishes instead of replaying */ }
-          }, 3000);
-        } else settle();
-      })();
-    </script>
   </section>
+  </TerrainOpening>
 
   <!-- CDEV-82: /now's entries under the hero; the reading starts here, so the scene focuses as it comes in -->
   <NowStrip data-scene-focus />
@@ -135,86 +107,6 @@ const homeDescription =
       <WorkWithMe source="home" extra={{ href: "/resume", label: "View résumé" }} />
   </Section>
   <noscript><p class="container"><a href="/about/">About and How I Build →</a></p></noscript>
-  <script>
-    const intro = document.querySelector<HTMLElement>("[data-scene-intro]");
-    if (intro) {
-      intro.dataset.introBound = "";
-      const rows = [...intro.querySelectorAll<HTMLElement>("[data-intro-message]")];
-      const control = intro.querySelector<HTMLButtonElement>("[data-intro-control]")!;
-      const motion = matchMedia("(prefers-reduced-motion: reduce)");
-      const css = getComputedStyle(document.documentElement);
-      const duration = (name: string) => { const value = css.getPropertyValue(name).trim(); return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000); };
-      const letterTime = duration("--motion-stagger-dense");
-      const hold = duration("--motion-entry") * 2;
-      let frame = 0;
-      let playing = false;
-      let seen = false;
-      try { seen = sessionStorage.getItem("cello-hello-seen") === "yes"; } catch { /* Greeting works without storage. */ }
-      const guide = document.querySelector<HTMLElement>("[data-scene-guide-foreground]");
-      const hello = () => { if (!guide) return; guide.classList.remove("guide-hello"); void guide.offsetWidth; guide.classList.add("guide-hello"); };
-      guide?.addEventListener("animationend", event => { if (event.animationName === "guide-hello") guide.classList.remove("guide-hello"); });
-      const remember = () => { try { sessionStorage.setItem("cello-hello-seen", "yes"); } catch { /* Optional session preference. */ } };
-      const finish = () => {
-        cancelAnimationFrame(frame);
-        playing = false;
-        intro.classList.remove("intro-playing");
-        intro.classList.toggle("intro-focused", !motion.matches);
-        rows.forEach((row, i) => {
-          row.classList.remove("message-revealed");
-          row.classList.toggle("message-active", i === rows.length - 1);
-          row.classList.toggle("message-past", i > 0 && i < rows.length - 1);
-        });
-        control.textContent = "Replay hello";
-        control.hidden = motion.matches;
-        remember();
-      };
-      const play = () => {
-        if (motion.matches || document.hidden) { finish(); return; }
-        cancelAnimationFrame(frame);
-        playing = true;
-        control.hidden = false;
-        control.textContent = "Skip intro";
-        intro.classList.add("intro-playing", "intro-focused");
-        rows.forEach(row => { row.classList.remove("message-revealed", "message-active", "message-past"); row.querySelector(".message-visual")!.textContent = ""; });
-        let index = 0;
-        let start = performance.now() + duration("--motion-entry");
-        let lastCount = -1;
-        const tick = (now: number) => {
-          if (!playing) return;
-          if (now >= start) {
-            const row = rows[index];
-            if (!row.classList.contains("message-revealed")) hello();
-            row.classList.add("message-revealed");
-            if (index > 0) rows.forEach((item, i) => {
-              item.classList.toggle("message-active", i === index);
-              item.classList.toggle("message-past", i > 0 && i < index);
-            });
-            const text = Array.from(row.querySelector(".message-copy")!.textContent || "");
-            const count = Math.min(text.length, Math.floor((now - start) / letterTime));
-            if (count !== lastCount) { row.querySelector(".message-visual")!.textContent = text.slice(0, count).join(""); lastCount = count; }
-            if (count === text.length) {
-              index++;
-              if (index === rows.length) { finish(); return; }
-              start = now + hold;
-              lastCount = -1;
-            }
-          }
-          frame = requestAnimationFrame(tick);
-        };
-        frame = requestAnimationFrame(tick);
-      };
-      control.addEventListener("click", () => playing ? finish() : play());
-      motion.addEventListener("change", () => { if (motion.matches) finish(); else control.hidden = false; });
-      document.addEventListener("visibilitychange", () => { if (document.hidden && playing) finish(); });
-      // Leaving the greeting or choosing a route should never leave unfinished text on return.
-      intro.querySelector(".hero-routes")?.addEventListener("click", finish);
-      const observer = new IntersectionObserver(entries => { if (!entries[0].isIntersecting && playing) finish(); });
-      observer.observe(intro);
-      addEventListener("pagehide", () => { finish(); observer.disconnect(); }, { once: true });
-      if (!seen && !motion.matches && scrollY < innerHeight / 2 && !location.hash) play();
-      else finish();
-    }
-  </script>
   <script is:inline>
     // URL fragments never reach the server. Keep historical section links usable.
     if (location.hash === "#about" || location.hash === "#how") location.replace("/about/" + location.hash);
@@ -270,36 +162,12 @@ const homeDescription =
   /* The guide stands beside what he says: feet level with the bottom of the chat.
      The negative top margin lets him rise above a short greeting without stretching its row. */
   .hero-avatar { grid-column: 2; grid-row: 1 / 4; align-self: end; justify-self: end; margin-top: calc(var(--space-96) * -3); width: calc(var(--space-64) * 5); max-width: none; height: auto; /* wider than his column: he grows leftward into the gap, over the space above the pair */ position: relative; z-index: 2; pointer-events: none; transform-origin: 50% 100%; filter: drop-shadow(0 0 var(--space-8) var(--bg-muted)) drop-shadow(0 0 var(--space-24) var(--border-muted)); /* a soft light lifts his hair off the dark trees */ }
-  /* He stays planted while the scenery takes the cursor: a slow breath, and a small sway as each message starts. */
-  /* he walks in from the right, then breathes, and waves hello every ~8s (a sway from his feet) */
-  .hero-avatar { --enter-distance: var(--space-48); animation: enter-from-right calc(var(--motion-entry) * 2) var(--ease-out) both, guide-idle calc(var(--motion-entry) * 7) var(--ease-out) infinite alternate, guide-wave calc(var(--motion-entry) * 14) var(--ease-out) calc(var(--motion-entry) * 4) infinite; }
-  .hero-avatar.guide-hello { animation: enter-from-right calc(var(--motion-entry) * 2) var(--ease-out) both, guide-idle calc(var(--motion-entry) * 7) var(--ease-out) infinite alternate, guide-wave calc(var(--motion-entry) * 14) var(--ease-out) calc(var(--motion-entry) * 4) infinite, guide-hello calc(var(--motion-entry) * 2) var(--ease-out); }
-  /* the routes rise in one after another, quickly: they never wait on the greeting */
-  .hero-routes a { animation: enter-rise var(--motion-entry) var(--ease-out) both; --enter-distance: var(--space-16); }
-  .hero-routes a:nth-child(2) { animation-delay: calc(var(--motion-stagger) * 2); }
-  .hero-routes a:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 4); }
+  .hero-avatar, .hero-routes a { animation: none; }
   .hero-bubbles { grid-column: 1; grid-row: 1; min-width: 0; }
   .hero-bubble { max-width: 48ch; margin: 0 0 var(--space-8); padding: var(--space-12) var(--space-16); background: var(--bg-plate); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: var(--space-12); font-size: var(--type-ui); line-height: var(--leading-read); }
   .message-row { display: grid; }
   .message-copy, .message-visual { grid-area: 1 / 1; min-width: 0; }
   .message-visual { display: none; }
-  .intro-focused .message-deck { display: grid; }
-  .intro-focused .message-deck .message-row { grid-area: 1 / 1; opacity: 0; transform: translateY(var(--space-8)); transition: opacity var(--motion-ui) var(--ease-out), transform var(--motion-ui) var(--ease-out); }
-  .intro-focused .message-deck .message-past { transform: translateY(calc(var(--space-12) * -1)); }
-  .intro-focused .message-deck .message-active { opacity: 1; transform: none; }
-  .intro-playing .hero-name { opacity: 0; transform: translateY(var(--space-8)); transition: opacity var(--motion-ui) var(--ease-out), transform var(--motion-ui) var(--ease-out); }
-  .intro-playing .hero-name.message-revealed { opacity: 1; transform: none; }
-  .intro-playing .message-copy { opacity: 0; }
-  .intro-playing .message-visual { display: block; }
-  .intro-controls { grid-column: 1; grid-row: 2; margin: var(--space-8) 0 var(--space-24); min-height: var(--space-24); }
-  .intro-controls:has(button[hidden]) { display: none; }
-  .intro-controls button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--type-small); text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
-  @media (prefers-reduced-motion: reduce) {
-    .intro-focused .message-deck { display: block; }
-    .intro-focused .message-deck .message-row, .intro-playing .hero-name, .intro-playing .message-copy { opacity: 1; transform: none; }
-    .intro-playing .message-visual { display: none; }
-    .hero-avatar, .hero-avatar.guide-hello, .hero-routes a { animation: none; }
-  }
   .hero-routes { grid-column: 1 / -1; grid-row: 3 / 5; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; column-gap: var(--space-96); row-gap: 0; margin: var(--space-8) 0 var(--space-24); }
   .hero-routes a { position: relative; display: grid; align-content: start; gap: var(--space-4); color: inherit; text-decoration: none; }
   .hero-routes a::before { content: ""; position: absolute; inset: min(0px, calc(50% - var(--touch-target) / 2)); } /* a 44px tap area, same look */
@@ -384,9 +252,9 @@ const homeDescription =
     }
     /* clear the fixed top row, with room for the guide to rise above the name */
     .hero-copy { grid-template-columns: minmax(0, 1fr) calc(var(--space-96) + var(--space-64)); column-gap: 0; margin-top: var(--space-48); }
-    .hero-bubbles { grid-column: 1 / -1; max-width: calc(100% - var(--space-96) - var(--space-40)); z-index: 2; }
+    .hero-bubbles { grid-column: 1 / -1; max-width: 100%; z-index: 2; }
     /* he stands beside the whole greeting, feet on the first route's line, like desktop */
-    .hero-avatar { grid-row: 1 / 4; justify-self: end; z-index: 3; /* in front of the chat's corner, so his wave reads */ width: 100%; margin-top: calc(var(--space-96) * -2); }
+    .hero-avatar { display: none; grid-row: 1 / 4; justify-self: end; z-index: 3; /* in front of the chat's corner, so his wave reads */ width: 100%; margin-top: calc(var(--space-96) * -2); }
     /* titles only: the phone reads short */
     .hero-routes a > span { display: none; }
     /* a lighter, tighter shade (the letter halo carries more of the contrast here) */
