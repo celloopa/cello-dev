@@ -19,7 +19,7 @@ import { sceneForPost } from "@/lib/scene/pairing";
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
   return posts
-    .filter((post) => !post.data.draft)
+    .filter((post) => !post.data.draft && post.id !== "programmatic-resumes-you-can-chat-with")
     .map((post) => ({
       params: { slug: post.id },
       props: { post },
@@ -36,7 +36,7 @@ const formattedUpdatedDate = updatedDate && formatDate(updatedDate);
 
 // newest first, like /blog; the next story is the next one down the list (wrapping)
 const posts = (await getCollection("blog"))
-  .filter((p) => !p.data.draft)
+  .filter((p) => !p.data.draft && p.id !== "programmatic-resumes-you-can-chat-with")
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 const i = posts.findIndex((p) => p.id === post.id);
 const story = (p: (typeof posts)[number]) => ({
@@ -45,8 +45,8 @@ const story = (p: (typeof posts)[number]) => ({
   eyebrow: formatDate(p.data.publishDate),
   description: p.data.description,
 });
-const next = story(posts[(i + 1) % posts.length]);
-const previous = story(posts[(i - 1 + posts.length) % posts.length]);
+const next = posts.length ? story(posts[i < 0 ? 0 : (i + 1) % posts.length]) : undefined;
+const previous = posts.length ? story(posts[i < 0 ? posts.length - 1 : (i - 1 + posts.length) % posts.length]) : undefined;
 const all = { href: "/blog", label: "All posts" };
 ---
 
@@ -75,7 +75,7 @@ const all = { href: "/blog", label: "All posts" };
         <Content components={{ Embed }} />
       </Prose>
 
-      {posts.length > 1 && <StoryEnd next={next} previous={previous} all={all} />}
+      {next && previous && posts.length > 1 && <StoryEnd next={next} previous={previous} all={all} />}
     </div>
   </article>
 </SceneLayout>

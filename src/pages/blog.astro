@@ -12,7 +12,7 @@ import { homeScene, sceneForPost } from "@/lib/scene/pairing";
 
 const allPosts = await getCollection("blog");
 const items = allPosts
-  .filter((post) => !post.data.draft)
+  .filter((post) => !post.data.draft && post.id !== "programmatic-resumes-you-can-chat-with")
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
   .map((post) => ({
     href: `/blog/${post.id}`,
