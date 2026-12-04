@@ -10,7 +10,7 @@ function mount(t, reduced = false) {
   t.after(() => { if (original) Object.defineProperty(globalThis, 'Image', original); else delete globalThis.Image; });
   const video = new EventTarget(), button = new EventTarget(), doc = new EventTarget(), reduce = new EventTarget();
   Object.assign(video, {
-    paused: true, loads: [], canPlayType: () => 'probably',
+    paused: true, loads: [], style: {}, canPlayType: () => 'probably',
     load() { this.loads.push(this.src); },
     async play() { this.paused = false; },
     pause() { this.paused = true; },
@@ -35,11 +35,15 @@ test('posters first; clip order loops, only one source loads at a time', async t
   assert.equal(f.video.src, undefined, 'poster must decode before media fetch');
   await flush();
   assert.deepEqual(f.video.loads, ['/images/reel/ghosted.webm']);
+  let previous = '/images/reel/ghosted.webm';
   for (const [id, href] of [['asheville', 'asheville-dispensary'], ['vegavengers', 'vegavengers'], ['ghosted', 'ghosted']]) {
     f.video.dispatchEvent(new Event('ended'));
-    assert.equal(f.video.src, `/images/reel/${id}.webm`);
+    assert.equal(f.video.src, previous, 'the ended clip holds until the next still decodes');
+    await flush();
+    assert.equal(f.video.src, `/images/reel/${id}.webm`); previous = f.video.src;
     assert.equal(f.link.href, `/projects/${href}/`);
     assert.equal(f.video.poster, `/images/reel/${id}.webp`);
+    assert.equal(f.video.style.backgroundImage, `url(/images/reel/${id}.webp)`, 'the still sits behind the switch');
   }
 });
 
@@ -63,7 +67,7 @@ test('reduced motion keeps first poster without loading a clip until Play', asyn
   assert.equal(f.video.poster, '/images/reel/ghosted.webp');
   f.click(); await flush(); assert.equal(f.video.paused, false);
   f.video.dispatchEvent(new Event('ended'));
-  f.reduce.dispatchEvent(new Event('change'));
+  f.reduce.dispatchEvent(new Event('change')); await flush();
   assert(f.video.paused); assert.equal(f.video.src, undefined);
   assert.equal(f.video.poster, '/images/reel/ghosted.webp');
 });

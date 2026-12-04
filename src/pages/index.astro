@@ -187,9 +187,10 @@ const homeDescription =
   .hero-words { min-width: 0; }
   .hero-reel { min-width: 0; margin-inline: 0; margin-bottom: 0; }
   .reel-bezel { position: relative; padding: var(--space-8); border: var(--stroke-frame) solid var(--text-sign); border-radius: var(--space-4); background: var(--accent-ground); box-shadow: var(--stroke-control) var(--stroke-bar) 0 var(--text-sign); }
-  .reel-bezel video, .reel-bezel img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--bg-plate); }
+  .reel-bezel video, .reel-bezel img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--bg-plate) center / cover no-repeat; }
   .reel-bezel:has(noscript img) video { display: none; }
-  .reel-caption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; align-content: start; gap: var(--space-8) var(--space-16); margin-top: var(--space-12); color: var(--text-sign); font-size: var(--type-small); line-height: var(--leading-ui); }
+  /* the button keeps its own column, so a longer project name never moves it to a new line and the sign keeps one height through every clip (CDEV-145 walk) */
+  .reel-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-8) var(--space-16); margin-top: var(--space-12); color: var(--text-sign); font-size: var(--type-small); line-height: var(--leading-ui); }
   .reel-caption a { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; text-underline-offset: .25em; }
   .reel-caption a:hover, .reel-caption a:focus-visible { text-decoration-thickness: var(--stroke-control); }
   .reel-caption a:active { transform: translateY(var(--stroke-control)); }
@@ -202,12 +203,15 @@ const homeDescription =
   .hero-quiet a:hover, .hero-quiet a:focus-visible { text-decoration-thickness: var(--stroke-control); }
   .hero-quiet a:active { transform: translateY(var(--stroke-control)); }
   .painted-chapter { min-height: 100svh; padding-block: var(--space-96); }
-  .painted-chapter :global(.section-head) { padding: var(--space-32); background: var(--bg-plate); color: var(--text-primary); }
-  .chapter-content { display: grid; gap: var(--space-32); margin-top: var(--space-32); }
+  /* one board per chapter: its heading, entries and link share one plate, and the painting shows around it (CDEV-145 walk: too many boxes over the art) */
+  .painted-chapter { --board-width: min(100% - 2 * var(--layout-frame-gutter), var(--layout-measure) + 2 * var(--space-32)); --board-edge: max(var(--layout-frame-gutter), calc((100% - var(--layout-frame)) / 2)); }
+  .painted-chapter :global(.section-head), .chapter-content { width: var(--board-width); margin-inline: var(--board-edge) auto; background: var(--bg-plate); color: var(--text-primary); }
+  .painted-chapter :global(.section-head) { padding: var(--space-32) var(--space-32) 0; }
+  .chapter-content { display: grid; gap: var(--space-24); margin-top: 0; padding: var(--space-24) var(--space-32) var(--space-32); }
   .chapter-content :global(.now-log), .writing-list { width: 100%; max-width: var(--layout-measure); }
-  .chapter-link { width: fit-content; max-width: 100%; padding: var(--space-24); background: var(--bg-plate); color: var(--text-primary); }
+  .chapter-content :global(.log-entry), .chapter-content :global(.writing-entry) { padding: var(--space-24) 0 0; border: 0; border-top: var(--stroke-rule) solid var(--border-muted); background: none; }
+  .chapter-link { width: fit-content; max-width: 100%; }
   .writing-list { display: grid; gap: var(--space-24); margin: 0; padding: 0; list-style: none; }
-  .writing-entry { padding: var(--space-24); }
   .writing-entry h3 { margin: 0 0 var(--space-12); font: var(--weight-bold) var(--type-heading) / var(--leading-tight) var(--font-title); }
   .writing-entry h3 a { color: inherit; text-decoration: underline; text-underline-offset: .25em; }
   .writing-entry h3 a:hover, .writing-entry h3 a:focus-visible, .quiet-link:hover, .quiet-link:focus-visible { color: var(--text-accent); }
@@ -234,6 +238,9 @@ const homeDescription =
     .reel-bezel { padding: var(--space-4); }
     .hero-name { font-size: var(--type-section-title); }
     .hero-copy::after { left: 12%; box-shadow: 14rem 0 0 var(--accent-ground); }
-    .work :global(.section-head), .contact :global(.container), .painted-chapter :global(.section-head) { padding: var(--space-24); }
+    .work :global(.section-head), .contact :global(.container) { padding: var(--space-24); }
+    .painted-chapter :global(.section-head) { padding: var(--space-24) var(--space-24) 0; }
+    .chapter-content { padding: var(--space-16) var(--space-24) var(--space-24); }
+    .reel-caption a { min-height: max(var(--touch-target), 2lh); }
   }
 </style>

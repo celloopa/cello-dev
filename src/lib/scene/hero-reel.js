@@ -16,6 +16,9 @@ export function startHeroReel({ video, button, link, reduce, doc = document, obs
   const poster = () => {
     const clip = reelClips[index];
     video.poster = `/images/reel/${clip.id}.webp`;
+    // The still also sits behind the video: WebKit paints the bare box, not the poster, between
+    // one clip's source and the next one's first frame.
+    video.style.backgroundImage = `url(${video.poster})`;
     link.textContent = `${clip.name} · Case study →`;
     link.href = clip.href;
   };
@@ -37,13 +40,20 @@ export function startHeroReel({ video, button, link, reduce, doc = document, obs
       }
     });
   };
+  // The ended clip holds its last frame until the next still has decoded, so the switch never
+  // shows an empty frame (CDEV-145 walk). A pause or reduced motion meanwhile keeps that order.
+  let switching = 0;
   const ended = () => {
-    index = (index + 1) % reelClips.length;
-    loaded = false; poster(); sync();
+    const next = (index + 1) % reelClips.length, turn = ++switching;
+    const still = new Image(); still.src = `/images/reel/${reelClips[next].id}.webp`;
+    still.decode().catch(() => {}).then(() => {
+      if (turn !== switching) return;
+      index = next; loaded = false; poster(); sync();
+    });
   };
   const toggle = () => { wanted = !wanted; label(); sync(); };
   const reduced = () => {
-    wanted = false; video.pause(); index = 0; loaded = false;
+    switching++; wanted = false; video.pause(); index = 0; loaded = false;
     video.removeAttribute('src'); video.load(); poster(); label();
   };
   const failed = () => {

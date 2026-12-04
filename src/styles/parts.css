@@ -106,10 +106,11 @@ html.painted-home:has(.parts-page) .site-footer { min-height: 0; }
 /* One live moment and two still end states. Shared rows grow with their copy. */
 .home-parts-grid { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: var(--space-24); align-items: stretch; }
 .parts-strip { padding-block: var(--space-16); }
-.parts-strip > .container { width: 100%; }
-.parts-strip > .container > .section-head { margin-bottom: var(--space-16); padding: var(--space-32); }
+/* the strip is one board: heading, pieces and link on one plate (CDEV-145 walk) */
+.parts-strip > .container { width: 100%; padding: var(--space-32); background: var(--bg-plate); }
+.parts-strip > .container > .section-head { margin-bottom: var(--space-24); padding: 0; background: none; }
 .parts-strip > .container > .section-head .section-intro { margin-top: var(--space-12); }
-.parts-all { display: flex; min-height: var(--touch-target); align-items: center; justify-content: flex-end; background: var(--bg-plate); padding-inline: var(--space-12); }
+.parts-all { display: flex; min-height: var(--touch-target); align-items: center; justify-content: flex-end; margin-top: var(--space-8); }
 .part-compact .ghosted-stage { padding: var(--space-12); }
 .part-compact .lp-proof-sheet { padding: var(--space-12); }
 .part-compact .proposal-status { display: grid; justify-items: start; gap: var(--space-4); }
@@ -185,4 +186,4 @@ html.painted-home:has(.parts-page) .site-footer { min-height: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (width < 900px) { .parts-grid, .part-detail { grid-template-columns: 1fr; } .parts-header, .parts-detail-label { padding: var(--space-24); } .ghosted-stage { padding: var(--space-16); } .ghosted-stage .lp-proof-sheet { padding: var(--space-16); } }
 
-@media (width < 900px) { .parts-more-grid { grid-template-columns: 1fr; } .parts-more .part-tile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .parts-strip > .container > .section-head { padding: var(--space-16); } .part-tile .part-label { padding: var(--space-8); } .part-tile h3 { font-size: var(--type-title); } .part-compact .lp-proof-sheet { padding: var(--space-12); } }
+@media (width < 900px) { .parts-more-grid { grid-template-columns: 1fr; } .parts-more .part-tile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .parts-strip { padding-block: var(--space-8); } .parts-strip > .container { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-12); padding: var(--space-12); } .parts-strip > .container > .section-head { display: contents; } .parts-strip .section-title { align-self: center; } .parts-strip .section-intro { grid-column: 1 / -1; margin: var(--space-8) 0 var(--space-16); } .parts-strip .home-parts-grid { grid-column: 1 / -1; } .parts-strip .parts-all { grid-column: 2; grid-row: 1; margin-top: 0; } .part-tile .part-label { padding: var(--space-8); } .part-tile h3 { font-size: var(--type-title); } .part-compact .lp-proof-sheet { padding: var(--space-12); } }
