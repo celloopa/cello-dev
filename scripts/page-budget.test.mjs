@@ -104,3 +104,16 @@ test("interaction-only motion is deferred, while its texture cap is still enforc
   assert.equal(r.code, 1);
   assert.match(r.text, /deferred image/);
 });
+
+// Idle renderer textures are not <img>s in the initial HTML. A budget regression
+// must still catch them; later places remain post-scroll and individually capped.
+test("charges the idle painted hero and caps deferred painted textures", async () => {
+  const layer = (src, phone) => ({ src, phone });
+  const json = layers => `<script type="application/json" data-painted-scene>${JSON.stringify({layers})}</script>`;
+  const assets = Object.fromEntries(Array.from({length:6},(_,i)=>[`${i}.webp`,Buffer.alloc(180000)]));
+  const html = `<html data-scene-motion="idle">${json(Object.keys(assets).map(src=>layer(`/${src}`,`/${src}`)))}</html>`;
+  assert.match((await check(html,assets)).text, /> 1000000 bytes/);
+  const later = `<html data-scene-motion="idle">${json([layer('/0.webp','/0.webp')])}${json(Object.keys(assets).slice(1).map(src=>layer(`/${src}`,`/${src}`)))}</html>`;
+  assert.equal((await check(later,assets)).code,0);
+  assert.match((await check(later,{...assets,'5.webp':Buffer.alloc(200001)})).text,/painted image exceeds/);
+});

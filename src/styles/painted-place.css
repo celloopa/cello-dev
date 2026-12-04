@@ -1,4 +1,4 @@
-/* Home places own their timelines; no pointer listener, canvas, or render loop. */
+/* Painted places also stand alone without JavaScript or WebGL. */
 .painted-stop { position: relative; isolation: isolate; view-timeline-name: --painted-stop; view-timeline-axis: block; }
 .painted-place { position: absolute; z-index: -1; inset: 0; overflow: clip; pointer-events: none; background: var(--bg-canvas); }
 .painted-window { position: sticky; top: 0; height: 100svh; max-height: 100%; overflow: hidden; container-type: size; }
@@ -29,3 +29,34 @@
 }
 html.painted-home .site-footer { min-height: 80svh; display: grid; align-items: center; background: none; }
 html.painted-home .footer-inner { position: relative; padding: var(--space-32); background: var(--bg-plate); }
+
+/* Master-style backdrop handoff, shared by a single native WebGL canvas. The original
+   painted places remain complete HTML fallbacks; only art is replaced, never surfaces. */
+.painted-motion-stage { position: fixed; inset: var(--scene-bar) 0 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg-canvas); }
+.painted-motion-stage .painted-motion-backdrop { position: absolute; inset: 0; z-index: 1; opacity: 0; visibility: visible; transition: opacity var(--motion-scene-fade) var(--ease-out); }
+.painted-motion-stage .painted-motion-backdrop.is-on { opacity: 1; }
+.painted-motion-stage .painted-window { position: absolute; inset: 0; height: 100%; max-height: none; animation: none; }
+.painted-motion-stage .painted-plane { animation: none; }
+html.painted-motion-on main .painted-place, html.painted-motion-on footer .painted-place { visibility: hidden; }
+/* Fallback art has a fixed focus filter; only the WebGL uniforms interpolate focus. */
+html.scene-reading .painted-motion-stage .painted-art { filter: var(--focus-filter); }
+@media (max-width: 768px) { html.scene-reading .painted-motion-stage .painted-art { filter: var(--focus-filter-mobile); } }
+/* Fade the already-graded live frame as one layer, so the hour wash is never
+   applied twice to the still beneath it. */
+.painted-motion-live { position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity var(--motion-handoff) var(--ease-out); }
+.painted-motion-live:has(.painted-motion-canvas.is-on) { opacity: 1; }
+.painted-motion-canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity var(--motion-handoff) var(--ease-out); }
+.painted-motion-live::after { content: ""; position: absolute; inset: 0; background: var(--hour-overlay); opacity: var(--hour-overlay-opacity); mix-blend-mode: var(--hour-blend, normal); }
+@media (prefers-reduced-motion: reduce) {
+  .painted-motion-stage { display: none; }
+  html.painted-motion-on main .painted-place, html.painted-motion-on footer .painted-place { visibility: visible; }
+}
+
+.painted-poster { position: absolute; inset: 0; filter: brightness(var(--light-mid)) saturate(var(--light-saturation)); }
+.painted-poster img { width: 100%; height: 100%; max-width: none; }
+.painted-failure-poster { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; filter: brightness(var(--light-mid)) saturate(var(--light-saturation)); }
+
+html[data-scene-motion="idle"] main [data-eager] .painted-plane { visibility: hidden; }
+
+/* The still contract never depends on CSS scroll-animation support. */
+html[data-scene-motion="idle"] .painted-plane, html[data-scene-motion="idle"] .painted-window { animation: none; }

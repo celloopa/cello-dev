@@ -1,9 +1,10 @@
 ---
 import Panel from "@/components/ui/Panel.astro";
 import { latestNowLog, formatLogDate } from "@/data/now-log";
-interface Props { limit?: number; }
-const { limit } = Astro.props;
-const entries = limit === undefined ? latestNowLog : latestNowLog.slice(0, limit);
+interface Props { limit?: number; newestPerProject?: boolean; }
+const { limit, newestPerProject = false } = Astro.props;
+const latest = newestPerProject ? latestNowLog.filter((entry, index, all) => all.findIndex(other => other.project === entry.project) === index) : latestNowLog;
+const entries = limit === undefined ? latest : latest.slice(0, limit);
 ---
 {entries.length ? <ol class="now-log">
   {entries.map(entry => <Panel as="li" class="log-entry">

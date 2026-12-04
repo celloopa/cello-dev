@@ -72,7 +72,10 @@ try {
     page.on('request',r => { if(r.url().includes('/scenes/')) requests.push(r.url()); });
     await page.goto(base,{waitUntil:'networkidle'});
     if(mode !== 'no-js') assert(!requests.some(url => !url.includes('mirror-lake')),'A later place loaded at arrival');
-    assert.equal(await page.locator('canvas').count(),0);
+    // The canvas moved into a single shared backdrop stage. Still paths have none;
+    // normal motion may also keep the still when this browser cannot create WebGL.
+    const canvases = await page.locator('canvas').count();
+    assert(mode === 'normal' ? canvases <= 1 : canvases === 0, 'More than one renderer, or motion on a still path');
     const resume = page.locator('#arrival [data-cta="resume-open"]');
     assert.equal(await resume.getAttribute('href'),'/resume');
     assert.equal(await resume.getAttribute('data-cta-source'),'home-hero');

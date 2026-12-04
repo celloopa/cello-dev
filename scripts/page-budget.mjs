@@ -1,7 +1,7 @@
 // First-view transfer ceiling, cold cache, at the two review viewports. Text is measured as
 // gzip (level 6); raster images and preloaded fonts use their on-disk bytes. All eager images,
-// CSS, static JS and idle analytics are charged. Motion waits for interaction; its textures
-// are validated against the image cap; both textures and renderer are excluded before use.
+// CSS, static JS and idle analytics are charged. Home motion loads on idle; its module and current painted textures are charged.
+// Older interaction-only scenes retain their explicit exclusion. Every texture is cap-checked.
 // Lazy pictures/backdrops are excluded. Inert hero choices are evaluated separately: worst wins.
 import fs from "node:fs";
 import path from "node:path";
@@ -222,6 +222,21 @@ export async function checkPages(
         }
       }
     }
+    // Painted home starts its renderer on idle. Charge the hero cuts as well as its
+    // eager flattened poster. Successor prefetch begins only on scroll (after use).
+    if (node.name === "script" && "data-painted-scene" in a) {
+      const scene = JSON.parse(node.children.map(c => c.value ?? "").join(""));
+      const prefetch = resources.moving && (resources.paintedCount ?? 0) < 1;
+      resources.paintedCount = (resources.paintedCount ?? 0) + 1;
+      for (const layer of scene.layers) {
+        for (const src of [layer.src, layer.phone].filter(Boolean)) {
+          const asset = local(src, file);
+          if (asset && fs.statSync(asset).size > IMAGE_LIMIT)
+            failures.add(`${src}: painted image exceeds ${IMAGE_LIMIT} bytes`);
+        }
+        if (prefetch) charge(local(width <= 768 ? layer.phone : layer.src, file), resources);
+      }
+    }
     for (const child of node.children ?? [])
       await collect(child, file, resources, width, height, choices);
   }
@@ -296,7 +311,7 @@ export async function checkPages(
   }
   if (!quiet)
     console.log(
-      `[budget] ${results.length} pages; gzip text + image/font bytes, including idle analytics; interaction-only motion excluded; ceilings ${PAGE_LIMIT}/page, ${IMAGE_LIMIT}/image`,
+      `[budget] ${results.length} pages; gzip text + image/font bytes, including idle analytics; idle motion included; interaction-only motion excluded; ceilings ${PAGE_LIMIT}/page, ${IMAGE_LIMIT}/image`,
     );
   if (report) fs.writeFileSync(report, JSON.stringify(results, null, 2) + "\n");
   return { results, failures: [...failures] };

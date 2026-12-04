@@ -38,6 +38,10 @@ const homeDescription =
   footerPainting={homePlace("footer")}
 >
   <ChapterRail />
+  <script>
+    import { queuePaintedMotion } from "@/lib/scene/painted-motion-loader.js";
+    queuePaintedMotion();
+  </script>
   <section id="arrival" class="hero painted-stop" aria-labelledby="hero-name" data-scene-hero>
     <PaintedPlace {...hero} eager />
     <div class="hero-copy">
@@ -56,12 +60,12 @@ const homeDescription =
         </nav>
       </div>
     </div>
-
+    <picture class="hero-guide"><source media="(max-width: 899px)" srcset="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" /><img class="hero-avatar" src="/images/characters/cello-hiker-v2.webp" width="384" height="576" alt="" aria-hidden="true" /></picture>
   </section>
   <Section class="now painted-stop painted-chapter" contained={false} id="now" title="What I’m building now" titleId="now-heading" data-scene-stop="What I’m building now">
     <PaintedPlace slot="background" {...homePlace("now")} />
     <div class="container chapter-content">
-      <NowLog limit={3} />
+      <NowLog limit={3} newestPerProject />
       <div class="chapter-link"><ArrowLink href="/now">Everything I’m building</ArrowLink></div>
     </div>
   </Section>
@@ -140,6 +144,17 @@ const homeDescription =
 
 <style>
   .hero { display: grid; align-items: end; justify-items: center; min-height: calc(100svh - var(--scene-bar)); padding: var(--space-96) var(--layout-gutter) var(--space-64); }
+  .hero-guide { display: none; }
+  @media (min-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 36rem) minmax(0, 15rem); justify-content: center; gap: var(--space-48); }
+    .hero-guide { display: block; align-self: end; width: 100%; pointer-events: none; }
+    .hero-avatar { width: 100%; transform-origin: 50% 100%; }
+  }
+  :global(html.motion-guide) .hero-avatar { --enter-distance: var(--space-48); animation: enter-from-right calc(var(--motion-entry) * 2) var(--ease-out) both, guide-idle calc(var(--motion-entry) * 7) var(--ease-out) infinite alternate, guide-wave calc(var(--motion-entry) * 14) var(--ease-out) calc(var(--motion-entry) * 4) infinite; }
+  :global(html.motion-guide) .hero-quiet a { animation: enter-rise var(--motion-entry) var(--ease-out) both; --enter-distance: var(--space-16); }
+  :global(html.motion-guide) .hero-quiet a:nth-child(2) { animation-delay: calc(var(--motion-stagger) * 2); }
+  :global(html.motion-guide) .hero-quiet a:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 4); }
+  :global(html.motion-guide-paused) .hero-avatar { animation-play-state: paused; }
   .hero-copy { --bg-sign: var(--text-on-art); --text-sign: var(--text-inverse); position: relative; width: min(100%, 36rem); padding: var(--space-32); background: var(--bg-sign); color: var(--text-sign); border: var(--stroke-frame) solid var(--text-sign); border-radius: var(--space-4); transform: rotate(-1deg); }
   .hero-copy::after { content: ""; position: absolute; z-index: -1; top: 100%; left: 16%; width: var(--space-12); height: var(--space-64); background: var(--accent-ground); border: var(--stroke-control) solid var(--text-sign); box-shadow: 22rem 0 0 var(--accent-ground); }
   .hero-name { margin: 0 0 var(--space-12); font: var(--weight-semibold) var(--type-page-title) / var(--leading-display) var(--font-title); letter-spacing: var(--track-tight); }

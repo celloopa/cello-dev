@@ -99,6 +99,7 @@ const current = (href: string) => {
   data-theme="dark"
   class:list={["scene-page", painted && "painted-home", reading && "scene-reading scene-read-page", !reading && focus && "scene-focus-page"]}
   data-place={place}
+  data-scene-motion={painted && Astro.url.pathname === "/" ? "idle" : undefined}
 >
   <head>
     <meta charset="UTF-8" />
@@ -122,6 +123,10 @@ const current = (href: string) => {
         // the bar's menu key (⌘K, Ctrl+K, or a dot on touch screens) and the Admire button,
         // decided before paint so nothing shifts when the modules run
         r.classList.add("js");
+        if (r.dataset.sceneMotion === "idle") {
+          r.classList.add("scene-still-on");
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches && navigator.connection?.saveData !== true && new URLSearchParams(location.search).get("gl") !== "0") r.classList.add("scene-3d");
+        }
         if ("ontouchstart" in window || navigator.maxTouchPoints > 0) r.classList.add("touch");
         else r.style.setProperty("--bar-kbd", /mac|iphone|ipad/i.test(navigator.userAgent) ? '"⌘K"' : '"Ctrl+K"');
       })();
