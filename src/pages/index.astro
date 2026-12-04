@@ -79,14 +79,6 @@ const homeDescription =
       <picture class="hero-guide" aria-hidden="true"><img class="hero-avatar" data-guide-src="/images/characters/cello-hiker-sitting-v1.webp" width="320" height="530" alt="" loading="lazy" decoding="async" /></picture>
     </div>
   </section>
-  <Section class="now painted-stop painted-chapter" contained={false} id="now" title="What I’m building now" titleId="now-heading" data-scene-stop="What I’m building now">
-    <PaintedPlace slot="background" {...homePlace("now")} />
-    <div class="container chapter-content">
-      <NowLog limit={3} newestPerProject />
-      <div class="chapter-link"><ArrowLink href="/now">Everything I’m building</ArrowLink></div>
-    </div>
-  </Section>
-
   <Section
     class="work painted-stop"
     contained={false}
@@ -122,6 +114,14 @@ const homeDescription =
         </div>
         <div class="parts-all"><ArrowLink href="/parts/">All parts</ArrowLink></div>
       </Section>
+  </Section>
+
+  <Section class="now painted-stop painted-chapter" contained={false} id="now" title="What I’m building now" titleId="now-heading" data-scene-stop="What I’m building now">
+    <PaintedPlace slot="background" {...homePlace("now")} />
+    <div class="container chapter-content">
+      <NowLog limit={3} newestPerProject />
+      <div class="chapter-link"><ArrowLink href="/now">Everything I’m building</ArrowLink></div>
+    </div>
   </Section>
 
   <Section class="writing painted-stop painted-chapter" contained={false} id="writing" title="Writing and videos" titleId="writing-heading" data-scene-stop="Writing and videos">

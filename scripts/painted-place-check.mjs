@@ -9,8 +9,8 @@ const shots = path.join(out, 'shots');
 fs.mkdirSync(shots, { recursive: true });
 const findings = [];
 const sections = [
-  ['arrival', 'hero', 'Hi, I’m Cello.'], ['now', 'now', 'What I’m building now'],
-  ['work', 'work', 'Selected Case Studies'], ['writing', 'writing', 'Writing and videos'],
+  ['arrival', 'hero', 'Hi, I’m Cello.'], ['work', 'work', 'Selected Case Studies'],
+  ['now', 'now', 'What I’m building now'], ['writing', 'writing', 'Writing and videos'],
   ['contact', 'contact', 'Let’s talk'],
 ];
 const server = http.createServer((req, res) => {

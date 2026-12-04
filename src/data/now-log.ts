@@ -13,6 +13,8 @@ export const nowLog: NowLogEntry[] = [
 ];
 
 export const latestNowLog = [...nowLog].sort((a, b) => b.date.localeCompare(a.date));
+/** The newest entry for one project, or undefined: a case study shows where its work is now (CDEV-115). */
+export const latestFor = (project: string) => latestNowLog.find(entry => entry.project === project);
 export const formatLogDate = (date: string, month: "short" | "long" = "short", year = false) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
     month, day: "numeric", ...(year ? { year: "numeric" } : {}), timeZone: "UTC",
