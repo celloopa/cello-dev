@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
   let file = path.join(process.cwd(), 'dist', new URL(req.url, 'http://localhost').pathname);
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
   if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
-  const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json'};
+  const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json','.mp4':'video/mp4','.webm':'video/webm'};
   res.setHeader('Content-Type', types[path.extname(file)] ?? 'application/octet-stream');
   fs.createReadStream(file).pipe(res);
 });
@@ -33,7 +33,7 @@ async function surfaces(page) {
     };
     const luminance = color => color.slice(0,3).reduce((sum,v,i) => sum + (v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4) * [.2126,.7152,.0722][i], 0);
     const errors = [];
-    for (const el of document.querySelectorAll('main h1, main h2, main h3, main p, main time, footer p')) {
+    for (const el of document.querySelectorAll('main h1, main h2, main h3, main p, main time, footer p, [data-cta="reel-case"], [data-cta="reel-pause"]')) {
       if (!el.getClientRects().length) continue;
       let parent = el, bg;
       while (parent && !parent.matches('main, footer, body')) {
@@ -65,7 +65,7 @@ try {
   stage = 'browser launch';
   browser = await chromium.launch({executablePath:'/home/kitsune/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome',headless:true});
   const base = `http://127.0.0.1:${server.address().port}`;
-  for (const [width,height] of [[390,844],[1440,900]]) for (const mode of ['normal','reduced','no-js']) {
+  for (const [width,height] of [[390,844],[1280,900],[1440,900]]) for (const mode of ['normal','reduced','no-js']) {
     stage = `home ${width} ${mode}`;
     const context = await browser.newContext({viewport:{width,height},deviceScaleFactor:width === 390 ? 2 : 1,reducedMotion:mode === 'normal' ? 'no-preference' : 'reduce',javaScriptEnabled:mode !== 'no-js'});
     const page = await context.newPage(), requests = [];
@@ -81,6 +81,37 @@ try {
     assert.equal(await resume.getAttribute('data-cta-source'),'home-hero');
     const rect = await resume.boundingBox();
     assert(rect && rect.y >= 0 && rect.y+rect.height <= height && rect.x >= 0 && rect.x+rect.width <= width,'Résumé outside hero viewport');
+    const reel = page.locator('[data-hero-reel]');
+    const caption = reel.locator('[data-cta="reel-case"]');
+    assert.equal(await caption.getAttribute('data-cta-source'), 'home-hero');
+    assert.match(await caption.getAttribute('href'), /^\/projects\/(ghosted|asheville-dispensary|vegavengers)\/$/);
+    assert.equal(await reel.locator('video').getAttribute('preload'), 'none');
+    if (width === 390) {
+      const links = await page.locator('.hero-quiet').boundingBox(), screen = await reel.boundingBox();
+      assert(screen.y >= links.y + links.height, 'Phone reel must follow the links');
+      assert.equal(await page.locator('.hero-guide').isVisible(), false, 'Phone guide omitted to protect the words');
+    } else if (mode !== 'no-js') {
+      const guide = await page.locator('.hero-guide').boundingBox();
+      for (const selector of ['.hero-words', '.reel-bezel', '.reel-caption']) {
+        const box = await page.locator(selector).boundingBox();
+        assert(!(guide.x < box.x+box.width && guide.x+guide.width > box.x && guide.y < box.y+box.height && guide.y+guide.height > box.y), `Guide covers ${selector}`);
+      }
+    }
+    if (mode !== 'no-js') {
+      const video = reel.locator('video'), pause = reel.locator('button');
+      await pause.waitFor({state:'visible'});
+      if (mode === 'reduced') {
+        assert.equal(await pause.getAttribute('aria-label'), 'Play reel');
+        assert.equal(await video.getAttribute('src'), null, 'Reduced motion must not load video');
+        assert.match(await video.getAttribute('poster'), /ghosted.webp$/);
+      } else {
+        // A browser may refuse autoplay. Explicit Play is always available.
+        if (await pause.getAttribute('aria-label') === 'Play reel') await pause.click();
+        await pause.click();
+        assert.equal(await pause.getAttribute('aria-label'), 'Play reel');
+        assert.equal(await video.evaluate(el => el.paused), true);
+      }
+    }
     assert.equal(await page.locator('#work [data-painted-place]').count(),1,'Work must share one place');
     assert.deepEqual(await page.locator('.work-list > li').evaluateAll(items => items.map(item => item.id)),['project-ghosted','project-asheville-dispensary','project-vegavengers']);
     assert.deepEqual(await page.locator('.chapter-rail a').evaluateAll(items => items.map(item => item.hash)),sections.map(([id]) => `#${id}`));

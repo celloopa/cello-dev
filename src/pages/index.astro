@@ -42,27 +42,41 @@ const homeDescription =
   <ChapterRail />
   <script>
     import { queuePaintedMotion } from "@/lib/scene/painted-motion-loader.js";
+    import { queueHeroReel } from "@/lib/scene/hero-reel.js";
     queuePaintedMotion();
+    queueHeroReel();
   </script>
   <section id="arrival" class="hero painted-stop" aria-labelledby="hero-name" data-scene-hero>
     <PaintedPlace {...hero} eager />
     <div class="hero-copy">
-      <div class="hero-greeting">
-        <div class="hero-bubbles">
-          <h1 class="hero-name" id="hero-name">Hi, I’m Cello.</h1>
-          <p class="hero-bubble hero-line">{homeDescription}</p>
+      <div class="hero-words">
+        <div class="hero-greeting">
+          <div class="hero-bubbles">
+            <h1 class="hero-name" id="hero-name">Hi, I’m Cello.</h1>
+            <p class="hero-bubble hero-line">{homeDescription}</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <Button href="/resume" data-cta="resume-open" data-cta-source="home-hero">Open my résumé</Button>
+          <nav class="hero-quiet" aria-label="More">
+            <a href={`mailto:${basics.email}`} data-cta="email">Email me</a>
+            <a href="#work">See the work <span aria-hidden="true">↓</span></a>
+            <a href="/studio" data-cta="studio-open">Hiring for a project? See the studio</a>
+          </nav>
         </div>
       </div>
-      <div class="hero-actions">
-        <Button href="/resume" data-cta="resume-open" data-cta-source="home-hero">Open my résumé</Button>
-        <nav class="hero-quiet" aria-label="More">
-          <a href={`mailto:${basics.email}`} data-cta="email">Email me</a>
-          <a href="#work">See the work <span aria-hidden="true">↓</span></a>
-          <a href="/studio" data-cta="studio-open">Hiring for a project? See the studio</a>
-        </nav>
-      </div>
+      <figure class="hero-reel" data-hero-reel>
+        <div class="reel-bezel">
+          <video width="720" height="450" muted playsinline preload="none" aria-hidden="true" data-reel-video></video>
+          <noscript><img src="/images/reel/ghosted.webp" width="720" height="450" loading="lazy" alt="" /></noscript>
+        </div>
+        <figcaption class="reel-caption">
+          <a href="/projects/ghosted/" data-cta="reel-case" data-cta-source="home-hero">Ghosted · Case study →</a>
+          <Button variant="secondary" size="sm" data-cta="reel-pause" aria-label="Play reel" hidden>Play</Button>
+        </figcaption>
+      </figure>
+      <picture class="hero-guide" aria-hidden="true"><img class="hero-avatar" data-guide-src="/images/characters/cello-hiker-sitting-v1.webp" width="320" height="530" alt="" loading="lazy" decoding="async" /></picture>
     </div>
-    <picture class="hero-guide"><source media="(max-width: 899px)" srcset="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" /><img class="hero-avatar" src="/images/characters/cello-hiker-v2.webp" width="384" height="576" alt="" aria-hidden="true" /></picture>
   </section>
   <Section class="now painted-stop painted-chapter" contained={false} id="now" title="What I’m building now" titleId="now-heading" data-scene-stop="What I’m building now">
     <PaintedPlace slot="background" {...homePlace("now")} />
@@ -152,17 +166,30 @@ const homeDescription =
   .hero { display: grid; align-items: end; justify-items: center; min-height: calc(100svh - var(--scene-bar)); padding: var(--space-96) var(--layout-gutter) var(--space-64); }
   .hero-guide { display: none; }
   @media (min-width: 900px) {
-    .hero { grid-template-columns: minmax(0, 36rem) minmax(0, 15rem); justify-content: center; gap: var(--space-48); }
-    .hero-guide { display: block; align-self: end; width: 100%; pointer-events: none; }
-    .hero-avatar { width: 100%; transform-origin: 50% 100%; }
+    .hero-copy { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-32); }
+    .hero-guide { display: block; position: absolute; top: 0; right: var(--space-48); width: calc(var(--space-96) + var(--space-64)); transform: translateY(-61.3%); pointer-events: none; }
+    .hero-guide::before { content: ""; position: absolute; top: 61.3%; left: 0; width: 100%; border-top: var(--stroke-control) solid var(--accent-ground); opacity: .5; }
+    .hero-avatar { width: 100%; transform-origin: 50% 61.3%; }
+    .hero-reel { margin-top: var(--space-96); }
   }
-  :global(html.motion-guide) .hero-avatar { --enter-distance: var(--space-48); animation: enter-from-right calc(var(--motion-entry) * 2) var(--ease-out) both, guide-idle calc(var(--motion-entry) * 7) var(--ease-out) infinite alternate, guide-wave calc(var(--motion-entry) * 14) var(--ease-out) calc(var(--motion-entry) * 4) infinite; }
+  .hero-avatar:not([src]) { visibility: hidden; }
+  :global(html.motion-guide) .hero-avatar { --enter-distance: calc(var(--space-16) * -1); animation: enter-rise calc(var(--motion-entry) * 2) var(--ease-out) both, guide-idle calc(var(--motion-entry) * 7) var(--ease-out) infinite alternate, guide-wave calc(var(--motion-entry) * 14) var(--ease-out) calc(var(--motion-entry) * 4) infinite; }
   :global(html.motion-guide) .hero-quiet a { animation: enter-rise var(--motion-entry) var(--ease-out) both; --enter-distance: var(--space-16); }
   :global(html.motion-guide) .hero-quiet a:nth-child(2) { animation-delay: calc(var(--motion-stagger) * 2); }
   :global(html.motion-guide) .hero-quiet a:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 4); }
   :global(html.motion-guide-paused) .hero-avatar { animation-play-state: paused; }
-  .hero-copy { --bg-sign: var(--text-on-art); --text-sign: var(--text-inverse); position: relative; width: min(100%, 36rem); padding: var(--space-32); background: var(--bg-sign); color: var(--text-sign); border: var(--stroke-frame) solid var(--text-sign); border-radius: var(--space-4); transform: rotate(-1deg); }
+  .hero-copy { --bg-sign: var(--text-on-art); --text-sign: var(--text-inverse); position: relative; width: min(100%, 60rem); padding: var(--space-32); background: var(--bg-sign); color: var(--text-sign); border: var(--stroke-frame) solid var(--text-sign); border-radius: var(--space-4); transform: rotate(-1deg); }
   .hero-copy::after { content: ""; position: absolute; z-index: -1; top: 100%; left: 16%; width: var(--space-12); height: var(--space-64); background: var(--accent-ground); border: var(--stroke-control) solid var(--text-sign); box-shadow: 22rem 0 0 var(--accent-ground); }
+  .hero-words { min-width: 0; }
+  .hero-reel { min-width: 0; margin-inline: 0; margin-bottom: 0; }
+  .reel-bezel { position: relative; padding: var(--space-8); border: var(--stroke-frame) solid var(--text-sign); border-radius: var(--space-4); background: var(--accent-ground); box-shadow: var(--stroke-control) var(--stroke-bar) 0 var(--text-sign); }
+  .reel-bezel video, .reel-bezel img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; background: var(--bg-plate); }
+  .reel-bezel:has(noscript img) video { display: none; }
+  .reel-caption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; align-content: start; gap: var(--space-8) var(--space-16); margin-top: var(--space-12); color: var(--text-sign); font-size: var(--type-small); line-height: var(--leading-ui); }
+  .reel-caption a { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; text-underline-offset: .25em; }
+  .reel-caption a:hover, .reel-caption a:focus-visible { text-decoration-thickness: var(--stroke-control); }
+  .reel-caption a:active { transform: translateY(var(--stroke-control)); }
+  .reel-caption :global(button) { flex: none; }
   .hero-name { margin: 0 0 var(--space-12); font: var(--weight-semibold) var(--type-page-title) / var(--leading-display) var(--font-title); letter-spacing: var(--track-tight); }
   .hero-line { max-width: 46ch; margin: 0; line-height: var(--leading-read); }
   .hero-actions { display: grid; justify-items: start; gap: var(--space-12); margin-top: var(--space-24); }
@@ -195,7 +222,8 @@ const homeDescription =
   .contact { min-height: 100svh; display: grid; align-items: center; padding-block: var(--space-96); }
   @media (width < 900px) {
     .hero { padding-bottom: var(--space-48); }
-    .hero-copy { padding: var(--space-24); }
+    .hero-copy { width: min(100%, 36rem); padding: var(--space-24); }
+    .hero-reel { margin-top: var(--space-24); }
     .hero-name { font-size: var(--type-section-title); }
     .hero-copy::after { left: 12%; box-shadow: 14rem 0 0 var(--accent-ground); }
     .work :global(.section-head), .contact :global(.container), .painted-chapter :global(.section-head) { padding: var(--space-24); }
