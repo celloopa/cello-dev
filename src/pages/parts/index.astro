@@ -2,14 +2,17 @@
 import SceneLayout from '@/layouts/SceneLayout.astro';
 import PaintedPlace from '@/components/scene/PaintedPlace.astro';
 import PartCard from '@/components/parts/PartCard.astro';
-import { parts, partsIntro, partsPlace } from '@/data/parts';
+import { parts, partsIntro, partsPlace, partGroups } from '@/data/parts';
 ---
 <SceneLayout title="Parts" description={partsIntro} canonicalPath="/parts" place={partsPlace.place} painted>
   <section class="parts-page painted-stop" aria-labelledby="parts-heading" data-scene-stop="Parts">
     <PaintedPlace {...partsPlace} eager />
     <div class="container">
       <header class="parts-header"><h1 id="parts-heading">Parts</h1><p>{partsIntro}</p></header>
-      <div class="parts-grid">{parts.map(part => <PartCard {part} />)}</div>
+      {partGroups.map(group => <section class="parts-group" aria-labelledby={`parts-${group.source.toLowerCase()}`}>
+        <header class="parts-group-heading"><h2 id={`parts-${group.source.toLowerCase()}`}>{group.source}</h2><p>{group.description}</p></header>
+        <div class="parts-grid">{parts.filter(part => part.source === group.source).map(part => <PartCard {part} heading="h3" />)}</div>
+      </section>)}
     </div>
   </section>
 </SceneLayout>

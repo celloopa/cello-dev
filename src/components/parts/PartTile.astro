@@ -3,7 +3,7 @@ import type { Part } from '@/data/parts';
 import Still from './Still.astro';
 interface Props { part: Part; source?: 'home-parts' | 'parts-page'; }
 const { part, source = 'parts-page' } = Astro.props;
-const descriptions: Record<string, string> = { 'review-dock': 'Decide by section.', 'drop-zone': 'A file, a paper fan.' };
+const descriptions: Record<string, string> = { 'review-dock': 'Decide by section.', 'drop-zone': 'A file, a paper fan.', 'proposal-card': 'A task, with its evidence.' };
 const description = descriptions[part.slug] ?? part.description;
 ---
 <article class="part-panel part-tile">

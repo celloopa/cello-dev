@@ -1,9 +1,12 @@
 ---
 import tokens from '@/data/ghosted-tokens.json';
 import '@/styles/parts.css';
-const { still = false } = Astro.props;
+const { still = false, hive = false } = Astro.props;
 const declarations = (values: Record<string,string>) => Object.entries(values).map(([key,value]) => `${key}:${value}`).join(';');
 const css = `.ghosted-stage{${declarations(tokens.values)}}[data-theme=dark] .ghosted-stage{${declarations(tokens.dark)}}`;
+// Both collections share Ghosted's solid panel; kit roles stay inside the Hive frame.
+const panelCss = `.part-stage{--part-stage-surface:${tokens.values['--bg-canvas']}}[data-theme=dark] .part-stage{--part-stage-surface:${tokens.dark['--bg-canvas']}}`;
 ---
-<style is:inline set:html={css} />
-<div class="ghosted-stage" data-part-stage={still ? undefined : true} data-part-still={still ? true : undefined}><slot /></div>
+<style is:inline set:html={panelCss} />
+{!hive && <style is:inline set:html={css} />}
+<div class:list={["part-stage", hive ? "hive-stage" : "ghosted-stage"]} data-kit-mode={hive ? "hive-dusk-light" : undefined} data-part-stage={still ? undefined : true} data-part-still={still ? true : undefined}><slot /></div>

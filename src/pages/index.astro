@@ -110,7 +110,8 @@ const homeDescription =
       <Section id="parts" class="parts-strip container" title="Parts" titleId="home-parts-title" intro={homePartsIntro}>
         <div class="home-parts-grid">
           <PartCard part={parts[0]} source="home-parts" compact />
-          {parts.slice(1, 3).map(part => <PartTile {part} source="home-parts" />)}
+          <PartTile part={parts[1]} source="home-parts" />
+          <PartTile part={parts.find(part => part.slug === "proposal-card")!} source="home-parts" />
         </div>
         <div class="parts-all"><ArrowLink href="/parts/">All parts</ArrowLink></div>
       </Section>

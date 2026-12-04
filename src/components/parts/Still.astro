@@ -1,11 +1,14 @@
 ---
 import Stage from './Stage.astro';
+import HiveSpecimen from './HiveSpecimen.astro';
+import { hiveParts } from '@/data/parts';
+import type { HiveSlug } from '@/data/parts';
 import { JOB, PERSON } from '@/lib/parts/demo';
 import type { PartSlug } from '@/data/parts';
 interface Props { slug: PartSlug; }
 const { slug } = Astro.props;
 ---
-<Stage still>
+{hiveParts.some(part => part.slug === slug) ? <HiveSpecimen slug={slug as HiveSlug} still /> : <Stage still>
   <div class="part-still" aria-hidden="true">
     {slug === 'review-dock' && <div class="still-review">
       <div class="still-section"><strong>Opening</strong><span class="still-kept"><span class="still-kept-full">Changes kept.</span><span class="still-kept-compact">Keep</span></span></div>
@@ -19,4 +22,4 @@ const { slug } = Astro.props;
     {slug === 'keep-reject' && <div class="still-paper"><small>Made-up résumé</small><strong>{PERSON.name}</strong><mark>Design engineer</mark></div>}
     {slug === 'ai-callout' && <div class="still-callout"><mark>AI version</mark><strong>Tailor my resume</strong><span>{JOB.company}</span></div>}
   </div>
-</Stage>
+</Stage>}

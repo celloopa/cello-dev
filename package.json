@@ -42,7 +42,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "svelte": "^5.57.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13"
   },
   "devDependencies": {
     "@astrojs/ts-plugin": "^1.10.12",
@@ -51,6 +53,8 @@
     "playwright-core": "1.64.1",
     "pngjs": "7.0.0",
     "prettier": "^3.9.10",
-    "prettier-plugin-astro": "^1.1.1"
+    "prettier-plugin-astro": "^1.1.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
   }
 }

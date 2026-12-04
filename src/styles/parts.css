@@ -82,7 +82,6 @@ html:not(.js) .interactive-only { display: none !important; }
    viewport-height still fades to the canvas over 192px, in every motion mode. */
 .parts-page .painted-place .painted-window { position: absolute; animation: none; mask-image: linear-gradient(to bottom, var(--bg-canvas) calc(100% - var(--space-96) * 2), transparent); }
 html.painted-home:has(.parts-page) .site-footer { min-height: 0; }
-@media (width >= 900px) { .parts-page > .container { padding-right: calc(var(--space-96) * 2); } }
 .parts-header, .parts-detail-label, .parts-more { padding: var(--space-32); background: var(--bg-plate); color: var(--text-primary); }
 .parts-header { max-width: var(--layout-measure-wide-read); margin-bottom: var(--space-32); padding-inline: var(--space-24); }
 .parts-header h1 { margin: 0; font: var(--weight-medium) var(--type-page-title) / var(--leading-tight) var(--font-title); }
@@ -146,7 +145,7 @@ html.painted-home:has(.parts-page) .site-footer { min-height: 0; }
   .parts-grid > .part-panel { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
   .parts-more-grid { row-gap: 0; }
   .parts-more-grid > .part-tile { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
-  .parts-more-grid > .part-tile > .ghosted-stage { display: grid; align-items: stretch; }
+  .parts-more-grid > .part-tile > .part-stage { display: grid; align-items: stretch; }
   .parts-more-grid .part-label { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
   .parts-more-grid .part-link { align-self: end; justify-self: start; margin-top: 0; }
 }
@@ -155,7 +154,7 @@ html.painted-home:has(.parts-page) .site-footer { min-height: 0; }
      descriptions and links then share three separate caption tracks. */
   .home-parts-grid { row-gap: 0; }
   .home-parts-grid > .part-panel { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
-  .home-parts-grid .part-tile > .ghosted-stage { display: grid; align-items: stretch; }
+  .home-parts-grid .part-tile > .part-stage { display: grid; align-items: stretch; }
   .home-parts-grid .part-label { display: grid; grid-row: span 3; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0; align-items: start; padding: var(--space-12); }
   .home-parts-grid .part-label h3 { margin: 0; }
   .home-parts-grid .part-label p { grid-column: auto; margin: var(--space-4) 0 0; }
@@ -163,7 +162,7 @@ html.painted-home:has(.parts-page) .site-footer { min-height: 0; }
 }
 @media (width >= 900px) {
   .part-detail { align-items: stretch; }
-  .part-detail > .ghosted-stage { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; justify-content: center; }
+  .part-detail > .part-stage { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; justify-content: center; }
   .part-detail .specimen-reset { align-self: flex-start; }
   .parts-detail-label { grid-column: 2; grid-row: 1; }
 }
@@ -187,3 +186,52 @@ html.painted-home:has(.parts-page) .site-footer { min-height: 0; }
 @media (width < 900px) { .parts-grid, .part-detail { grid-template-columns: 1fr; } .parts-header, .parts-detail-label { padding: var(--space-24); } .ghosted-stage { padding: var(--space-16); } .ghosted-stage .lp-proof-sheet { padding: var(--space-16); } }
 
 @media (width < 900px) { .parts-more-grid { grid-template-columns: 1fr; } .parts-more .part-tile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .parts-strip { padding-block: var(--space-8); } .parts-strip > .container { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-12); padding: var(--space-12); } .parts-strip > .container > .section-head { display: contents; } .parts-strip .section-title { align-self: center; } .parts-strip .section-intro { grid-column: 1 / -1; margin: var(--space-8) 0 var(--space-16); } .parts-strip .home-parts-grid { grid-column: 1 / -1; } .parts-strip .parts-all { grid-column: 2; grid-row: 1; margin-top: 0; } .part-tile .part-label { padding: var(--space-8); } .part-tile h3 { font-size: var(--type-title); } .part-compact .lp-proof-sheet { padding: var(--space-12); } }
+
+/* The Hive owns its appearance inside the portfolio's existing specimen tracks. */
+.hive-stage { min-width: 0; padding: var(--space-24); background: var(--part-stage-surface); color: var(--kit-text-primary); --font-hive: var(--kit-font-ui); font-family: var(--font-hive); color-scheme: light; }
+/* Storybook uses light native controls in both kit modes. Stop the scene's
+   inherited dark color-scheme here, without changing the surrounding page. */
+.hive-stage .specimen-hint { margin: var(--space-12) 0 0; font-size: var(--type-small); }
+.hive-still, .hive-specimen { box-sizing: border-box; display: grid; align-content: center; justify-items: center; gap: var(--space-12); min-width: 0; width: 100%; padding: var(--space-16); background: var(--kit-surface-canvas); border: var(--stroke-rule) solid var(--kit-border-default); }
+/* A shared picture track can centre short parts beside taller peers. Single
+   columns and detail specimens instead take their content's natural height. */
+@media (width >= 900px) {
+  .parts-grid .hive-still, .parts-more-grid .hive-still { min-block-size: calc(var(--space-96) * 3); }
+}
+.hive-status { width: 100%; min-width: 0; }
+.hive-status .status-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+/* Preserve the kit's anchor layout after the server replaces navigation with divs. */
+.hive-status .hive-status-content { display: flex; flex-direction: column; gap: var(--space-8); color: inherit; min-inline-size: 0; inline-size: 100%; align-items: stretch; justify-content: flex-start; text-align: start; }
+.hive-still *, .hive-still *::before, .hive-still *::after { animation: none !important; transition: none !important; }
+.hive-stage .kit-sparkline { width: 100%; }
+.hive-stage .kit-ticker { font-size: calc(var(--type-title) * 2); font-weight: var(--weight-semibold); }
+.hive-still .kit-ticker__track, .hive-ticker:not([data-ready]) .kit-ticker__track { display: none; }
+.hive-still .kit-ticker__sr, .hive-ticker:not([data-ready]) .kit-ticker__sr { position: static; inline-size: auto; block-size: auto; margin: 0; overflow: visible; clip-path: none; }
+.parts-group + .parts-group { margin-top: var(--space-48); }
+.parts-group-heading { width: fit-content; max-width: 100%; padding: var(--space-24); margin-bottom: var(--space-24); background: var(--bg-plate); color: var(--text-primary); }
+.parts-group-heading h2 { margin: 0; font: var(--weight-medium) var(--type-heading) / var(--leading-tight) var(--font-title); }
+.parts-group-heading p { margin: var(--space-8) 0 0; }
+/* Shared inner frames centre short pieces in the same track as taller peers. */
+.hive-stage[data-part-still] { display: grid; align-items: stretch; }
+.part-tile .hive-stage { padding: var(--space-8); }
+/* Home excerpts end between whole elements; Open part leads to the full card.
+   Keep the kit's native type size, including in the narrow phone slot. */
+.home-parts-grid .hive-stage { align-content: center; }
+.home-parts-grid .hive-still { padding: 0; }
+.home-parts-grid .kit-proposal { min-block-size: 0; }
+.home-parts-grid :is(.kit-proposal__destination, .kit-proposal__actions) { display: none; }
+@media (width < 900px) {
+  .hive-stage { padding: var(--space-16); }
+  .hive-still, .hive-specimen { padding: var(--space-12); }
+  .home-parts-grid .hive-still { padding: 0; }
+  .home-parts-grid .kit-proposal { padding: var(--space-8); gap: var(--space-8); }
+  .home-parts-grid :is(.kit-proposal__origin, .kit-proposal__evidence-list) { display: none; }
+  /* More parts uses the same thumbnail-and-caption rows for both sources. */
+  .parts-more .hive-still { position: relative; block-size: var(--space-96); padding: 0; overflow: hidden; }
+  .parts-more .hive-still > * { position: absolute; inset-inline-start: 50%; inset-block-start: 50%; inline-size: calc(var(--space-96) * 3); max-inline-size: none; transform: translate(-50%, -50%) scale(.3); }
+}
+
+/* Keep the source's default layout, and let its copy wrap at larger text sizes. */
+.hive-stage .kit-changes__label { overflow: visible; white-space: normal; }
+.hive-stage .kit-changes__period { overflow: visible; white-space: normal; text-overflow: clip; }
+.hive-stage .kit-changes__text { display: block; overflow: visible; -webkit-line-clamp: unset; }

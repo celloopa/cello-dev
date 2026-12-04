@@ -79,7 +79,8 @@ function liveFiles() {
   const all = walk(SRC).filter((f) => /\.(astro|css|svelte|mdx|ts|js|mjs)$/.test(f));
   const resolve = (from, spec) => {
     const p = spec.startsWith("@/") ? path.join(SRC, spec.slice(2)) : spec.startsWith(".") ? path.resolve(path.dirname(from), spec) : null;
-    if (!p) return null;
+    // Imported packages (including read-only vendor builds) own their own token rules.
+    if (!p || !p.startsWith(SRC + path.sep)) return null;
     for (const c of [p, p + ".astro", p + ".ts", p + ".js", p + ".css", p + ".svelte"]) if (fs.existsSync(c) && fs.statSync(c).isFile()) return c;
     return null;
   };
