@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/react-event.schema.json",
+  "x-schemaVersion": 1,
+  "title": "TicketReactEvent",
+  "description": "The owner’s decision or acknowledgement on a comment. An absent reactKind means decision. Decisions apply only to offered asks; acknowledgements apply to any comment and never answer or approve. Each kind stands independently; null withdraws that kind.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticket",
+    "onEvent",
+    "react",
+    "by",
+    "at"
+  ],
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,6}-[1-9][0-9]*$",
+      "description": "The ticket key the comment is on."
+    },
+    "onEvent": {
+      "type": "string",
+      "pattern": "^evt-[1-9][0-9]*$",
+      "description": "The comment event id on this ticket."
+    },
+    "react": {
+      "description": "Decision: go, look, hold or null. Ack: seen, thanks, later or null. Null withdraws that kind.",
+      "enum": [
+        "go",
+        "look",
+        "hold",
+        "seen",
+        "thanks",
+        "later",
+        null
+      ]
+    },
+    "by": {
+      "const": "owner",
+      "description": "Always the owner: the owner's page or session, or an owner key. A lead's key can't react."
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the react was written."
+    },
+    "answer": {
+      "type": "string",
+      "pattern": "^evt-[1-9][0-9]*$",
+      "description": "The owner comment the service wrote with this react, in the same change: the answer for go, the hold line for hold, the withdrawal for an undo of a go. Absent when it wrote none (look, or an undo of look or hold)."
+    },
+    "reactKind": {
+      "enum": [
+        "decision",
+        "ack"
+      ],
+      "description": "Absent means decision. ack: an acknowledgement, independent of any decision on the same comment; never an answer."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "reactKind": {
+            "const": "ack"
+          }
+        },
+        "required": [
+          "reactKind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "react": {
+            "enum": [
+              "seen",
+              "thanks",
+              "later",
+              null
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "answer"
+          ]
+        }
+      },
+      "else": {
+        "properties": {
+          "react": {
+            "enum": [
+              "go",
+              "look",
+              "hold",
+              null
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

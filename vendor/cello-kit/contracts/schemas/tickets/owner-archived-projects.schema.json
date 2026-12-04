@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OwnerArchivedProjectsProps",
+  "description": "Owner-visible paused and archived projects. Actions are checked again by the server.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "projects"
+  ],
+  "properties": {
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "space",
+          "name",
+          "state",
+          "since",
+          "until",
+          "reason",
+          "threadsHref"
+        ],
+        "properties": {
+          "space": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "paused",
+              "archived"
+            ]
+          },
+          "since": {
+            "type": "string"
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "threadsHref": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-archived-projects.schema.json",
+  "x-schemaVersion": 1
+}

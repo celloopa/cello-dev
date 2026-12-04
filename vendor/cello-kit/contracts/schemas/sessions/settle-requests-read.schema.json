@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/sessions/settle-requests-read.schema.json",
+  "title": "SettleRequestsRead",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requests"],
+  "properties": {
+    "requests": { "type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ticket", "requestedAt", "ticketStatus", "sessions"],
+      "properties": {
+        "ticket": { "$ref": "session.schema.json#/$defs/ticket" },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "ticketStatus": { "type": "string" },
+        "sessions": { "type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "handle", "state"],
+          "properties": {
+            "id": { "$ref": "session.schema.json#/$defs/id" },
+            "handle": { "type": "string" },
+            "state": { "enum": ["ready", "held"] },
+            "reason": { "enum": ["not shipped", "standing lead", "his word pending"] }
+          }
+        } }
+      }
+    } }
+  }
+}

@@ -1,0 +1,46 @@
+/* The page-types drawing: square ink frame, a compact segmented bar and a quiet foot.
+   Hosts load Martian Mono, as for the worker pages' body type; colors follow the app's kit mode. */
+.kit-prototype {
+  color: var(--kit-text-primary);
+  font-family: "Martian Mono", var(--kit-font-data);
+  font-size: 11px;
+  line-height: 1.6;
+  min-inline-size: 0;
+}
+.kit-prototype__frame { border: 1px solid var(--kit-border-strong); }
+.kit-prototype__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--kit-space-8);
+  padding: 6px 10px;
+  border-block-end: 1px solid var(--kit-border-default);
+}
+.kit-prototype__sizes { display: flex; border: 1px solid var(--kit-border-default); }
+.kit-prototype__size {
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  padding: 2px 8px;
+  min-block-size: 32px;
+  background: transparent;
+  color: var(--kit-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.kit-prototype__size[aria-checked="true"] { background: var(--kit-surface-selected); color: var(--kit-text-primary); }
+.kit-prototype__size:hover { background: var(--kit-surface-hover); color: var(--kit-text-primary); }
+.kit-prototype__size:focus-visible, .kit-prototype__stage:focus-visible { outline: 2px solid var(--kit-focus-ring); outline-offset: 2px; }
+.kit-prototype__stage { overflow: auto; background: var(--kit-surface-raised); }
+.kit-prototype__stage iframe { display: block; border: 0; margin-inline: auto; max-inline-size: none; }
+.kit-prototype__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--kit-space-8);
+  margin-block-start: var(--kit-space-16);
+  padding-block-start: var(--kit-space-8);
+  border-block-start: 1px solid var(--kit-border-default);
+  color: var(--kit-text-muted);
+}

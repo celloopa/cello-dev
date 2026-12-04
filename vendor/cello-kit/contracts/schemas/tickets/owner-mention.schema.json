@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-mention.schema.json",
+  "x-schemaVersion": 1,
+  "title": "OwnerMentionProps",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "label",
+    "profile"
+  ],
+  "properties": {
+    "label": {
+      "type": "string"
+    },
+    "profile": {
+      "$ref": "./owner-agent-profile.schema.json"
+    },
+    "receiptAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Time of sentAt, receivedAt, ackedAt, or the matching reply comment, in the owner local clock."
+    },
+    "receipt": {
+      "type": "string",
+      "enum": [
+        "sent",
+        "received",
+        "acked",
+        "replied"
+      ],
+      "description": "Owner tag evidence: sent, received (read), acked (on it), or replied (authenticated comment in the same conversation). Omitted without a delivery. Acked is the agent acknowledgement, not a separate work-start report."
+    }
+  }
+}

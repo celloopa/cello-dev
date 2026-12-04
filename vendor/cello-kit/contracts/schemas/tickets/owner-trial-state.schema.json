@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-trial-state.schema.json",
+  "title": "OwnerTrialStateProps",
+  "description": "KIT-316 prototype, behind ?kit316=state: one tile per visible project, ordered by need. Counts and ticket titles only; hidden and client spaces never appear.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spark", "fold", "fill", "totals", "projects"],
+  "$defs": {
+    "trialStateLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "href"],
+      "properties": { "title": { "type": "string" }, "href": { "type": "string", "pattern": "^/app/" } }
+    },
+    "count": { "type": "integer", "minimum": 0 }
+  },
+  "properties": {
+    "spark": { "type": "boolean", "description": "The 14-day activity line is on (&spark=on)." },
+    "fold": { "type": "boolean", "description": "Projects that neither wait on him nor build fold into one row (&quiet=fold); a cold one never folds." },
+    "fill": { "enum": ["ink", "quiet"], "description": "The Progress fill: quiet by default, ink behind &fill=ink for the side-by-side." },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["waiting", "building", "shipped"],
+      "properties": { "waiting": { "$ref": "#/$defs/count" }, "building": { "$ref": "#/$defs/count" }, "shipped": { "$ref": "#/$defs/count" } }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["space", "href", "label", "waiting", "answers", "tasks", "building", "shipped", "touched", "cold"],
+        "properties": {
+          "space": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+          "href": { "type": "string", "pattern": "^/app/" },
+          "label": { "type": "string", "description": "The whole tile in words, for a screen reader." },
+          "waiting": { "$ref": "#/$defs/count" },
+          "answers": { "$ref": "#/$defs/count" },
+          "tasks": { "$ref": "#/$defs/count" },
+          "building": { "$ref": "#/$defs/count" },
+          "shipped": { "$ref": "#/$defs/count", "description": "Shipped in the last 14 days." },
+          "touched": { "type": "string", "description": "His last touch in words, like 'you, 3d ago'." },
+          "cold": { "type": "boolean" },
+          "buildingLine": { "$ref": "#/$defs/trialStateLine", "description": "The latest step being built." },
+          "nextLine": { "$ref": "#/$defs/trialStateLine", "description": "The top planned ticket by priority." },
+          "spark": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["values", "label"],
+            "properties": { "values": { "type": "array", "items": { "$ref": "#/$defs/count" }, "maxItems": 31 }, "label": { "type": "string" } }
+          },
+          "pickup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["period", "changes", "action"],
+            "properties": {
+              "period": { "type": "string" },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["label", "change"],
+                  "properties": {
+                    "label": { "type": "string" },
+                    "change": { "type": "string" },
+                    "tone": { "enum": ["good", "bad", "neutral"] },
+                    "direction": { "enum": ["up", "down"] }
+                  }
+                }
+              },
+              "next": { "$ref": "#/$defs/trialStateLine" },
+              "action": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["label", "href"],
+                "properties": { "label": { "type": "string" }, "href": { "type": "string", "pattern": "^/app/" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -24,6 +24,11 @@ function track(event: EventName, props?: Record<string, unknown>) {
 /** The tracker the scroll watcher talks to: it queues like everything else until posthog-js is ready. */
 const queued: Tracker = {
   track: track as Tracker["track"],
+  // the scroll watcher never sends on leave; queue it like track if it ever does
+  trackOnLeave: ((event: EventName, props?: Record<string, unknown>) => {
+    const run = (t: Tracker) => (t.trackOnLeave as Send)(event, props);
+    if (tracker) run(tracker); else queue.push(run);
+  }) as Tracker["trackOnLeave"],
   identify: () => {},
   reset: () => {},
 };

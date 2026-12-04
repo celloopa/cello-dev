@@ -1,0 +1,8 @@
+/* The hollow eye (eye-mark.ts): it takes the text colour of what it sits in and never shrinks in a row. */
+.kit-eye {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.2em;
+  color: inherit;
+  pointer-events: none;
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/channel-post.schema.json",
+  "x-schemaVersion": 1,
+  "title": "ChannelPost",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "space",
+    "body"
+  ],
+  "properties": {
+    "envelopeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Delivery envelope being acted on. A second comment or channel post with this id is refused."
+    },
+    "space": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$",
+      "description": "The space whose channel this posts in; core is the Core channel, kept in ops."
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000,
+      "description": "The message's required stored text. With headline, the client composes body using message-shape composeMessageShape({headline, action, details}) and sends the three fields too; body must match exactly. Existing readers keep reading body."
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 90,
+      "description": "HIVE-7: optional headline, one line of 90 characters at most, the owner's action first, no lead name and no list of tickets. The client composes body with message-shape composeMessageShape({headline, action, details}) and sends these fields too so pages can draw the shape without parsing."
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "HIVE-7, with headline: optional action line, a card (its key, like WORK-12) or a line starting \"React to approve:\". The client includes it in composeMessageShape and sends it alongside body for pages to draw without parsing."
+    },
+    "details": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 19000,
+      "description": "HIVE-7, with headline: optional proof, branches, checks and ticket keys, drawn in a closed Details fold. No ``` lines. The client includes it in composeMessageShape and sends it alongside body for pages to draw without parsing."
+    }
+  }
+}

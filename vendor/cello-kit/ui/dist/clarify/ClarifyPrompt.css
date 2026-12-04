@@ -1,0 +1,44 @@
+/* Roles only: every value comes from var(--kit-…), set per app under [data-kit-mode]. */
+/* The actions are the kit's Button and the text box is its Field input. Imported here too, so a host that loads only
+   clarify.css gets them styled. */
+@import "../button/Button.css";
+@import "../field/Field.css";
+.kit-clarify {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  padding: var(--kit-space-16);
+  border: 1px solid var(--kit-border-default);
+  border-radius: var(--kit-radius-card);
+  background: var(--kit-surface-raised);
+  color: var(--kit-text-primary);
+  font-family: var(--kit-font-ui);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.kit-clarify:focus-visible { outline: 2px solid var(--kit-focus-ring); outline-offset: 2px; }
+
+.kit-clarify__group { display: flex; flex-direction: column; gap: var(--kit-space-4); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.kit-clarify__group:focus-visible { outline: 2px solid var(--kit-focus-ring); outline-offset: 2px; }
+.kit-clarify__question { padding: 0 0 var(--kit-space-8); overflow-wrap: anywhere; }
+.kit-clarify__progress { display: block; color: var(--kit-text-muted); font-size: 0.75rem; line-height: 1rem; }
+
+.kit-clarify__option { display: flex; align-items: flex-start; gap: var(--kit-space-8); min-block-size: 2.25rem; padding: var(--kit-space-8); border-radius: var(--kit-radius-control); cursor: pointer; }
+.kit-clarify__option:has(:checked) { background: var(--kit-surface-selected); }
+.kit-clarify__option input { margin: var(--kit-space-2) 0 0; accent-color: var(--kit-action-primary); }
+.kit-clarify__option input:focus-visible { outline: 2px solid var(--kit-focus-ring); outline-offset: 2px; }
+.kit-clarify__key { color: var(--kit-text-muted); font-family: var(--kit-font-data); }
+.kit-clarify__option:has(:checked) .kit-clarify__key { color: var(--kit-text-primary); }
+.kit-clarify__text { min-inline-size: 0; overflow-wrap: anywhere; }
+.kit-clarify__text small { display: block; color: inherit; font-size: 0.75rem; line-height: 1rem; }
+.kit-clarify__mark { font-size: 0.75rem; }
+
+.kit-clarify__status { min-block-size: 1rem; margin-block: var(--kit-space-8); color: var(--kit-text-muted); font-size: 0.75rem; line-height: 1rem; }
+[data-phase="failed"] .kit-clarify__status { color: var(--kit-status-danger-text); }
+.kit-clarify__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kit-space-8); }
+/* Skip sits at the far end of the row. */
+.kit-clarify__button[data-style="quiet"] { margin-inline-start: auto; }
+
+.kit-clarify__record { display: grid; gap: var(--kit-space-8); margin: 0; }
+.kit-clarify__record dt { color: var(--kit-text-muted); font-size: 0.75rem; line-height: 1rem; }
+.kit-clarify__record dd { margin: 0; overflow-wrap: anywhere; }

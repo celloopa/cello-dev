@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/score-block.schema.json",
+  "title": "ScoreBlock",
+  "description": "A score block, version 1 (KIT-30, the Kit lead's comment of 2026-11-20 04:50 UTC; built in KIT-61), as the parser in @cello-kit/tickets reads it from the first lines of one comment: a judge's review on a council memo (kind council) or an evaluator's verdict on a work ticket (kind verdict). This is the PARSED block; the text form, line by line, is in contracts/tickets/README.md. The comment's prose after the end line is not part of it. All or nothing: a comment whose block breaks any rule has no block.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "judge", "model", "scores", "findings"],
+  "properties": {
+    "schemaVersion": { "const": 1, "description": "The block's version, from its first line 'score-block: 1'." },
+    "kind": { "enum": ["council", "verdict"], "description": "council: one judge's review in a council round. verdict: an evaluator's verdict on the work ticket it judged." },
+    "judge": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^(?=.*[^\\s\\p{M}])[^\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}\\p{Cs}]+$", "description": "Who judged, as the comment says (1 to 40 characters, counted as code points; one line, with a character that shows and no control, format, line or paragraph separator character). It is what the comment claims, not what the service proved: the page shows the key that posted it beside it." },
+    "model": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^(?=.*[^\\s\\p{M}])[^\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}\\p{Cs}]+$", "description": "The judge's model as it reports it (1 to 60 code points, one line, by the same character rules as judge)." },
+    "round": { "type": "integer", "minimum": 1, "maximum": 9, "description": "council only, optional: which round of the council this review is in (1 to 9)." },
+    "verdict": { "enum": ["pass", "send-back"], "description": "verdict only, required: pass, or send-back." },
+    "reference": { "type": "string", "minLength": 1, "pattern": "^(?=.*[^\\s\\p{M}])[^\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}\\p{Cs}]+$", "description": "verdict only, optional: what the work was scored beside (one line, by the same character rules as judge; its line's 200 characters bound it)." },
+    "scores": {
+      "type": "array",
+      "description": "One entry per score line, in the block's order: three to six for council, zero to six for verdict. A category appears once, compared ignoring case.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "score"],
+        "properties": {
+          "category": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[A-Za-z0-9-]([A-Za-z0-9 -]*[A-Za-z0-9-])?$", "description": "1 to 40 characters of letters, digits, spaces and hyphens; no space at either end." },
+          "score": { "$ref": "#/$defs/score" }
+        }
+      }
+    },
+    "overall": { "$ref": "#/$defs/score", "description": "The overall score: required for council, optional for verdict." },
+    "findings": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "pattern": "^(?=.*[^\\s\\p{M}])[^\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}\\p{Cs}]+$" },
+      "description": "verdict only: zero to three findings (one line each, by the same character rules as judge; the line's 200 characters bound each), most serious first. Always empty for council, whose findings are the prose after the block."
+    }
+  },
+  "allOf": [
+    { "properties": { "scores": { "maxItems": 6 }, "findings": { "maxItems": 3 } } },
+    {
+      "if": { "properties": { "kind": { "const": "council" } } },
+      "then": {
+        "required": ["overall"],
+        "properties": { "scores": { "minItems": 3 }, "findings": { "maxItems": 0 } },
+        "not": { "anyOf": [{ "required": ["verdict"] }, { "required": ["reference"] }] }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "verdict" } } },
+      "then": {
+        "required": ["verdict"],
+        "not": { "required": ["round"] }
+      }
+    }
+  ],
+  "$defs": {
+    "score": { "type": "integer", "minimum": 0, "maximum": 10, "description": "A whole number from 0 to 10." }
+  }
+}

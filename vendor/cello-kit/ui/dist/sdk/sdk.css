@@ -1,0 +1,132 @@
+/* Kit roles on UI SDK parts (docs/ui-sdk.md). UI SDK components render unstyled and mark every part with data-slot,
+   so this one sheet styles them in any framework that renders them (React, Svelte, …).
+   Roles only: every value comes from var(--kit-…), set per app under [data-kit-mode].
+   Triggers and close buttons are not styled here: give them the kit Button classes (button.css). */
+@layer ui-sdk, kit-sdk;
+
+@layer kit-sdk {
+  :where([data-slot]):focus-visible { outline: 2px solid var(--kit-focus-ring); outline-offset: 2px; }
+
+  /* ---- popup surfaces ---- */
+  :where([data-slot="menu-content"], [data-slot="select-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="tooltip-content"]) {
+    box-sizing: border-box;
+    border: 1px solid var(--kit-border-default);
+    background: var(--kit-surface-raised);
+    color: var(--kit-text-primary);
+    font-family: var(--kit-font-ui);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    transition: opacity 120ms ease, scale 120ms ease;
+  }
+  :where([data-slot="menu-content"], [data-slot="select-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="tooltip-content"]):is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    scale: 0.97;
+  }
+
+  /* ---- dialog ---- */
+  /* An alert dialog is a dialog that needs an answer: same box, same parts. */
+  :is([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]) { position: fixed; inset: 0; background: var(--kit-scrim); transition: opacity 120ms ease; }
+  :is([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]):is([data-starting-style], [data-ending-style]) { opacity: 0; }
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+    inline-size: min(28rem, calc(100vw - var(--kit-space-32)));
+    padding: var(--kit-space-24);
+    border-radius: var(--kit-radius-card);
+  }
+  /* UI SDK resets the native dialog's own centring (inset: auto; margin: 0), so the sheet places it: centred in the part
+     of the window that's visible, above an on-screen keyboard. A dialog presenting as a sheet places itself. */
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):not([data-presentation="sheet"]) {
+    position: fixed;
+    inset: 0;
+    inset-block-end: var(--keyboard-inset, 0px);
+    margin: auto;
+    block-size: fit-content;
+    max-block-size: calc(100% - var(--kit-space-32) - var(--keyboard-inset, 0px));
+    overflow-y: auto;
+  }
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])::backdrop { background: transparent; }
+  :is([data-slot="dialog-title"], [data-slot="alert-dialog-title"]) { margin: 0 0 var(--kit-space-8); font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+  :is([data-slot="dialog-description"], [data-slot="alert-dialog-description"]) { margin: 0 0 var(--kit-space-16); color: var(--kit-text-muted); }
+
+  /* ---- menu and select lists ---- */
+  [data-slot="menu-content"], [data-slot="select-content"] {
+    min-inline-size: max(10rem, var(--anchor-width));
+    max-block-size: var(--available-height);
+    overflow-y: auto;
+    padding: var(--kit-space-4);
+    border-radius: var(--kit-radius-control);
+    transform-origin: var(--transform-origin);
+  }
+  [data-slot="menu-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"], [data-slot="select-item"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kit-space-8);
+    min-block-size: 2.25rem;
+    padding: 0 var(--kit-space-8);
+    border-radius: var(--kit-radius-control);
+    cursor: default;
+    outline: none;
+  }
+  :is([data-slot="menu-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"], [data-slot="select-item"])[data-highlighted] { background: var(--kit-surface-hover); }
+  :is([data-slot="menu-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"], [data-slot="select-item"])[data-disabled] { color: var(--kit-text-muted); }
+  /* The check sits after the label and keeps its width while unchecked (render the indicator with keepMounted). */
+  [data-slot="menu-item-indicator"] { flex: none; inline-size: 1rem; text-align: center; color: var(--kit-action-text); }
+  [data-slot="menu-item-indicator"][data-unchecked] { visibility: hidden; }
+  [data-slot="menu-group-label"] { padding: var(--kit-space-4) var(--kit-space-8); color: var(--kit-text-muted); font-size: 0.75rem; line-height: 1rem; }
+  [data-slot="select-item"][data-selected] { background: var(--kit-surface-selected); }
+  /* A select marks the chosen item with data-selected only (no data-unchecked), so the check hides by its absence. */
+  [data-slot="select-item-indicator"] { flex: none; inline-size: 1rem; text-align: center; color: var(--kit-action-text); }
+  [data-slot="select-item-indicator"]:not([data-selected]) { visibility: hidden; }
+  [data-slot="menu-separator"] { block-size: 1px; margin: var(--kit-space-4) 0; background: var(--kit-border-default); }
+
+  /* ---- select field: the same box as the kit Field input ---- */
+  [data-slot="select-label"] { display: block; margin-block-end: var(--kit-space-4); font-family: var(--kit-font-ui); font-size: 0.875rem; line-height: 1rem; }
+  [data-slot="select-trigger"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kit-space-8);
+    box-sizing: border-box;
+    min-inline-size: 12rem;
+    min-block-size: 2.25rem;
+    padding: 0 var(--kit-space-8);
+    border: 1px solid var(--kit-border-strong);
+    border-radius: var(--kit-radius-field);
+    background: var(--kit-surface-canvas);
+    color: var(--kit-text-primary);
+    font: inherit;
+    font-family: var(--kit-font-ui);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  [data-slot="select-trigger"][data-disabled] { opacity: 0.6; cursor: not-allowed; }
+  [data-slot="select-value"][data-placeholder] { color: var(--kit-text-muted); }
+
+  /* ---- tabs ---- */
+  [data-slot="tabs-list"] { display: flex; gap: var(--kit-space-4); border-block-end: 1px solid var(--kit-border-default); font-family: var(--kit-font-ui); font-size: 0.875rem; }
+  [data-slot="tabs-list"][data-orientation="vertical"] { flex-direction: column; border-block-end: 0; border-inline-end: 1px solid var(--kit-border-default); }
+  [data-slot="tabs-tab"] {
+    min-block-size: 2.25rem;
+    padding: 0 var(--kit-space-12);
+    border: 0;
+    border-radius: var(--kit-radius-control) var(--kit-radius-control) 0 0;
+    background: transparent;
+    color: var(--kit-text-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  [data-slot="tabs-tab"][data-selected] { background: var(--kit-surface-selected); color: var(--kit-text-primary); box-shadow: inset 0 -2px 0 var(--kit-action-primary); }
+  [data-slot="tabs-tab"][data-disabled] { opacity: 0.6; cursor: not-allowed; }
+  [data-slot="tabs-panel"] { padding-block: var(--kit-space-16); color: var(--kit-text-primary); font-family: var(--kit-font-ui); font-size: 0.875rem; line-height: 1.25rem; }
+
+  /* ---- tooltip ---- */
+  [data-slot="tooltip-content"] { max-inline-size: 16rem; padding: var(--kit-space-4) var(--kit-space-8); border-radius: var(--kit-radius-control); font-size: 0.75rem; line-height: 1rem; }
+
+  @media (hover: hover) {
+    [data-slot="tabs-tab"]:not([data-disabled], [data-selected]):hover { background: var(--kit-surface-hover); }
+    [data-slot="select-trigger"]:not([data-disabled]):hover { background: var(--kit-surface-hover); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot="menu-content"], [data-slot="select-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="tooltip-content"], [data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]) { transition: none; }
+  }
+}

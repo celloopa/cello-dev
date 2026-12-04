@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/comment.schema.json",
+  "x-schemaVersion": 1,
+  "title": "TicketComment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticket",
+    "body"
+  ],
+  "properties": {
+    "envelopeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Delivery envelope being acted on. A second comment or channel post with this id is refused, across callers and request envelopes."
+    },
+    "ticket": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000,
+      "description": "The message's required stored text. With headline, the client composes body using message-shape composeMessageShape({headline, action, details}) and sends the three fields too; body must match exactly. Existing readers keep reading body. At most 20,000 characters from the owner or a key with create or write on the ticket's space; 5,000 from a key with comment level only."
+    },
+    "replyTo": {
+      "type": "string",
+      "pattern": "^evt-[1-9][0-9]*$",
+      "description": "A comment event on this same ticket. An unknown event, an event on another ticket or an inaccessible space is not found."
+    },
+    "attachments": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^att-[A-Za-z0-9_-]{24}$"
+      },
+      "x-tsType": "string[]",
+      "description": "Up to 6 images uploaded first (POST /v1/attachments, or /web/attachments from the owner's pages), each still pending and uploaded by the same caller. They are bound to this ticket with the comment, in one change, and the comment event lists each one's metadata (tickets/attachment)."
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 90,
+      "description": "HIVE-7: optional headline, one line of 90 characters at most, the owner's action first, no lead name and no list of tickets. The client composes body with message-shape composeMessageShape({headline, action, details}) and sends these fields too so pages can draw the shape without parsing."
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "HIVE-7, with headline: optional action line, a card (its key, like WORK-12) or a line starting \"React to approve:\". The client includes it in composeMessageShape and sends it alongside body for pages to draw without parsing."
+    },
+    "details": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 19000,
+      "description": "HIVE-7, with headline: optional proof, branches, checks and ticket keys, drawn in a closed Details fold. No ``` lines. The client includes it in composeMessageShape and sends it alongside body for pages to draw without parsing."
+    },
+    "answer": {
+      "title": "TicketAnswer",
+      "type": "object",
+      "required": [
+        "question",
+        "options",
+        "choice",
+        "words"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "options": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Z]$"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "pick": {
+                "const": true
+              },
+              "why": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "choice": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "words": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "voice": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    }
+  }
+}

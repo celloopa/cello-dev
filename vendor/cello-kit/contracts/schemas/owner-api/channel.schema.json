@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/owner-api/channel.schema.json",
+  "title": "OwnerAPIChannel",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "key": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "seenUpTo": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sections": {
+      "type": "object",
+      "properties": {
+        "waitingOnYou": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "const": "Waiting on you"
+            },
+            "cards": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/card"
+              }
+            },
+            "messages": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/message"
+              }
+            }
+          },
+          "required": [
+            "title",
+            "cards",
+            "messages"
+          ],
+          "additionalProperties": false
+        },
+        "newSince": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "const": "New since your last visit"
+            },
+            "leads": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/update"
+              }
+            }
+          },
+          "required": [
+            "title",
+            "leads"
+          ],
+          "additionalProperties": false
+        },
+        "earlier": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "const": "Earlier"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "title",
+            "count",
+            "cursor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "waitingOnYou",
+        "newSince",
+        "earlier"
+      ],
+      "additionalProperties": false
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/message"
+      }
+    },
+    "nextCursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "project": {
+      "$ref": "common.schema.json#/$defs/project"
+    },
+    "members": {
+      "type": "array",
+      "description": "Who the web composer suggests for an @mention, in its order.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "key",
+    "name",
+    "seenUpTo",
+    "sections",
+    "messages",
+    "nextCursor",
+    "project",
+    "members"
+  ],
+  "additionalProperties": false
+}

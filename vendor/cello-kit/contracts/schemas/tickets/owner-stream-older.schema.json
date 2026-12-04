@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-stream-older.schema.json",
+  "title": "OwnerStreamOlder",
+  "description": "The 50 messages before a cursor in a stream, drawn by the page's own renderer, oldest first.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rows", "older"],
+  "properties": {
+    "rows": {
+      "type": "string",
+      "description": "An ol of message rows, the markup the page draws."
+    },
+    "older": {
+      "anyOf": [{ "type": "string", "pattern": "^evt-[1-9][0-9]*$" }, { "type": "null" }],
+      "description": "The cursor for the 50 before these; null when these reach the start."
+    }
+  }
+}

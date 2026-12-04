@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/studio/proposal.schema.json",
+  "title": "StudioProposal",
+  "description": "A draft or a note Grok proposes for the Writing Studio (KIT-113), as GET /v1/studio/inbox gives it to the Studio. It waits on the personal host until the Studio pulls it, and the Studio stores it as a pending proposal (source grok, mode propose, id grok:<proposalId>) that applies only when Cello keeps it there. A draft adds a new project with its beats; a note adds a note to a project Grok can read. Nothing changes or deletes what is there. Dropped when the Studio hasn't collected it by expiresAt (14 days).",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "proposalId",
+    "source",
+    "kind",
+    "summary",
+    "proposedAt",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "proposalId": {
+      "description": "Grok's own id for the proposal. The Studio's proposal id is grok:<proposalId>.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "source": {
+      "type": "string",
+      "const": "grok"
+    },
+    "kind": {
+      "enum": [
+        "draft",
+        "note"
+      ]
+    },
+    "summary": {
+      "description": "What the proposal is and why, in Grok's words, for Cello's Proposals page.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "draft": {
+      "title": "StudioProposalDraft",
+      "description": "A new project: the Studio maps it to project.create and one beat.create per beat.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "beats"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "brief": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "beats": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "title": "StudioProposalBeat",
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "said": {
+                "description": "The voiceover.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "seen": {
+                "description": "What the picture shows.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "onscreen": {
+                "description": "The text on screen.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "secs": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 600
+              }
+            }
+          }
+        }
+      }
+    },
+    "note": {
+      "title": "StudioProposalNote",
+      "description": "A note on a project Grok can read (one not kept off Grok): the Studio maps it to note.create and refuses it for a project kept off Grok.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectId",
+        "text"
+      ],
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "proposedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "draft"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "draft"
+        ],
+        "not": {
+          "required": [
+            "note"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "note"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "note"
+        ],
+        "not": {
+          "required": [
+            "draft"
+          ]
+        }
+      }
+    }
+  ]
+}

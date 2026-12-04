@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/push-subscription.schema.json",
+  "title": "OwnerPushSubscription",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "endpoint": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048
+    },
+    "expirationTime": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "keys": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "p256dh": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{87}={0,1}$"
+        },
+        "auth": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{22}={0,2}$"
+        }
+      },
+      "required": [
+        "p256dh",
+        "auth"
+      ]
+    }
+  },
+  "required": [
+    "endpoint",
+    "keys"
+  ],
+  "x-schemaVersion": 1
+}

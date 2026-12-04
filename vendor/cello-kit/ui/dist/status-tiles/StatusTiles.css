@@ -1,0 +1,45 @@
+.status-tiles { --kit-type-label-size:10px; --kit-type-label-leading:16px; --kit-type-meta-size:11px; --kit-type-meta-leading:16px; --kit-type-display-size:28px; --kit-type-display-leading:32px; }
+.status-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--kit-space-8)}
+@media (min-width:1000px){.status-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--kit-space-12)}}
+.status-tile{display:flex;flex-direction:column;gap:var(--kit-space-8);padding:var(--kit-space-12);background:var(--kit-surface-canvas);border:1px solid var(--kit-border-default);min-inline-size:0;color:inherit;text-decoration:none}
+.status-th{display:flex;align-items:center;gap:var(--kit-space-4)}
+.status-th h3{margin:0;font-size:var(--kit-type-label-size);line-height:var(--kit-type-label-leading);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--kit-text-muted)}
+.status-mk{flex:0 0 16px;inline-size:16px;block-size:16px}
+.status-big{display:flex;align-items:baseline;gap:var(--kit-space-4);font:700 var(--kit-type-display-size)/var(--kit-type-display-leading) "National Park",sans-serif}
+.status-big small{font:400 var(--kit-type-meta-size)/var(--kit-type-meta-leading) "Martian Mono",monospace;color:var(--kit-text-muted)}
+.status-meta{font-size:var(--kit-type-meta-size);line-height:var(--kit-type-meta-leading);color:var(--kit-text-muted)}
+.status-ok{color:var(--kit-status-ok-text)} .status-warn{color:var(--kit-status-warn-text)} .status-bad{color:var(--kit-status-danger-text)}
+/* shipped: one disc per ticket shipped today */
+.status-dots{display:flex;flex-wrap:wrap;gap:3px;color:var(--kit-status-ok-text)}
+.status-dots i{inline-size:8px;block-size:8px;border-radius:50%;background:currentColor}
+/* building: one bar, three parts, each with its mark and count */
+.status-bar{display:flex;block-size:8px;gap:2px}
+.status-bar span{display:block}
+.status-bar .b{background:var(--kit-text-primary)} .status-bar .r{background:color-mix(in srgb,var(--kit-text-primary) 45%,transparent)} .status-bar .y{background:var(--kit-action-primary)}
+.status-keys{display:flex;flex-wrap:wrap;gap:var(--kit-space-4) var(--kit-space-12);font-size:var(--kit-type-meta-size);line-height:var(--kit-type-meta-leading)}
+.status-keys span{display:inline-flex;align-items:center;gap:var(--kit-space-4)}
+.status-keys .status-mk{flex-basis:12px;inline-size:12px;block-size:12px}
+/* agents: every lead's own face, asleep ones dimmed */
+.status-faces{display:flex;flex-wrap:wrap;gap:var(--kit-space-8) var(--kit-space-4);padding-block-start:var(--kit-space-8)}
+.status-agent[data-state="asleep"]{opacity:.45}
+/* usage: a meter per account, with a tick where an even week would be */
+.status-use{display:flex;flex-direction:column;gap:var(--kit-space-8)}
+.status-u{display:flex;flex-direction:column;gap:var(--kit-space-4)}
+.status-u .status-usage-label{display:flex;justify-content:space-between;gap:var(--kit-space-8);font-size:var(--kit-type-meta-size);line-height:var(--kit-type-meta-leading)}
+.status-u .status-usage-label b{font-weight:600}
+.status-meter{position:relative;block-size:8px;background:color-mix(in srgb,var(--kit-text-primary) 14%,transparent)}
+.status-meter .f{position:absolute;inset-block:0;inset-inline-start:0;background:var(--kit-text-primary)}
+.status-meter[data-risk] .f{background:var(--kit-status-warn-text)}
+.status-meter .p{position:absolute;inset-block:-3px;inline-size:2px;background:var(--kit-text-primary)}
+
+.status-tile > a { display:flex; flex-direction:column; gap:var(--kit-space-8); color:inherit; text-decoration:none; min-inline-size:0; inline-size:100%; }
+.status-tile > a:focus-visible { outline:2px solid var(--kit-focus-ring); outline-offset:4px; }
+.status-tile :is(span, small, b) { overflow-wrap:anywhere; }
+.status-big { flex-wrap:wrap; }
+.status-usage-label { flex-wrap:wrap; }
+.status-faces .bot-avatar[data-size="32"] { inline-size:32px; block-size:32px; flex:0 0 32px; margin:0; }
+.status-faces .bot-avatar { --agent-ink:color-mix(in srgb,var(--kit-action-primary) 45%,var(--kit-text-primary)); color:var(--agent-ink); }
+
+.status-tiles .status-tile > a { align-items:stretch; justify-content:flex-start; text-align:start; }
+.status-tiles .status-th, .status-tiles .status-big { justify-content:flex-start; }
+.status-faces .bot-marks { display:none; }

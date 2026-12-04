@@ -1,0 +1,42 @@
+/* Roles only: every value comes from var(--kit-…), set per app under [data-kit-mode]. */
+/* The action is the kit's Button. Imported here too, so a host that loads only ai-status.css gets it styled. */
+@import "../button/Button.css";
+.kit-ai-status {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--kit-space-8);
+  inline-size: 100%;
+  max-inline-size: 27.5rem;
+  min-block-size: 3.25rem;
+  padding: var(--kit-space-8) var(--kit-space-12);
+  border: 1px solid var(--kit-border-default);
+  border-radius: var(--kit-radius-control);
+  background: var(--kit-surface-raised);
+  color: var(--kit-text-primary);
+  font-family: var(--kit-font-ui);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.kit-ai-status[data-status="idle"] { min-block-size: 0; padding: 0; border: 0; background: transparent; }
+.kit-ai-status[data-status="idle"] .kit-ai-status__dot { display: none; }
+.kit-ai-status:focus-visible { outline: 2px solid var(--kit-focus-ring); outline-offset: 2px; }
+
+.kit-ai-status__dot { flex: none; inline-size: var(--kit-space-8); block-size: var(--kit-space-8); border-radius: var(--kit-radius-pill); background: var(--kit-text-muted); }
+[data-status="streaming"] > .kit-ai-status__dot,
+[data-status="done"] > .kit-ai-status__dot { background: var(--kit-status-ok); }
+[data-status="busy"] > .kit-ai-status__dot,
+[data-status="limit-reached"] > .kit-ai-status__dot { background: var(--kit-status-warn); }
+[data-status="signed-out"] > .kit-ai-status__dot,
+[data-status="failed"] > .kit-ai-status__dot { background: var(--kit-status-danger); }
+[data-status="waiting"] > .kit-ai-status__dot,
+[data-status="streaming"] > .kit-ai-status__dot { animation: kit-ai-status-pulse 1.2s ease-in-out infinite; }
+@keyframes kit-ai-status-pulse { 50% { opacity: 0.4; } }
+
+.kit-ai-status__line { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+/* The kit's quiet Button; it keeps its size in the row. */
+.kit-ai-status__button { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-ai-status__dot { animation: none !important; }
+}

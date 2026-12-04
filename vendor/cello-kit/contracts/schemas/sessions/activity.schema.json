@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/sessions/activity.schema.json",
+  "title": "SessionActivity",
+  "x-schemaVersion": 1,
+  "description": "What one open session is doing now, as its harness hook reports it (session.activity). Three fields and nothing else: never a tool's input, a file name, a command or any text. The service sets the time and keeps one word per session, overwritten, with no history.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["machine", "id", "activity"],
+  "properties": {
+    "machine": { "$ref": "session.schema.json#/$defs/machine" },
+    "id": { "$ref": "session.schema.json#/$defs/id" },
+    "activity": {
+      "enum": ["thinking", "reading", "coding", "running", "messaging", "delegating", "shipping", "idle"],
+      "description": "One word for what the session does now. idle clears the shown state at once."
+    }
+  }
+}

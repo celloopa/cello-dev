@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/lead-status.schema.json",
+  "x-schemaVersion": 1,
+  "title": "LeadStatus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "handle",
+    "contextPercent",
+    "contextAt",
+    "refresh",
+    "overnight",
+    "sessions"
+  ],
+  "properties": {
+    "overnightRefreshAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "An explicitly scheduled overnight refresh. Omit when no refresh is scheduled."
+    },
+    "handle": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$"
+    },
+    "contextPercent": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "contextAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "refresh": {
+      "enum": [
+        "idle",
+        "refreshing",
+        "ready",
+        "failed"
+      ]
+    },
+    "overnight": {
+      "type": "boolean"
+    },
+    "sessions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "machine",
+          "id"
+        ],
+        "properties": {
+          "machine": {
+            "enum": [
+              "pc",
+              "mac",
+              "cloud",
+              "phone"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    }
+  }
+}

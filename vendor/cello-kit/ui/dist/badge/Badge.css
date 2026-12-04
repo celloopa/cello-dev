@@ -1,0 +1,73 @@
+/* Roles only. The look of AffectUI's free Badge ("badge"): a soft tint with matching text, 20 or 22 px high, a
+   leading dot, a live dot whose halo grows and fades, and a round count. */
+.kit-badge {
+  --kit-badge-bg: var(--kit-surface-sunken);
+  --kit-badge-fg: var(--kit-text-muted);
+  --kit-badge-dot: var(--kit-text-muted);
+  --kit-badge-edge: transparent;
+  --kit-badge-h: 20px;
+  --kit-badge-pad: 8px;
+  --kit-badge-lead: 6px;
+  --kit-badge-mark: 12px;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  block-size: var(--kit-badge-h);
+  padding: 0 var(--kit-badge-pad);
+  border-radius: var(--kit-radius-pill, 999px);
+  background: var(--kit-badge-bg);
+  box-shadow: inset 0 0 0 1px var(--kit-badge-edge);
+  color: var(--kit-badge-fg);
+  font-family: var(--kit-font-ui, inherit);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+.kit-badge[data-size="md"] { --kit-badge-h: 22px; --kit-badge-pad: 9px; --kit-badge-lead: 7px; --kit-badge-mark: 13px; gap: 5px; font-size: 12px; }
+/* A dot or icon in front sits a little closer to the edge, so it looks as far in as the text on the other side. */
+.kit-badge[data-lead] { padding-inline-start: var(--kit-badge-lead); }
+
+.kit-badge[data-tone="info"] { --kit-badge-bg: var(--kit-status-info-bg); --kit-badge-fg: var(--kit-status-info-text); --kit-badge-dot: var(--kit-status-info-text); }
+.kit-badge[data-tone="success"] { --kit-badge-bg: var(--kit-status-ok-bg); --kit-badge-fg: var(--kit-status-ok-text); --kit-badge-dot: var(--kit-status-ok-text); }
+.kit-badge[data-tone="warning"] { --kit-badge-bg: var(--kit-status-warn-bg); --kit-badge-fg: var(--kit-status-warn-text); --kit-badge-dot: var(--kit-status-warn-text); }
+.kit-badge[data-tone="danger"] { --kit-badge-bg: var(--kit-status-danger-bg); --kit-badge-fg: var(--kit-status-danger-text); --kit-badge-dot: var(--kit-status-danger-text); }
+/* Decision: the kit's decision yellow, with its edge, so it reads on both canvases. The loudest tone. */
+.kit-badge[data-tone="decision"] { --kit-badge-bg: var(--kit-ai-proposal); --kit-badge-fg: var(--kit-text-on-proposal); --kit-badge-dot: var(--kit-text-on-proposal); --kit-badge-edge: var(--kit-ai-proposal-edge); font-weight: 700; }
+
+/* Long text ends in … instead of pushing the row wider. */
+.kit-badge__label { display: inline-flex; align-items: center; gap: 3px; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.kit-badge__dot { position: relative; flex: none; inline-size: 6px; block-size: 6px; margin: 0 1px; border-radius: 50%; background: var(--kit-badge-dot); }
+/* Live: a soft halo grows out of the dot and fades, over and over. */
+.kit-badge__dot[data-live]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--kit-badge-dot);
+  animation: kit-badge-live 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes kit-badge-live {
+  0% { transform: scale(1); opacity: 0.5; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+.kit-badge__icon { display: grid; flex: none; place-items: center; inline-size: var(--kit-badge-mark); block-size: var(--kit-badge-mark); }
+.kit-badge__icon > :is(svg, img) { display: block; inline-size: 100%; block-size: 100%; }
+
+/* Count: round, at least as wide as it is high, the number centred. */
+.kit-badge[data-count] { justify-content: center; min-inline-size: var(--kit-badge-h); padding: 0 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-badge__dot[data-live]::after { animation: none; opacity: 0; }
+}
+@media (forced-colors: active) {
+  .kit-badge { border: 1px solid CanvasText; }
+}

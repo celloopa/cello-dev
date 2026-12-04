@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/pages/comparison.schema.json",
+  "title": "PageComparisonBody",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "options",
+    "verdict",
+    "decides"
+  ],
+  "properties": {
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "rows"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rows": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Criterion to value. The shelf checks every option has the same keys."
+          },
+          "provider": {
+            "$ref": "common.schema.json#/$defs/provider"
+          }
+        },
+        "title": "PageComparisonOption"
+      },
+      "x-tsType": "PageComparisonOption[]"
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "winner"
+      ],
+      "properties": {
+        "winner": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "Selects the winning option by name. The page's required answer is the verdict sentence; the renderer draws it on the winner's fill."
+    },
+    "decides": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    }
+  },
+  "description": "The page's required answer is the verdict sentence; the renderer draws it on the winner's fill."
+}

@@ -48,7 +48,7 @@
     },
     "roles": {
       "type": "array",
-      "description": "Every semantic role. Components bind only to these.",
+      "description": "Every semantic role. Components bind only to these. Pick a role by its `use`, not by its name alone.",
       "items": {
         "type": "object",
         "required": ["name", "type", "cssVar"],
@@ -56,7 +56,23 @@
         "properties": {
           "name": { "$ref": "#/$defs/roleName" },
           "type": { "enum": ["color", "number", "string"], "description": "color: hex (8 digits = RGBA). number: px (radii). string: a font family name." },
-          "cssVar": { "type": "string", "pattern": "^--[a-z0-9-]+$" }
+          "cssVar": { "type": "string", "pattern": "^--[a-z0-9-]+$" },
+          "use": { "type": "string", "minLength": 1, "maxLength": 160, "description": "What the role is for, in one line, and what to use instead where the wrong role is easy to pick. Figma shows the same line as the variable's description." },
+          "pairsWith": {
+            "type": "array",
+            "description": "The roles this one is drawn on or under in the kit's contrast check (design/scripts/contrast.py): each pair reaches minContrast in every mode. `as` is the other role's part: background when this role is drawn on it, foreground when it's drawn on this role.",
+            "items": {
+              "type": "object",
+              "required": ["role", "as", "minContrast", "for"],
+              "additionalProperties": false,
+              "properties": {
+                "role": { "$ref": "#/$defs/roleName" },
+                "as": { "enum": ["background", "foreground"] },
+                "minContrast": { "type": "number", "minimum": 1, "description": "The WCAG contrast ratio, e.g. 4.5 for text and 3 for a focus ring or edge." },
+                "for": { "type": "string", "minLength": 1, "description": "What the pair is, e.g. Primary button label." }
+              }
+            }
+          }
         }
       }
     },
@@ -100,7 +116,7 @@
         "required": ["path", "id", "title", "schemaVersion", "schema"],
         "additionalProperties": false,
         "properties": {
-          "path": { "type": "string", "pattern": "^[a-z]+/[a-z-]+$", "description": "<area>/<name>, e.g. tickets/ticket." },
+          "path": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z-]+$", "description": "<area>/<name>, e.g. tickets/ticket." },
           "id": { "type": "string", "format": "uri" },
           "title": { "type": "string" },
           "description": { "type": "string" },
@@ -192,15 +208,52 @@
         "states": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
         "codeOnlyStates": { "type": "array", "items": { "type": "string" }, "description": "States left to code, not drawn in Figma (Hover, Pressed)." },
         "rules": { "type": "array", "items": { "type": "string" } },
-        "contracts": { "type": "array", "items": { "type": "string", "pattern": "^[a-z]+/[a-z-]+$" }, "description": "The contracts whose states the component renders." },
+        "contracts": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z-]+$" }, "description": "The contracts whose states the component renders." },
         "stories": {
           "type": "array",
-          "description": "Links to the component's stories (empty until the UI package exists).",
+          "description": "Links to the component's stories in packages/ui (empty for a component with none yet).",
           "items": {
             "type": "object",
             "required": ["name", "url"],
             "additionalProperties": false,
             "properties": { "name": { "type": "string" }, "url": { "type": "string" } }
+          }
+        },
+        "package": { "type": "string", "pattern": "^@[a-z0-9-]+/[a-z0-9-]+$", "description": "The package that ships the component." },
+        "import": {
+          "type": "object",
+          "required": ["name", "from"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "description": "The exported name, which can differ from the component's name." },
+            "from": { "type": "string", "description": "The import specifier, e.g. @cello-kit/ui." },
+            "types": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "css": {
+          "type": "object",
+          "required": ["stylesheet"],
+          "additionalProperties": false,
+          "properties": {
+            "stylesheet": { "type": "string", "description": "The import a host adds beside the component." },
+            "class": { "type": "string", "pattern": "^kit-[a-z0-9-]+$" },
+            "slot": { "type": "string", "description": "The data-slot value the stylesheet keys on, for a component styled by slot, not class." },
+            "attributes": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } }, "description": "data- attributes a host can style on, with their values." }
+          }
+        },
+        "props": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type", "required"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "type": "string" },
+              "required": { "type": "boolean" },
+              "default": { "type": ["string", "number", "boolean"] },
+              "use": { "type": "string", "maxLength": 160 }
+            }
           }
         }
       }

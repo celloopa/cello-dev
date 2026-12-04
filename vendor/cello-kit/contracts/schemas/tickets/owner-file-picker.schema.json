@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-file-picker.schema.json",
+  "title": "OwnerFilePickerProps",
+  "x-schemaVersion": 1,
+  "description": "The quick file picker in the app's top bar (KIT-267). Paths are fetched from list when it opens; the page itself carries none.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["base", "list"],
+  "properties": {
+    "base": { "type": "string", "pattern": "^/app(?:/|$)", "description": "The current view without a preview; a picked file opens on top of it." },
+    "list": { "const": "/app/files/list.json" }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/pages/research.schema.json",
+  "title": "PageResearchBody",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "findings",
+    "unknowns"
+  ],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim",
+          "evidence"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 29,
+            "description": "Zero-based index into sources; the shelf checks it exists."
+          }
+        },
+        "title": "PageResearchFinding"
+      },
+      "x-tsType": "PageResearchFinding[]"
+    },
+    "figures": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 3,
+      "items": {
+        "$ref": "common.schema.json#/$defs/figure",
+        "title": "PageFigure"
+      },
+      "x-tsType": "PageFigure[]"
+    },
+    "unknowns": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^\\s]+$"
+          }
+        },
+        "title": "PageResearchSource"
+      },
+      "x-tsType": "PageResearchSource[]"
+    }
+  }
+}

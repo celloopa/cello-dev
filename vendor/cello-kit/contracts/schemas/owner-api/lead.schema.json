@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/owner-api/lead.schema.json",
+  "title": "OwnerAPILead",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "handle": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "profile": {
+      "$ref": "../tickets/owner-agent-profile.schema.json"
+    },
+    "workingOn": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "lastReportLine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "lastReportLine"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "state": {
+      "enum": [
+        "working",
+        "idle",
+        "refreshing",
+        "away"
+      ]
+    },
+    "lastSeenAt": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "handle",
+    "name",
+    "profile",
+    "workingOn",
+    "state",
+    "lastSeenAt"
+  ],
+  "additionalProperties": false
+}

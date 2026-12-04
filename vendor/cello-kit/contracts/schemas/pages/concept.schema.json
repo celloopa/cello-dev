@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/pages/concept.schema.json",
+  "title": "PageConceptBody",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "figure"
+  ],
+  "properties": {
+    "figure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caption"
+      ],
+      "properties": {
+        "image": {
+          "$ref": "common.schema.json#/$defs/mediaUrl"
+        },
+        "clip": {
+          "$ref": "common.schema.json#/$defs/mediaUrl"
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "image"
+          ],
+          "not": {
+            "required": [
+              "clip"
+            ]
+          }
+        },
+        {
+          "required": [
+            "clip"
+          ],
+          "not": {
+            "required": [
+              "image"
+            ]
+          }
+        }
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "text"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "todo"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "title": "PageConceptStep"
+      },
+      "x-tsType": "PageConceptStep[]"
+    },
+    "setAside": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what",
+          "why"
+        ],
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "title": "PageConceptSetAside"
+      },
+      "x-tsType": "PageConceptSetAside[]"
+    },
+    "open": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "title": "PageConceptQuestion"
+      },
+      "x-tsType": "PageConceptQuestion[]"
+    }
+  }
+}

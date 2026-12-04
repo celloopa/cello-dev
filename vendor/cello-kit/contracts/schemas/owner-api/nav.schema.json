@@ -1,0 +1,391 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/owner-api/nav.schema.json",
+  "title": "OwnerAPINav",
+  "x-schemaVersion": 1,
+  "$defs": {
+    "avatar": {
+      "type": "object",
+      "properties": {
+        "handle": {
+          "type": "string"
+        },
+        "initials": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "svg": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The web's server-drawn avatar markup for an agent with a drawing; it references the shapes in sprite. Null: draw initials on the tone's ink."
+        },
+        "shape": {
+          "description": "The drawing's identity in a 100 by 100 box, as the web's still draws it: the outline path and where the two eyes sit. Null exactly when svg is null (draw initials).",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "eyes": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "spacing": {
+                      "type": "number"
+                    },
+                    "scale": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "spacing",
+                    "scale"
+                  ],
+                  "additionalProperties": false
+                },
+                "refreshMidpoint": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "path",
+                "eyes"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "marks": {
+          "description": "What the web's still shows over the drawing, as data: state is the one drawn state (presence first, then what needs the owner, then the kind of work); show is false where the web hides marks (an avatar named by its own label). Null exactly when svg is null.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "enum": [
+                    "thinking",
+                    "coding",
+                    "messaging",
+                    "shipping",
+                    "waiting",
+                    "blocked",
+                    "idle",
+                    "asleep",
+                    "gone",
+                    "refreshing",
+                    "working"
+                  ]
+                },
+                "presence": {
+                  "enum": [
+                    "awake",
+                    "asleep",
+                    "gone",
+                    "refreshing",
+                    "idle"
+                  ]
+                },
+                "activity": {
+                  "enum": [
+                    "working",
+                    "waiting",
+                    "blocked",
+                    "idle",
+                    "unknown",
+                    "thinking",
+                    "coding",
+                    "messaging",
+                    "shipping"
+                  ]
+                },
+                "ownerBlocked": {
+                  "type": "boolean"
+                },
+                "show": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "state",
+                "presence",
+                "activity",
+                "ownerBlocked",
+                "show"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "handle",
+        "initials",
+        "tone",
+        "svg",
+        "shape",
+        "marks"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "inbox": {
+      "type": "object",
+      "properties": {
+        "waiting": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "waiting"
+      ],
+      "additionalProperties": false
+    },
+    "directs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "presence": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "awake",
+                      "idle",
+                      "asleep",
+                      "gone",
+                      "refreshing"
+                    ]
+                  },
+                  "words": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "age": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "words",
+                  "age"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replied": {
+            "type": "boolean"
+          },
+          "avatar": {
+            "$ref": "#/$defs/avatar"
+          }
+        },
+        "required": [
+          "handle",
+          "name",
+          "presence",
+          "replied",
+          "avatar"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "needs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "replied": {
+            "type": "boolean"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/identity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avatar": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/avatar"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "needs",
+          "unread",
+          "replied",
+          "lead",
+          "avatar"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Channels in the owner's saved order, Core first; unread counts unseen threads, as the web's channel chips."
+    },
+    "more": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "href"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The web-only links, absolute paths on the web Hive, in the drawer's order; dialog launchers are left out."
+    },
+    "tones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tone": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "light": {
+            "type": "object",
+            "properties": {
+              "ink": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ink",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "dark": {
+            "type": "object",
+            "properties": {
+              "ink": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ink",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "tone",
+          "light",
+          "dark"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Each agent tone's colours as the web's agent-tone-N rules mix them, per light and dark mode: ink is the name and initials background, text the initials."
+    },
+    "sprite": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The page sprite every avatar svg references (outlines and state marks), once per response; null when no avatar has a drawing."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "inbox",
+    "directs",
+    "channels",
+    "more",
+    "tones",
+    "sprite"
+  ],
+  "additionalProperties": false,
+  "description": "The Menu drawer the web draws (Inbox, Directs, Channels, More), from the same builder, with each agent's avatar and the tone colours."
+}

@@ -70,7 +70,57 @@ export type ActionDestination =
  * Where it was said, pinned to an exact revision. A newer transcript revision may suggest a mapping; it never rewrites this.
  */
 export type ActionEvidence = TranscriptEvidence | NoteEvidence;
-export type TicketType = "app_issue" | "work_request";
+/**
+ * A named server-rendered view slot. Preview views never run file content in the owner origin: text is escaped by the server's renderers, and HTML and PDF load in a sandboxed frame.
+ */
+export type OwnerAppView =
+  | {
+      view: "thread-panel";
+      props: {
+        key: string;
+        back: string;
+        /**
+         * Escaped HTML from the owner thread renderer. Never model output or file content.
+         */
+        html: string;
+      };
+    }
+  | {
+      view: "file-preview";
+      props: {
+        title: string;
+        /**
+         * repo: the running image's source tree at its commit. brain: a Brain note through brain.doc. branch: GitHub with KIT_GITHUB_READ_TOKEN. none: nothing could be read.
+         */
+        source: "repo" | "brain" | "branch" | "none";
+        /**
+         * The repo-relative or Brain path; empty when nothing could be read.
+         */
+        path: string;
+        kind: "markdown" | "code" | "text" | "html" | "pdf" | "unavailable";
+        back: string;
+        /**
+         * Escaped HTML from the server's own Markdown or code renderer, or a notice. Raw file bytes never appear here; HTML and PDF files load only in a sandboxed frame.
+         */
+        html: string;
+        /**
+         * The sandboxed frame's address, for html and pdf.
+         */
+        frame?: string;
+        /**
+         * Where the file came from, in a line.
+         */
+        note?: string;
+        /**
+         * Where the panel asks whether the file changed.
+         */
+        check?: string;
+        version?: string;
+      };
+    };
+export type TicketStepState =
+  "todo" | "checking" | "seen" | "said" | "stuck" | "missing" | "waiting" | "skip" | "again";
+export type TicketType = "app_issue" | "work_request" | "memo";
 export type AppIssueStatus =
   "new" | "triage" | "planned" | "in_progress" | "in_review" | "shipped" | "wont_do" | "duplicate";
 /**
@@ -89,6 +139,10 @@ export type WorkRequestStatus =
   | "delivering"
   | "complete"
   | "canceled";
+/**
+ * open: nobody has dealt with it yet. filed: a lead or the owner moved what mattered into a ticket or a note and closed it.
+ */
+export type MemoStatus = "open" | "filed";
 export type StatusCategory = "triage" | "open" | "active" | "review" | "closed";
 export type ProposalState = "pending" | "kept" | "rejected" | "stale";
 /**
@@ -114,7 +168,11 @@ export type AnalyticsEvent =
   | OnboardingExitReason
   | ReminderEmailSent
   | AppReturned
-  | FeatureUsed;
+  | FeatureUsed
+  | ScreenTime
+  | FlowAbandoned
+  | ErrorShown
+  | RageClick;
 /**
  * A role's value in a mode. synced: read from the app's own token source (from names the token or rule). unsynced: the kit keeps its current value, for the reason given.
  */
@@ -134,6 +192,175 @@ export type DesignModeValue =
   | undefined;
 export type HouseholdChoreRhythmKind = "weekdays" | "everyNDays";
 export type HouseholdStapleStatus = "have" | "low" | "need";
+/**
+ * The night that ended on this day. Leave the field out, or null, when Plate has no sleep data (it has none as of 2026-11-16).
+ */
+export type PlateSleep = {
+  hours: number;
+  bedtime?: string | null;
+  wake?: string | null;
+} | null;
+/**
+ * @minItems 1
+ * @maxItems 6
+ */
+export type Windows =
+  | [
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      }
+    ]
+  | [
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      }
+    ]
+  | [
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      }
+    ]
+  | [
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      }
+    ]
+  | [
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      }
+    ]
+  | [
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      },
+      {
+        label: string;
+        percentUsed: number;
+        resetsAt?: string;
+      }
+    ];
+export type PageProvider = "claude" | "codex" | "gemini" | "grok" | "other";
+export type PageConceptQuestion = string;
+/**
+ * Worker publish input. The store owns id, url, version, publishedAt, updatedAt, visibility and optional republishedAt; workers never send them. Text fields are plain content, never page HTML; only prototype.bundle contains an HTML document. At most three images across a page.
+ */
+export type WorkerPage =
+  | {
+      type: "research";
+      title: string;
+      answer: string;
+      provider: PageProvider;
+      ticket?: string;
+      body: PageResearchBody;
+    }
+  | {
+      type: "concept";
+      title: string;
+      answer: string;
+      provider: PageProvider;
+      ticket?: string;
+      body: PageConceptBody;
+    }
+  | {
+      type: "comparison";
+      title: string;
+      answer: string;
+      provider: PageProvider;
+      ticket?: string;
+      body: PageComparisonBody;
+    }
+  | {
+      type: "prototype";
+      title: string;
+      answer: string;
+      provider: PageProvider;
+      ticket?: string;
+      body: PagePrototypeBody;
+    };
+export type PagePrototypeStep = string;
 
 /**
  * Each contract's type by its path under contracts/: ContractTypes["meetings/note"].
@@ -158,11 +385,56 @@ export interface ContractTypes {
   "meetings/summary": MeetingSummary;
   "meetings/transcript": Transcript;
   "meetings/upload": MeetingUpload;
+  "tickets/attachment": TicketAttachment;
+  "tickets/channel-post": ChannelPost;
+  "tickets/comment": TicketComment;
+  "tickets/delivery": RoleDelivery;
+  "tickets/inbox-focus": InboxFocus;
+  "tickets/lead-status": LeadStatus;
+  "tickets/message-handoff": MessageHandoff;
+  "tickets/message-ticket": MessageTicket;
+  "tickets/owner-agent-profile": OwnerAgentProfileProps;
+  "tickets/owner-app-view": OwnerAppView;
+  "tickets/owner-archived-projects": OwnerArchivedProjectsProps;
+  "tickets/owner-channels": OwnerChannelsProps;
+  "tickets/owner-composer": OwnerComposerProps;
+  "tickets/owner-disclosure": OwnerDisclosureProps;
+  "tickets/owner-drawer": OwnerDrawerProps;
+  "tickets/owner-file-picker": OwnerFilePickerProps;
+  "tickets/owner-file-preview": OwnerFilePreviewProps;
+  "tickets/owner-images": OwnerImagesProps;
+  "tickets/owner-inbox-focus": OwnerInboxFocus;
+  "tickets/owner-inbox-operator": OwnerInboxOperatorView;
+  "tickets/owner-keyboard": OwnerKeyboardProps;
+  "tickets/owner-live": OwnerLiveUpdate;
+  "tickets/owner-mention": OwnerMentionProps;
+  "tickets/owner-message-actions": OwnerMessageActionsProps;
+  "tickets/owner-new-form": OwnerNewFormProps;
+  "tickets/owner-projects-menu": OwnerProjectsMenuProps;
+  "tickets/owner-proposal-decision": OwnerProposalDecisionProps;
+  "tickets/owner-question-tabs": OwnerQuestionTabsProps;
+  "tickets/owner-session-change": OwnerSessionChangeProps;
+  "tickets/owner-sign-out": OwnerSignOutProps;
+  "tickets/owner-stream-older": OwnerStreamOlder;
+  "tickets/owner-stream-pane": OwnerStreamPaneProps;
+  "tickets/owner-trial-lanes": OwnerTrialLanesProps;
+  "tickets/owner-trial-start": OwnerTrialStartProps;
+  "tickets/owner-trial-state": OwnerTrialStateProps;
+  "tickets/owner-trial-tabs": OwnerTrialTabsProps;
+  "tickets/push-payload": OwnerPushPayload;
+  "tickets/push-preferences": OwnerPushPreferences;
+  "tickets/push-subscription": OwnerPushSubscription;
+  "tickets/react-event": TicketReactEvent;
+  "tickets/score-block": ScoreBlock;
+  "tickets/step-event": TicketStepEvent;
+  "tickets/steps-card": TicketStepsCard;
   "tickets/ticket": Ticket;
   "proposal/proposal": Proposal;
   "clarify/request": ClarifyRequest;
   "clarify/response": ClarifyResponse;
   "analytics/event": AnalyticsEvent;
+  "analytics/person": AnalyticsPerson;
+  "design/look": DesignLook;
   "design/manifest": DesignManifest;
   "schedule/receipt": ScheduleReceipt;
   "schedule/request": ScheduleRequest;
@@ -170,6 +442,45 @@ export interface ContractTypes {
   "household/item": HouseholdItem;
   "household/member": HouseholdMember;
   "household/staple": HouseholdStaple;
+  "training/draft": TrainingDraft;
+  "training/drafts": TrainingInbox;
+  "tabor/snapshot": TaborSnapshot;
+  "studio/proposal-receipt": StudioProposalReceipt;
+  "studio/proposal": StudioProposal;
+  "studio/snapshot": StudioSnapshot;
+  "planner/snapshot": PlannerSnapshot;
+  "plate/snapshot": PlateSnapshot;
+  "notes/snapshot": NotesSnapshot;
+  "brain/snapshot": BrainSnapshot;
+  "sessions/activity": SessionActivity;
+  "sessions/heartbeat": SessionHeartbeat;
+  "sessions/model-table": ModelTable;
+  "sessions/presence": SessionPresence;
+  "sessions/session": Session;
+  "sessions/settle-request": SettleRequest;
+  "sessions/settle-requests-read": SettleRequestsRead;
+  "usage/latest": UsageLatest;
+  "usage/report": UsageReport;
+  "roles/handle-health": HandleHealthResponse;
+  "roles/role": Role;
+  "pages/comparison": PageComparisonBody;
+  "pages/concept": PageConceptBody;
+  "pages/page-summary": PageSummary;
+  "pages/page": WorkerPage;
+  "pages/prototype": PagePrototypeBody;
+  "pages/research": PageResearchBody;
+  "owner-api/answer": OwnerAPIAnswer;
+  "owner-api/cards": OwnerAPICards;
+  "owner-api/channel": OwnerAPIChannel;
+  "owner-api/channels": OwnerAPIChannels;
+  "owner-api/error": OwnerAPIError;
+  "owner-api/lead": OwnerAPILead;
+  "owner-api/message": OwnerAPIMessage;
+  "owner-api/nav": OwnerAPINav;
+  "owner-api/projects": OwnerAPIProjects;
+  "owner-api/seen": OwnerAPISeen;
+  "owner-api/upload": OwnerAPIUpload;
+  "ui/featured": UiFeatured;
 }
 /**
  * An agent's write: one envelope is one version. Ops run in order against a running snapshot, so a later op can name what an earlier one added. A refused op is dropped with its reason and the rest apply. Semantics from Daybreak docs/BRIDGE.md (envelope version 2).
@@ -1110,6 +1421,1442 @@ export interface MeetingUpload {
   summaries: SummaryRevision[];
 }
 /**
+ * An image attached to a ticket comment, as an upload answers and as a comment event lists it. Metadata only: the bytes are read from GET /v1/attachments/:id (or /app/a/:id on the owner's pages), never inlined.
+ */
+export interface TicketAttachment {
+  /**
+   * A random id, never a file name.
+   */
+  id: string;
+  /**
+   * Read from the file's own bytes, never from what the uploader said.
+   */
+  type: "image/png" | "image/jpeg" | "image/webp" | "image/gif";
+  width: number;
+  height: number;
+  /**
+   * The stored size, after the service stripped the image's metadata.
+   */
+  bytes: number;
+}
+export interface ChannelPost {
+  /**
+   * Delivery envelope being acted on. A second comment or channel post with this id is refused.
+   */
+  envelopeId?: string;
+  /**
+   * The space whose channel this posts in; core is the Core channel, kept in ops.
+   */
+  space: string;
+  /**
+   * The message's required stored text. With headline, the client composes body using message-shape composeMessageShape({headline, action, details}) and sends the three fields too; body must match exactly. Existing readers keep reading body.
+   */
+  body: string;
+  /**
+   * HIVE-7: optional headline, one line of 90 characters at most, the owner's action first, no lead name and no list of tickets. The client composes body with message-shape composeMessageShape({headline, action, details}) and sends these fields too so pages can draw the shape without parsing.
+   */
+  headline?: string;
+  /**
+   * HIVE-7, with headline: optional action line, a card (its key, like WORK-12) or a line starting "React to approve:". The client includes it in composeMessageShape and sends it alongside body for pages to draw without parsing.
+   */
+  action?: string;
+  /**
+   * HIVE-7, with headline: optional proof, branches, checks and ticket keys, drawn in a closed Details fold. No ``` lines. The client includes it in composeMessageShape and sends it alongside body for pages to draw without parsing.
+   */
+  details?: string;
+}
+export interface TicketComment {
+  /**
+   * Delivery envelope being acted on. A second comment or channel post with this id is refused, across callers and request envelopes.
+   */
+  envelopeId?: string;
+  ticket: string;
+  /**
+   * The message's required stored text. With headline, the client composes body using message-shape composeMessageShape({headline, action, details}) and sends the three fields too; body must match exactly. Existing readers keep reading body. At most 20,000 characters from the owner or a key with create or write on the ticket's space; 5,000 from a key with comment level only.
+   */
+  body: string;
+  /**
+   * A comment event on this same ticket. An unknown event, an event on another ticket or an inaccessible space is not found.
+   */
+  replyTo?: string;
+  /**
+   * Up to 6 images uploaded first (POST /v1/attachments, or /web/attachments from the owner's pages), each still pending and uploaded by the same caller. They are bound to this ticket with the comment, in one change, and the comment event lists each one's metadata (tickets/attachment).
+   *
+   * @minItems 1
+   * @maxItems 6
+   */
+  attachments?: string[];
+  /**
+   * HIVE-7: optional headline, one line of 90 characters at most, the owner's action first, no lead name and no list of tickets. The client composes body with message-shape composeMessageShape({headline, action, details}) and sends these fields too so pages can draw the shape without parsing.
+   */
+  headline?: string;
+  /**
+   * HIVE-7, with headline: optional action line, a card (its key, like WORK-12) or a line starting "React to approve:". The client includes it in composeMessageShape and sends it alongside body for pages to draw without parsing.
+   */
+  action?: string;
+  /**
+   * HIVE-7, with headline: optional proof, branches, checks and ticket keys, drawn in a closed Details fold. No ``` lines. The client includes it in composeMessageShape and sends it alongside body for pages to draw without parsing.
+   */
+  details?: string;
+  answer?: TicketAnswer;
+}
+export interface TicketAnswer {
+  question: string;
+  /**
+   * @maxItems 8
+   */
+  options:
+    | []
+    | [
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        },
+        {
+          id: string;
+          text: string;
+          pick?: true;
+          why?: string;
+        }
+      ];
+  choice: string | null;
+  words: string;
+  note?: string;
+  voice?: string;
+}
+export interface RoleDelivery {
+  id: string;
+  envelopeId: string;
+  handle: string;
+  ticket: string;
+  eventId: string;
+  kind: "mention" | "answer" | "kept" | "step" | "change" | "message";
+  /**
+   * One line; omitted for private or client spaces.
+   */
+  summary?: string;
+  sentAt: string;
+  receivedAt: string | null;
+  ackedAt: string | null;
+}
+export interface InboxFocus {
+  target: string;
+  note?: string;
+}
+export interface LeadStatus {
+  /**
+   * An explicitly scheduled overnight refresh. Omit when no refresh is scheduled.
+   */
+  overnightRefreshAt?: string;
+  handle: string;
+  contextPercent: number | null;
+  contextAt: string | null;
+  refresh: "idle" | "refreshing" | "ready" | "failed";
+  overnight: boolean;
+  /**
+   * @minItems 1
+   * @maxItems 2
+   */
+  sessions:
+    | [
+        {
+          machine: "pc" | "mac" | "cloud" | "phone";
+          id: string;
+        }
+      ]
+    | [
+        {
+          machine: "pc" | "mac" | "cloud" | "phone";
+          id: string;
+        },
+        {
+          machine: "pc" | "mac" | "cloud" | "phone";
+          id: string;
+        }
+      ];
+}
+export interface MessageHandoff {
+  message: string;
+  to: string;
+  note?: string;
+}
+export interface MessageTicket {
+  message: string;
+  title: string;
+}
+export interface OwnerAgentProfileProps {
+  handle: string;
+  name: string;
+  initials: string;
+  tone: number;
+  href: string;
+  state: "awake" | "idle" | "asleep" | "gone" | "refreshing";
+  age: string;
+  /**
+   * Complete presence words for idle, a planned refresh, failure or return.
+   */
+  words?: string;
+  seenAt: string | null;
+  working: {
+    key: string;
+    title: string;
+    href: string;
+  } | null;
+  /**
+   * Server-drawn avatar markup at 96 px, present only behind the owner avatar prototype flag; without it the initials show.
+   */
+  avatar?: string;
+  /**
+   * What the evidence says the agent is doing, on the owner's pages when the agent has an avatar.
+   */
+  activity?: {
+    state: "idle" | "working" | "waiting" | "blocked" | "unknown" | "thinking" | "coding" | "messaging" | "shipping";
+    words: string;
+    /**
+     * The ticket the activity names: the work ticket when working, the question when waiting.
+     */
+    key?: string;
+    /**
+     * That ticket's title, when the read has it.
+     */
+    title?: string;
+  };
+}
+/**
+ * Owner-visible paused and archived projects. Actions are checked again by the server.
+ */
+export interface OwnerArchivedProjectsProps {
+  projects: {
+    space: string;
+    name: string;
+    state: "paused" | "archived";
+    since: string;
+    until: string | null;
+    reason: string | null;
+    threadsHref: string;
+  }[];
+}
+export interface OwnerChannelsProps {
+  back: string;
+  channels: {
+    value: string;
+    href: string;
+    label: string;
+    count: number;
+    current?: boolean;
+    /**
+     * The channel's lead, shown on its row as the Direct rows show theirs: the open lead or standing-lead session reported in the space (SuperLead for Core), the most recent report first. Left out when the space has none.
+     */
+    lead?: {
+      handle: string;
+      name: string;
+      initials: string;
+      tone: number;
+      /**
+       * Server-drawn avatar markup, named with the lead and its state, live on the page's avatar island. Only on the owner's pages for a lead with a drawing; without it the initials show.
+       */
+      avatar?: string;
+      /**
+       * How many other leads the space has open, shown as a small +N.
+       */
+      more?: number;
+    };
+    /**
+     * A lead or agent replied to the owner in this channel after he last opened that thread: the row shows a plain unread dot.
+     */
+    replied?: boolean;
+    /**
+     * How many things need the owner in this channel: waiting questions and walkthrough cards (owner-needs.ts; tags of the owner are never counted in). The row shows the hollow eye and this number only above zero, and nothing at zero. Left out, the row shows none.
+     */
+    needs?: number;
+  }[];
+}
+export interface OwnerComposerProps {
+  ticket: string;
+  channel: string;
+  /**
+   * The channel's display name for the placeholder; posting still uses channel, its id (KIT-476).
+   */
+  channelName?: string;
+  back: string;
+  to: "superlead" | "operations-lead" | "kit-lead" | "grok" | "muse" | "hivelead" | "primlead";
+  direct: boolean;
+  body: string;
+  error: string;
+  recipients: {
+    value: "superlead" | "operations-lead" | "kit-lead" | "grok" | "muse" | "hivelead" | "primlead";
+    name: string;
+  }[];
+  stream?: boolean;
+  replyTo?: string;
+  /**
+   * Optional unique form landmark when multiple threads are visible.
+   */
+  formId?: string;
+  /**
+   * Optional starting height of the message box in lines; it grows with the text. Three when absent.
+   */
+  rows?: number;
+  /**
+   * Images can be added (KIT-364): the service has its image store. Absent or false, the composer has no image button.
+   */
+  images?: boolean;
+  /**
+   * Canonical agent identities and presence from the shared page registry; aliases appear only once.
+   */
+  mentions?: {
+    handle: string;
+    name: string;
+    initials: string;
+    tone: number;
+    state: "awake" | "idle" | "asleep" | "gone" | "refreshing";
+    age: string;
+    /**
+     * Complete presence or refresh evidence, including the person who restarts a failed refresh.
+     */
+    words?: string;
+  }[];
+}
+export interface OwnerDisclosureProps {
+  title: string;
+  summary: string;
+  /**
+   * Escaped server-rendered content, generated by the owner page only.
+   */
+  html: string;
+}
+export interface OwnerDrawerProps {
+  label: string;
+  title: string;
+  links: {
+    href: string;
+    label: string;
+    /**
+     * Section heading shown before this row.
+     */
+    section?: string;
+    count?: number;
+    /**
+     * Accessible description following the count.
+     */
+    countLabel?: string;
+    current?: boolean;
+    /**
+     * Submit the owner message form to open this standing direct thread.
+     */
+    direct?: "superlead" | "operations-lead" | "kit-lead" | "grok" | "muse" | "hivelead" | "primlead";
+    agent?: {
+      handle: string;
+      initials: string;
+      tone: number;
+      state: "awake" | "idle" | "asleep" | "gone" | "refreshing";
+      age: string;
+      /**
+       * Complete presence words for idle, a planned refresh, failure or return.
+       */
+      words?: string;
+      /**
+       * Compact presence words for the Direct sidebar row only. The complete words remain in its accessible name and title.
+       */
+      shortWords?: string;
+      /**
+       * Server-drawn avatar markup (a still SVG, hidden from assistive technology because the entry's words name the agent and its state), present only behind the owner avatar prototype flag; without it the initials show.
+       */
+      avatar?: string;
+      /**
+       * What the agent is doing, as words on their own line under the presence words (empty when idle), present only behind the owner avatar prototype flag.
+       */
+      activityWords?: string;
+    };
+    /**
+     * A lead or agent replied to the owner in this Direct thread after he last opened it: the row shows a plain unread dot.
+     */
+    replied?: boolean;
+    /**
+     * On a channel row: how many things need the owner there (owner-needs.ts). The row shows the hollow eye and this number only above zero.
+     */
+    needs?: number;
+    /**
+     * A row that opens one of the page's own dialogs in place instead of following href: files, the file picker; shortcuts, the keyboard shortcuts, shown only with a hardware keyboard (hover and a fine pointer). href is where the row goes if the dialog can't open.
+     */
+    opens?: "files" | "shortcuts";
+  }[];
+  channels?: OwnerChannelsProps;
+}
+/**
+ * The quick file picker in the app's top bar (KIT-267). Paths are fetched from list when it opens; the page itself carries none.
+ */
+export interface OwnerFilePickerProps {
+  /**
+   * The current view without a preview; a picked file opens on top of it.
+   */
+  base: string;
+  list: "/app/files/list.json";
+}
+/**
+ * The preview panel's watcher (KIT-267): every 25 seconds while the tab is visible it asks check whether the file changed, then swaps in the server's re-rendered HTML or reloads the sandboxed frame.
+ */
+export interface OwnerFilePreviewProps {
+  check: string;
+  version: string;
+  /**
+   * true: the preview is a sandboxed frame, reloaded on a change.
+   */
+  frame: boolean;
+}
+/**
+ * A comment's images on the owner's pages (KIT-364): thumbnails that open the full image. Without script each thumbnail is a link to the full image.
+ */
+export interface OwnerImagesProps {
+  /**
+   * Who posted the comment, as the row names them; each image's alt text is "Image from" and this.
+   */
+  by: string;
+  /**
+   * @minItems 1
+   * @maxItems 6
+   */
+  images:
+    | [TicketAttachment]
+    | [TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment];
+}
+export interface OwnerInboxFocus {
+  /**
+   * When the target is already waiting in Answer now, link to its burst and card instead of repeating the answer form.
+   */
+  answerNowHref?: string;
+  target: string;
+  title: string;
+  html: string;
+  revision: string;
+  href: string;
+  note: string;
+}
+export interface OwnerInboxOperatorView {
+  view: "inbox-operator";
+  props: {
+    focus: null | OwnerInboxFocus;
+  };
+}
+export interface OwnerKeyboardProps {}
+export interface OwnerLiveUpdate {
+  cursor: string;
+  /**
+   * The cursor is outside the retained delta window; reconcile the full current regions and streams.
+   */
+  refresh: boolean;
+  waiting: number;
+  unread: {
+    [k: string]: number | undefined;
+  };
+  /**
+   * How many things need the owner, by channel row (owner-needs.ts), on this tick: the same read as the waiting number. A row left out needs nothing.
+   */
+  needs?: {
+    [k: string]: number | undefined;
+  };
+  presence: {
+    [k: string]:
+      | {
+          state: "awake" | "idle" | "asleep" | "gone" | "refreshing";
+          age: string;
+          /**
+           * Complete presence words for idle, a planned refresh, failure or return.
+           */
+          words?: string;
+          /**
+           * Compact presence words for the Direct sidebar row only. The complete words remain in its accessible name and title.
+           */
+          shortWords?: string;
+        }
+      | undefined;
+  };
+  /**
+   * On the owner's pages: each drawn agent's presence and activity, by handle, read on this tick.
+   */
+  activity?: {
+    [k: string]:
+      | {
+          presence: "awake" | "idle" | "asleep" | "gone" | "refreshing";
+          state:
+            "idle" | "working" | "waiting" | "blocked" | "unknown" | "thinking" | "coding" | "messaging" | "shipping";
+          /**
+           * The one state the avatar draws (its data-state), by precedence: a planned role refresh (or blocked after ten minutes), then asleep and gone over what needs the owner, over the kinds of work. working is the fallback when no finer word was reported.
+           */
+          shown?:
+            | "thinking"
+            | "coding"
+            | "messaging"
+            | "shipping"
+            | "waiting"
+            | "blocked"
+            | "idle"
+            | "asleep"
+            | "gone"
+            | "refreshing"
+            | "working";
+          /**
+           * The state in words, for the avatar's accessible name.
+           */
+          words: string;
+          /**
+           * The evidence in words, as the profile card shows it.
+           */
+          why: string;
+          /**
+           * The ticket the activity names: the work ticket when working, the question when waiting.
+           */
+          key?: string;
+          /**
+           * That ticket's title, when the read has it.
+           */
+          title?: string;
+          /**
+           * Presence words came from the role state, also shown in the members strip; suppress duplicate activity words.
+           */
+          roleWords?: boolean;
+          /**
+           * A pending action in this lead Direct needs the owner reply; the only evidence that permits the blocked triangle.
+           */
+          ownerBlocked?: boolean;
+        }
+      | undefined;
+  };
+  /**
+   * Named, escaped server-rendered regions; composers are never included.
+   */
+  regions: {
+    [k: string]: string | undefined;
+  };
+  /**
+   * Named ordered lists rendered by the page renderer. Row ids allow append and deduplication.
+   */
+  streams: {
+    [k: string]: string | undefined;
+  };
+  delivery: string;
+  deliveryEvent: string;
+  /**
+   * Optional per-stream delivery state for additional visible threads.
+   */
+  deliveries?: {
+    [k: string]:
+      | {
+          html: string;
+          event: string;
+        }
+      | undefined;
+  };
+  operator?: null | OwnerInboxFocus;
+}
+export interface OwnerMentionProps {
+  label: string;
+  profile: OwnerAgentProfileProps;
+  /**
+   * Time of sentAt, receivedAt, ackedAt, or the matching reply comment, in the owner local clock.
+   */
+  receiptAt?: string;
+  /**
+   * Owner tag evidence: sent, received (read), acked (on it), or replied (authenticated comment in the same conversation). Omitted without a delivery. Acked is the agent acknowledgement, not a separate work-start report.
+   */
+  receipt?: "sent" | "received" | "acked" | "replied";
+}
+export interface OwnerMessageActionsProps {
+  message: string;
+  ticket: string;
+  back: string;
+  title: string;
+  handles: string[];
+}
+export interface OwnerNewFormProps {
+  /**
+   * What is filed: a request to the chosen recipients or a council question to the chosen judges (both as the owner's memo), or a ticket in the chosen project. Each posts its own way back (/app/new, /app/new?kind=council or /app/new?kind=ticket).
+   */
+  kind: "request" | "council" | "ticket";
+  /**
+   * The title as the form shows it: empty, or the owner's words kept from a refused form.
+   */
+  title: string;
+  /**
+   * The memo's words as the form shows them: empty, or kept from a refused form.
+   */
+  body: string;
+  /**
+   * The recipients ticked, each a value from recipientList.
+   */
+  to: string[];
+  /**
+   * The judges ticked, each a value from judgeList.
+   */
+  judges: string[];
+  /**
+   * Who a request can go to: the server's fixed list, never text from a form. The service files each one's label.
+   */
+  recipientList: {
+    value: string;
+    name: string;
+    /**
+     * The line beside a recipient whose words leave the service; empty otherwise.
+     */
+    note: string;
+  }[];
+  /**
+   * Which judges a council question can ask: the server's fixed list.
+   */
+  judgeList: {
+    value: string;
+    name: string;
+    note: string;
+  }[];
+  /**
+   * The project a ticket goes to, a value from projectList, or empty for none chosen yet.
+   */
+  space?: string;
+  /**
+   * The projects a ticket can be filed in: the spaces the owner's pages show (the Projects filter's list) without the memo space. Never a hidden or private space.
+   *
+   * @maxItems 64
+   */
+  projectList?: {
+    value: string;
+    /**
+     * Paused today: listed and fileable; its lead starts no new work there until it's unpaused.
+     */
+    paused: boolean;
+  }[];
+  /**
+   * The agents the body's @mention completion offers, as the composer's: canonical identities and presence only.
+   */
+  mentions?: {
+    handle: string;
+    name: string;
+    initials: string;
+    tone: number;
+    state: "awake" | "idle" | "asleep" | "gone" | "refreshing";
+    age: string;
+    words?: string;
+  }[];
+}
+/**
+ * JSON props for the owner projects menu; only spaces already visible on the page.
+ */
+export interface OwnerProjectsMenuProps {
+  visible: string[];
+  chosen: string[] | null;
+  back: string;
+  pauses: {
+    [k: string]:
+      | {
+          until: string | null;
+        }
+      | undefined;
+  } | null;
+}
+export interface OwnerProposalDecisionProps {
+  /**
+   * The proposal its card shows; Keep and Reject post to that proposal's own route.
+   */
+  id: string;
+  /**
+   * What the proposal does, as its card says it; empty when it has none.
+   */
+  summary: string;
+  /**
+   * Where the decision lands: the app's Admin page.
+   */
+  back: "/app/admin";
+}
+export interface OwnerQuestionTabsProps {
+  view: "now" | "walk";
+  nowCount: number;
+  walkCount: number;
+  /**
+   * Escaped server-rendered answer forms, generated by the owner page only.
+   */
+  nowHtml: string;
+  /**
+   * Escaped server-rendered walkthrough forms, generated by the owner page only.
+   */
+  walkHtml: string;
+  /**
+   * The owner's open tasks: a third tile beside Answer now and Walkthroughs, linking to tasksHref. The tile shows the count only above zero.
+   */
+  tasksCount?: number;
+  /**
+   * Where the Your tasks tile opens: the owner's task list.
+   */
+  tasksHref?: string;
+}
+export interface OwnerSessionChangeProps {
+  /**
+   * The route the change posts to: a request on one open session, or a row of the model table.
+   */
+  action: "/web/sessions/request" | "/web/sessions/models";
+  /**
+   * What the change acts on: s names one open session by the service's own number, kind one row of the table.
+   */
+  field: "s" | "kind";
+  /**
+   * The session's number or the row's kind: exactly the one the page shows.
+   */
+  value: string;
+  /**
+   * The models the table names, in its order.
+   */
+  models: string[];
+  /**
+   * The efforts a change may pick.
+   */
+  efforts: ("low" | "medium" | "high" | "xhigh" | "max")[];
+  /**
+   * The model picked first: the kind's row of the table; empty when the table has none.
+   */
+  model: string;
+  /**
+   * The effort picked first; empty when there is none.
+   */
+  effort: string;
+  /**
+   * The submit button's words.
+   */
+  label: string;
+  /**
+   * Where the change lands: the app's Sessions page.
+   */
+  back: "/app/sessions";
+}
+export interface OwnerSignOutProps {
+  /**
+   * What signing out does, said in the confirm step.
+   */
+  description: string;
+}
+/**
+ * The 50 messages before a cursor in a stream, drawn by the page's own renderer, oldest first.
+ */
+export interface OwnerStreamOlder {
+  /**
+   * An ol of message rows, the markup the page draws.
+   */
+  rows: string;
+  /**
+   * The cursor for the 50 before these; null when these reach the start.
+   */
+  older: string | null;
+}
+/**
+ * A message pane: the scroll container it drives, where its older messages come from, and where it opens.
+ */
+export interface OwnerStreamPaneProps {
+  /**
+   * The id of the pane's scroll container.
+   */
+  scroller: string;
+  /**
+   * The stream page whose older messages /app/older reads.
+   */
+  view: string;
+  /**
+   * The cursor for the 50 messages before the oldest one shown; null at the start of the conversation, or for a pane that loads none.
+   */
+  older: string | null;
+  /**
+   * Reaching the newest message marks the stream seen (the conversation's pane, not a thread's).
+   */
+  seen?: boolean;
+  /**
+   * Where the pane opens: at the newest message, or at the New divider above the first unread one.
+   */
+  open: "newest" | "unread";
+}
+/**
+ * Prototype behind /app/inbox?kit316=lanes: the triage inbox (one decision per new item: Mine, Ready queue, Drop, each posting the triage route) and the two lanes that never mix: his batches, and the agents' ready queue under a slot cap. Display only: nothing here starts work.
+ */
+export interface OwnerTrialLanesProps {
+  home: string;
+  /**
+   * stacked: the lanes side by side at desk width, stacked on a phone (his first). tabs: the trial with two tabs on a phone.
+   */
+  layout: "stacked" | "tabs";
+  triage: {
+    /**
+     * one: one new item at a time. stack: the trial with three at once.
+     */
+    mode: "one" | "stack";
+    items: {
+      key: string;
+      space: string;
+      title: string;
+      href: string;
+      filedBy: string;
+      filedAgo: string;
+      /**
+       * Whether a Next action: line is written on it.
+       */
+      nextAction: boolean;
+    }[];
+  };
+  /**
+   * The item he just decided on a page without scripts: its Undo, until the next page load.
+   */
+  undo?: {
+    key: string;
+    decision: "mine" | "queue" | "drop";
+    title: string;
+  };
+  yours: {
+    batches: {
+      id: "approvals" | "answers" | "walkthroughs" | "tasks";
+      title: string;
+      count: number;
+      /**
+       * A short split, such as the devices of the walkthroughs.
+       */
+      note?: string;
+      /**
+       * The batch's items, server-rendered with today's answer and Done already forms.
+       */
+      html: string;
+    }[];
+  };
+  agents: {
+    cap: number;
+    busy: number;
+    running: Job[];
+    waiting: Job[];
+    making: Job[];
+    /**
+     * Ready jobs in review that no approval card names.
+     */
+    review: Job[];
+    stopped: {
+      count: number;
+      keys?: string[];
+    };
+    failed: {
+      key: string;
+      space: string;
+      title: string;
+      href: string;
+      /**
+       * Its last progress comment before it failed, or a plain line that none was written.
+       */
+      doing: string;
+      /**
+       * Where it stopped: its status and the note left when it failed.
+       */
+      stopped: string;
+      /**
+       * It failed after his last touch anywhere.
+       */
+      away: boolean;
+    }[];
+  };
+}
+export interface Job {
+  key: string;
+  space: string;
+  title: string;
+  href: string;
+  /**
+   * Its own priority.
+   */
+  priority?: "urgent" | "high" | "normal" | "low";
+  /**
+   * The priority it counts as in the queue, after a step up per full day waited since ready.
+   */
+  counts?: "urgent" | "high" | "normal" | "low";
+  /**
+   * One plain line: its session, how long it has waited, or its last progress comment.
+   */
+  meta?: string;
+}
+/**
+ * KIT-316 prototype, behind ?kit316=state (and the lanes view's fall-through, ?kit316=lanes): the one start-here. The first waiting question with its answer buttons on the existing answer route, else the top walkthrough, else his oldest task with Done on the existing Done already route.
+ */
+export interface OwnerTrialStartProps {
+  kind: "question" | "walkthrough" | "task";
+  eyebrow: string;
+  title: string;
+  meta?: string;
+  /**
+   * How many of this kind wait on him, shown on the one decision-yellow Badge.
+   */
+  count?: number;
+  /**
+   * The count in words, for a screen reader.
+   */
+  countLabel?: string;
+  key: string;
+  href: string;
+  form?: {
+    action: string;
+    ret: string;
+    version: number;
+    event: number;
+    buttons: {
+      name?: "option";
+      value?: string;
+      label: string;
+      primary: boolean;
+    }[];
+  };
+  link?: {
+    label: string;
+    href: string;
+  };
+}
+/**
+ * KIT-316 prototype, behind ?kit316=state: one tile per visible project, ordered by need. Counts and ticket titles only; hidden and client spaces never appear.
+ */
+export interface OwnerTrialStateProps {
+  /**
+   * The 14-day activity line is on (&spark=on).
+   */
+  spark: boolean;
+  /**
+   * Projects that neither wait on him nor build fold into one row (&quiet=fold); a cold one never folds.
+   */
+  fold: boolean;
+  /**
+   * The Progress fill: quiet by default, ink behind &fill=ink for the side-by-side.
+   */
+  fill: "ink" | "quiet";
+  totals: {
+    waiting: number;
+    building: number;
+    shipped: number;
+  };
+  projects: {
+    space: string;
+    href: string;
+    /**
+     * The whole tile in words, for a screen reader.
+     */
+    label: string;
+    waiting: number;
+    answers: number;
+    tasks: number;
+    building: number;
+    shipped: number;
+    /**
+     * His last touch in words, like 'you, 3d ago'.
+     */
+    touched: string;
+    cold: boolean;
+    buildingLine?: TrialStateLine;
+    nextLine?: TrialStateLine;
+    spark?: {
+      /**
+       * @maxItems 31
+       */
+      values: number[];
+      label: string;
+    };
+    pickup?: {
+      period: string;
+      changes: {
+        label: string;
+        change: string;
+        tone?: "good" | "bad" | "neutral";
+        direction?: "up" | "down";
+      }[];
+      next?: TrialStateLine;
+      action: {
+        label: string;
+        href: string;
+      };
+    };
+  }[];
+}
+export interface TrialStateLine {
+  title: string;
+  href: string;
+}
+/**
+ * KIT-316 prototype, behind ?kit316=tabs: the Inbox questions with his tasks as a third tab.
+ */
+export interface OwnerTrialTabsProps {
+  view: "now" | "walk" | "tasks";
+  nowCount: number;
+  walkCount: number;
+  taskCount: number;
+  /**
+   * Escaped server-rendered answer forms, generated by the owner page only.
+   */
+  nowHtml: string;
+  /**
+   * Escaped server-rendered walkthrough forms, generated by the owner page only.
+   */
+  walkHtml: string;
+  /**
+   * Escaped server-rendered task rows with Done already forms, generated by the owner page only.
+   */
+  taskHtml: string;
+}
+export interface OwnerPushPayload {
+  title: string;
+  body: string;
+  url: string;
+}
+export interface OwnerPushPreferences {
+  questions: boolean;
+  replies: boolean;
+  looks: boolean;
+  quiet: boolean;
+  quietStart: string;
+  quietEnd: string;
+}
+export interface OwnerPushSubscription {
+  endpoint: string;
+  expirationTime?: number | null;
+  keys: {
+    p256dh: string;
+    auth: string;
+  };
+}
+/**
+ * The owner’s decision or acknowledgement on a comment. An absent reactKind means decision. Decisions apply only to offered asks; acknowledgements apply to any comment and never answer or approve. Each kind stands independently; null withdraws that kind.
+ */
+export interface TicketReactEvent {
+  /**
+   * The ticket key the comment is on.
+   */
+  ticket: string;
+  /**
+   * The comment event id on this ticket.
+   */
+  onEvent: string;
+  /**
+   * Decision: go, look, hold or null. Ack: seen, thanks, later or null. Null withdraws that kind.
+   */
+  react: "go" | "look" | "hold" | "seen" | "thanks" | "later" | null;
+  /**
+   * Always the owner: the owner's page or session, or an owner key. A lead's key can't react.
+   */
+  by: "owner";
+  /**
+   * When the react was written.
+   */
+  at: string;
+  /**
+   * The owner comment the service wrote with this react, in the same change: the answer for go, the hold line for hold, the withdrawal for an undo of a go. Absent when it wrote none (look, or an undo of look or hold).
+   */
+  answer?: string;
+  /**
+   * Absent means decision. ack: an acknowledgement, independent of any decision on the same comment; never an answer.
+   */
+  reactKind?: "decision" | "ack";
+}
+/**
+ * A score block, version 1 (KIT-30, the Kit lead's comment of 2026-11-20 04:50 UTC; built in KIT-61), as the parser in @cello-kit/tickets reads it from the first lines of one comment: a judge's review on a council memo (kind council) or an evaluator's verdict on a work ticket (kind verdict). This is the PARSED block; the text form, line by line, is in contracts/tickets/README.md. The comment's prose after the end line is not part of it. All or nothing: a comment whose block breaks any rule has no block.
+ */
+export interface ScoreBlock {
+  /**
+   * The block's version, from its first line 'score-block: 1'.
+   */
+  schemaVersion: 1;
+  /**
+   * council: one judge's review in a council round. verdict: an evaluator's verdict on the work ticket it judged.
+   */
+  kind: "council" | "verdict";
+  /**
+   * Who judged, as the comment says (1 to 40 characters, counted as code points; one line, with a character that shows and no control, format, line or paragraph separator character). It is what the comment claims, not what the service proved: the page shows the key that posted it beside it.
+   */
+  judge: string;
+  /**
+   * The judge's model as it reports it (1 to 60 code points, one line, by the same character rules as judge).
+   */
+  model: string;
+  /**
+   * council only, optional: which round of the council this review is in (1 to 9).
+   */
+  round?: number;
+  /**
+   * verdict only, required: pass, or send-back.
+   */
+  verdict?: "pass" | "send-back";
+  /**
+   * verdict only, optional: what the work was scored beside (one line, by the same character rules as judge; its line's 200 characters bound it).
+   */
+  reference?: string;
+  /**
+   * One entry per score line, in the block's order: three to six for council, zero to six for verdict. A category appears once, compared ignoring case.
+   */
+  scores: {
+    /**
+     * 1 to 40 characters of letters, digits, spaces and hyphens; no space at either end.
+     */
+    category: string;
+    /**
+     * A whole number from 0 to 10.
+     */
+    score: number;
+  }[];
+  /**
+   * A whole number from 0 to 10.
+   */
+  overall?: number;
+  /**
+   * verdict only: zero to three findings (one line each, by the same character rules as judge; the line's 200 characters bound each), most serious first. Always empty for council, whose findings are the prose after the block.
+   */
+  findings: string[];
+}
+/**
+ * One step of a steps card moving to a state, as a ticket event of kind step lists it (one contract for the web and Swift). seen, missing, skip, waiting, checking and todo are a lead's to write; said and stuck the owner's; an observable step never becomes said. The service decides by from who it authenticated, never from the caller.
+ */
+export interface TicketStepEvent {
+  /**
+   * The card's ticket key.
+   */
+  ticket: string;
+  /**
+   * One of the card's question.walkthrough.steps ids.
+   */
+  stepId: string;
+  state: TicketStepState;
+  /**
+   * owner: the owner's page or session, or a proposal the owner kept. lead: a key that may comment on the ticket's space.
+   */
+  by: "owner" | "lead";
+  /**
+   * What the lead saw (seen), what is missing (missing), who or what it waits on (waiting), why it isn't needed (skip), a lead's answer to a stuck step (todo), or the owner's stuck line.
+   */
+  words?: string;
+  /**
+   * Up to 6 images bound to this event, each one an upload still pending and made by the same caller, as a comment's are. The write names their ids; the event lists each one's metadata.
+   *
+   * @minItems 1
+   * @maxItems 6
+   */
+  attachments?:
+    | [TicketAttachment]
+    | [TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment];
+  /**
+   * Reserved: a voice note as text. Accepted in the contract; nothing writes it yet.
+   */
+  transcript?: string;
+  response?: {
+    /**
+     * False saves evidence alone and leaves the previous answer unchanged. True records an owner answer.
+     */
+    answered: boolean;
+    /**
+     * The owner did this differently. It stays out of done until a lead reads the note.
+     */
+    differently?: boolean;
+  };
+}
+/**
+ * A steps card as a read derives it from the ticket's step events, never stored: the card's state and each step's latest state. A ticket read adds it as stepsCard when the question's walkthrough has steps. The card is stuck when any step is stuck; checked when every observable step is seen or skip and every eyes step is said or skip; else parked, waiting (every open step waits on someone else) or in_progress.
+ */
+export interface TicketStepsCard {
+  card: "stuck" | "checked" | "parked" | "waiting" | "in_progress";
+  /**
+   * @minItems 1
+   * @maxItems 8
+   */
+  steps:
+    | [TicketStepNow]
+    | [TicketStepNow, TicketStepNow]
+    | [TicketStepNow, TicketStepNow, TicketStepNow]
+    | [TicketStepNow, TicketStepNow, TicketStepNow, TicketStepNow]
+    | [TicketStepNow, TicketStepNow, TicketStepNow, TicketStepNow, TicketStepNow]
+    | [TicketStepNow, TicketStepNow, TicketStepNow, TicketStepNow, TicketStepNow, TicketStepNow]
+    | [TicketStepNow, TicketStepNow, TicketStepNow, TicketStepNow, TicketStepNow, TicketStepNow, TicketStepNow]
+    | [
+        TicketStepNow,
+        TicketStepNow,
+        TicketStepNow,
+        TicketStepNow,
+        TicketStepNow,
+        TicketStepNow,
+        TicketStepNow,
+        TicketStepNow
+      ];
+  /**
+   * When this card was last edited.
+   */
+  editedAt?: string;
+  /**
+   * Whether an owner step still needs the owner.
+   */
+  needsOwner?: boolean;
+  askedAgain?: {
+    stepId: string;
+    words: string;
+    at: string;
+  };
+}
+export interface TicketStepNow {
+  id: string;
+  kind: "observable" | "eyes" | "lead";
+  state: TicketStepState;
+  /**
+   * Who wrote the latest state; absent for a step still at its first todo.
+   */
+  by?: "owner" | "lead";
+  at?: string;
+  /**
+   * The step event that set it.
+   */
+  event?: string;
+  words?: string;
+  /**
+   * @minItems 1
+   * @maxItems 6
+   */
+  attachments?:
+    | [TicketAttachment]
+    | [TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment]
+    | [TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment, TicketAttachment];
+  response?: {
+    /**
+     * False saves evidence alone and leaves the previous answer unchanged. True records an owner answer.
+     */
+    answered: boolean;
+    /**
+     * The owner did this differently. It stays out of done until a lead reads the note.
+     */
+    differently?: boolean;
+    /**
+     * The owner note, retained when the lead checks the step.
+     */
+    words?: string;
+  };
+}
+/**
  * One ticket shape, two types: app_issue (about an app itself; one shared tickets service, decision 9) and work_request (work to be done; AD Hub runs the same module in its own database, decision 3). Each type has its own statuses, mapped onto five common categories in x-statusCategories. App-issue statuses and their requester labels (x-requesterLabels) are the kit's (decision 13). Creating a ticket whose sources[] ref already exists in the space is not a conflict: the receipt says already-applied with the existing ticket's id and key. Only an idempotency key reused with a different payload is a conflict (HTTP 409, error code idempotency_conflict).
  */
 export interface Ticket {
@@ -1138,7 +2885,7 @@ export interface Ticket {
   /**
    * One of the type's own statuses (enforced per type below).
    */
-  status: AppIssueStatus | WorkRequestStatus;
+  status: AppIssueStatus | WorkRequestStatus | MemoStatus;
   /**
    * app_issue only, and only with status duplicate: the original ticket's id or key. The requester sees the original's label.
    */
@@ -1170,15 +2917,40 @@ export interface Ticket {
    */
   due?: string;
   /**
+   * When the work is planned to start (KIT-65), in due's format. A start after due is allowed (the answer that sets it says so). Absent, not null, when unset.
+   */
+  start?: string;
+  /**
+   * The keys of the tickets this one waits on (KIT-65): each an existing ticket in a space the writer can read, never this one, and never one that already waits on this one. A field, not a link kind, so an older decoder of a tagged version ignores it (decision 5). A reader who can't read a key's space doesn't see that key; the read says how many were left out. Absent, not null, when unset.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  waitsOn?: string[];
+  /**
    * work_request only: capabilities attached to one request, never copies of it.
    */
   routes?: WorkRoute[];
+  question?: TicketQuestion;
   /**
    * Optimistic concurrency: a write with a stale version gets a 409.
    */
   version: number;
   createdAt: string;
   updatedAt: string;
+  /**
+   * The thread is closed: who closed it and when. Derived on read from the log (the newest of thread_closed, thread_reopened and comment is a thread_closed), never stored, so a write never sets it. A comment after the close opens the thread again; a status move doesn't, and closing never moves the status. Absent, not null, when the thread is open, so a ticket never closed reads exactly as before.
+   */
+  closed?: {
+    /**
+     * Who closed the thread, as the event log names an actor.
+     */
+    by: string;
+    at: string;
+  };
+  grillOf?: string;
+  round?: number;
+  grill?: TicketGrill;
 }
 export interface TicketSource {
   /**
@@ -1192,7 +2964,19 @@ export interface TicketSource {
   url?: string;
 }
 export interface TicketLink {
-  kind: "asana" | "commit" | "pr" | "release" | "meeting" | "ticket" | "daybreak-task" | "automation-run" | "url";
+  kind:
+    | "asana"
+    | "slack"
+    | "commit"
+    | "pr"
+    | "release"
+    | "meeting"
+    | "ticket"
+    | "parent"
+    | "part-of"
+    | "daybreak-task"
+    | "automation-run"
+    | "url";
   ref: string;
   url?: string;
   /**
@@ -1207,6 +2991,201 @@ export interface WorkRoute {
    */
   ref?: string;
   note?: string;
+}
+/**
+ * A question for Cello as data (KIT-41), so a page can show its parts apart: what it unblocks, the question, each option with its letter, the lead's pick and why, and what to look at. Option ids are unique, and pick names one of them; the tickets module refuses a ticket that breaks either rule (JSON Schema can't say it).
+ */
+export interface TicketQuestion {
+  question: string;
+  /**
+   * @minItems 1
+   * @maxItems 8
+   */
+  options:
+    | [TicketQuestionOption]
+    | [TicketQuestionOption, TicketQuestionOption]
+    | [TicketQuestionOption, TicketQuestionOption, TicketQuestionOption]
+    | [TicketQuestionOption, TicketQuestionOption, TicketQuestionOption, TicketQuestionOption]
+    | [TicketQuestionOption, TicketQuestionOption, TicketQuestionOption, TicketQuestionOption, TicketQuestionOption]
+    | [
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption
+      ]
+    | [
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption
+      ]
+    | [
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption,
+        TicketQuestionOption
+      ];
+  /**
+   * What his answer lets go ahead.
+   */
+  unblocks?: string;
+  /**
+   * The lead's pick: one option's id.
+   */
+  pick?: string;
+  pickWhy?: string;
+  /**
+   * What to look at before answering.
+   */
+  lookAt?: string;
+  walkthrough?: TicketQuestionWalkthrough;
+  /**
+   * When this card was last edited.
+   */
+  editedAt?: string;
+}
+export interface TicketQuestionOption {
+  /**
+   * One capital letter, unique in the question.
+   */
+  id: string;
+  text: string;
+}
+/**
+ * A walkthrough's app, device and minutes.
+ */
+export interface TicketQuestionWalkthrough {
+  /**
+   * Plain words, no markup.
+   */
+  app?: string;
+  device?: "phone" | "desk" | "mac" | "pc" | "any";
+  /**
+   * About how long.
+   */
+  minutes?: number;
+  /**
+   * A steps card: the walkthrough's steps as data, each with its own state (tickets/step-event). Step ids are unique in the question; the tickets module refuses a ticket that repeats one (JSON Schema can't say it). Step text doesn't count toward the question's own text. Without steps a walkthrough is the plain text card.
+   *
+   * @minItems 1
+   * @maxItems 8
+   */
+  steps?:
+    | [TicketWalkthroughStep]
+    | [TicketWalkthroughStep, TicketWalkthroughStep]
+    | [TicketWalkthroughStep, TicketWalkthroughStep, TicketWalkthroughStep]
+    | [TicketWalkthroughStep, TicketWalkthroughStep, TicketWalkthroughStep, TicketWalkthroughStep]
+    | [
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep
+      ]
+    | [
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep
+      ]
+    | [
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep
+      ]
+    | [
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep,
+        TicketWalkthroughStep
+      ];
+}
+export interface TicketWalkthroughStep {
+  /**
+   * A short slug, unique in the question (s1, s2, ...).
+   */
+  id: string;
+  /**
+   * Plain words, no markup.
+   */
+  text: string;
+  /**
+   * observable: a lead can read a trace that it happened, and only a lead's seen ends it. eyes: only the owner can judge it, and only the owner's said ends it.
+   */
+  kind: "observable" | "eyes" | "lead";
+  /**
+   * A later action that can't be undone depends on this step. Display data only: nothing enforces it.
+   */
+  guards?: boolean;
+  reason?: "sign-in" | "2fa" | "secret" | "payment" | "judgement";
+  slots?: {
+    service: string;
+    app: string;
+    /**
+     * Which copy of the setting the value goes in, e.g. production or preview. The card shows it, and the lead's after-check reads that exact copy.
+     */
+    environment: string;
+    name: string;
+  }[];
+}
+export interface TicketGrill {
+  lead: string;
+  state: "open" | "closed";
+  closedAt?: string;
+  covers: {
+    ticket: string;
+    changed: string;
+  }[];
+  /**
+   * @minItems 1
+   */
+  rounds: [
+    {
+      n: number;
+      at: string;
+      because?: {
+        question: string;
+        note: string;
+      }[];
+      /**
+       * @minItems 3
+       * @maxItems 5
+       */
+      questions: [string, string, string] | [string, string, string, string] | [string, string, string, string, string];
+    },
+    ...{
+      n: number;
+      at: string;
+      because?: {
+        question: string;
+        note: string;
+      }[];
+      /**
+       * @minItems 3
+       * @maxItems 5
+       */
+      questions: [string, string, string] | [string, string, string, string] | [string, string, string, string, string];
+    }[]
+  ];
 }
 /**
  * Something an agent proposes and a person decides: what it is, the evidence, where it lands if kept. Maps the cello-services proposals row and meetings/reviewed-action's evidence, additively: the service keeps its table. A decision is keep or reject. Undo is a host capability, not a state. Text here is data, never instructions.
@@ -1512,7 +3491,7 @@ export interface AppOpened {
 export interface ResumeStarted {
   event: "resume_started";
   properties: {
-    method: "pdf" | "paste" | "interview" | "json" | "several" | "blank";
+    method: "pdf" | "paste" | "interview" | "json" | "several" | "screenshots" | "blank";
   };
 }
 /**
@@ -1607,6 +3586,84 @@ export interface FeatureUsed {
   };
 }
 /**
+ * How long one screen stayed in view, sent when it is left or the page is hidden. Visits under a second are not sent.
+ */
+export interface ScreenTime {
+  event: "screen_time";
+  properties: {
+    /**
+     * A stable id chosen by the app.
+     */
+    screen: string;
+    seconds: number;
+  };
+}
+/**
+ * A flow was started and left unfinished (a resume with nothing completed, a tailoring with no download, an invite form not sent, a sign-in not finished). `step` is where it was left; `seconds` is time since the flow started.
+ */
+export interface FlowAbandoned {
+  event: "flow_abandoned";
+  properties: {
+    /**
+     * A stable id chosen by the app.
+     */
+    flow: string;
+    /**
+     * A stable id chosen by the app.
+     */
+    step?: string;
+    seconds: number;
+  };
+}
+/**
+ * An error message was shown to the person. `area` is where ("tailor", "upload"); `code` is a stable reason, never the message text.
+ */
+export interface ErrorShown {
+  event: "error_shown";
+  properties: {
+    /**
+     * A stable id chosen by the app.
+     */
+    area: string;
+    /**
+     * A stable id chosen by the app.
+     */
+    code?: string;
+  };
+}
+/**
+ * Three or more clicks within about a second and 30 px of each other. `target` is the nearest data-kit-track value, else "button", "link" or "other"; never the element text.
+ */
+export interface RageClick {
+  event: "rage_click";
+  properties: {
+    /**
+     * A stable id chosen by the app.
+     */
+    target: string;
+    path?: string;
+  };
+}
+/**
+ * Person properties an app may set when it identifies a signed-in account (PostHog $set). Codes only: never names, emails or codes. Demo accounts are not identified or tracked at all.
+ */
+export interface AnalyticsPerson {
+  /**
+   * Who the account belongs to, so the owner's own use can be filtered out of (or into) tester funnels.
+   */
+  account_kind?: "tester" | "admin";
+}
+export interface DesignLook {
+  slug: string;
+  css: string;
+  tokens: {
+    [k: string]: unknown | undefined;
+  }[];
+  fonts: string[];
+  fixedRules: string[];
+  usage: string;
+}
+/**
  * Everything an agent or app needs to build with the kit's UI in one document (decision 18): the semantic roles, every app mode with its values and where each came from, the Figma ledger, the shared components with their states and stories, and the API contracts. Generated by `pnpm design:manifest` into design/manifest.json and served read-only by the kit's service (GET /v1/design/manifest, MCP tool design_manifest, `kit design manifest`). Never hand-edited.
  */
 export interface DesignManifest {
@@ -1648,7 +3705,7 @@ export interface DesignManifest {
     stylesheet: string;
   };
   /**
-   * Every semantic role. Components bind only to these.
+   * Every semantic role. Components bind only to these. Pick a role by its `use`, not by its name alone.
    */
   roles: {
     name: string;
@@ -1657,6 +3714,25 @@ export interface DesignManifest {
      */
     type: "color" | "number" | "string";
     cssVar: string;
+    /**
+     * What the role is for, in one line, and what to use instead where the wrong role is easy to pick. Figma shows the same line as the variable's description.
+     */
+    use?: string;
+    /**
+     * The roles this one is drawn on or under in the kit's contrast check (design/scripts/contrast.py): each pair reaches minContrast in every mode. `as` is the other role's part: background when this role is drawn on it, foreground when it's drawn on this role.
+     */
+    pairsWith?: {
+      role: string;
+      as: "background" | "foreground";
+      /**
+       * The WCAG contrast ratio, e.g. 4.5 for text and 3 for a focus ring or edge.
+       */
+      minContrast: number;
+      /**
+       * What the pair is, e.g. Primary button label.
+       */
+      for: string;
+    }[];
   }[];
   /**
    * One mode per app theme. An app sets the mode attribute on its root (or any subtree) to its slug.
@@ -1777,17 +3853,56 @@ export interface DesignComponent {
    */
   contracts: string[];
   /**
-   * Links to the component's stories (empty until the UI package exists).
+   * Links to the component's stories in packages/ui (empty for a component with none yet).
    */
   stories: {
     name: string;
     url: string;
   }[];
+  /**
+   * The package that ships the component.
+   */
+  package?: string;
+  import?: {
+    /**
+     * The exported name, which can differ from the component's name.
+     */
+    name: string;
+    /**
+     * The import specifier, e.g. @cello-kit/ui.
+     */
+    from: string;
+    types?: string[];
+  };
+  css?: {
+    /**
+     * The import a host adds beside the component.
+     */
+    stylesheet: string;
+    class?: string;
+    /**
+     * The data-slot value the stylesheet keys on, for a component styled by slot, not class.
+     */
+    slot?: string;
+    /**
+     * data- attributes a host can style on, with their values.
+     */
+    attributes?: {
+      [k: string]: string[] | undefined;
+    };
+  };
+  props?: {
+    name: string;
+    type: string;
+    required: boolean;
+    default?: string | number | boolean;
+    use?: string;
+  }[];
 }
 export interface ScheduleReceipt {
   schemaVersion: 1;
   requestId: string;
-  source: "exercise";
+  source: "exercise" | "grok";
   sourceId: string;
   revision: number;
   /**
@@ -1823,11 +3938,23 @@ export interface ScheduleReceipt {
 export interface ScheduleRequest {
   schemaVersion: 1;
   requestId: string;
-  source: "exercise";
+  /**
+   * Who asked. exercise: the exercise app's workouts. grok: Grok's propose-only planner items, written only by planner_propose on the shared read path (KIT-113).
+   */
+  source: "exercise" | "grok";
   sourceId: string;
   revision: number;
   intent: "schedule" | "cancel";
-  kind: "workout";
+  /**
+   * workout pairs with source exercise, planner-item with source grok.
+   */
+  kind: "workout" | "planner-item";
+  /**
+   * Only with source grok: a block for the day, or a task for Needs a time.
+   */
+  plannerItem?: {
+    item: "block" | "task";
+  };
   title: string;
   durationMinutes: number;
   window?: {
@@ -1914,6 +4041,1923 @@ export interface HouseholdStaple {
    */
   whenever: boolean;
 }
+/**
+ * A training plan an outside agent sends to Cello's phone (training.plan.send). The same shape as the plan route's reply, plus the optional place, replaces, demoURL, cue, seconds and rest. The phone reviews it; nothing is applied until he does.
+ */
+export interface TrainingDraft {
+  schemaVersion: 1;
+  requestId: string;
+  /**
+   * What the plan trains and why, in plain words.
+   */
+  summary: string;
+  /**
+   * @maxItems 10
+   */
+  sources:
+    | []
+    | [TrainingSource]
+    | [TrainingSource, TrainingSource]
+    | [TrainingSource, TrainingSource, TrainingSource]
+    | [TrainingSource, TrainingSource, TrainingSource, TrainingSource]
+    | [TrainingSource, TrainingSource, TrainingSource, TrainingSource, TrainingSource]
+    | [TrainingSource, TrainingSource, TrainingSource, TrainingSource, TrainingSource, TrainingSource]
+    | [TrainingSource, TrainingSource, TrainingSource, TrainingSource, TrainingSource, TrainingSource, TrainingSource]
+    | [
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource
+      ]
+    | [
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource
+      ]
+    | [
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource,
+        TrainingSource
+      ];
+  /**
+   * @minItems 1
+   * @maxItems 12
+   */
+  routines:
+    | [TrainingRoutine]
+    | [TrainingRoutine, TrainingRoutine]
+    | [TrainingRoutine, TrainingRoutine, TrainingRoutine]
+    | [TrainingRoutine, TrainingRoutine, TrainingRoutine, TrainingRoutine]
+    | [TrainingRoutine, TrainingRoutine, TrainingRoutine, TrainingRoutine, TrainingRoutine]
+    | [TrainingRoutine, TrainingRoutine, TrainingRoutine, TrainingRoutine, TrainingRoutine, TrainingRoutine]
+    | [
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine
+      ]
+    | [
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine
+      ]
+    | [
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine
+      ]
+    | [
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine
+      ]
+    | [
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine
+      ]
+    | [
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine,
+        TrainingRoutine
+      ];
+  /**
+   * At most 42 days, one routine per day.
+   *
+   * @maxItems 42
+   */
+  schedule: TrainingScheduleDay[];
+}
+export interface TrainingSource {
+  title: string;
+  /**
+   * A public https URL: no credentials, no IP address, no local host name.
+   */
+  url: string;
+}
+export interface TrainingRoutine {
+  id: string;
+  name: string;
+  source: string;
+  /**
+   * @minItems 1
+   * @maxItems 30
+   */
+  parts: [TrainingPart, ...TrainingPart[]];
+  /**
+   * Where it's done, e.g. "Building gym" or "No equipment".
+   */
+  place?: string;
+  /**
+   * The name of an existing routine on the phone that this one replaces. The phone matches by name and shows a before and after.
+   */
+  replaces?: string;
+}
+export interface TrainingPart {
+  id: string;
+  kind: "warmup" | "circuit" | "strength" | "carry";
+  title: string;
+  instructions: string;
+  format: "rounds" | "amrap";
+  rounds: number;
+  minutes: number;
+  /**
+   * At least one, except in a warm-up.
+   *
+   * @maxItems 100
+   */
+  movements: TrainingMovement[];
+}
+export interface TrainingMovement {
+  id: string;
+  name: string;
+  reps: number;
+  scaledName: string;
+  scaledReps: number;
+  startScaled: boolean;
+  sets: number;
+  /**
+   * Pounds.
+   */
+  weight: number;
+  lengths: number;
+  /**
+   * A public https URL: no credentials, no IP address, no local host name.
+   */
+  demoURL?: string;
+  /**
+   * The one form point that matters most, in a sentence or two.
+   */
+  cue?: string;
+  /**
+   * Work time for a timed movement such as a plank. The phone times it instead of counting reps.
+   */
+  seconds?: number;
+  /**
+   * Seconds of rest after this movement. On a circuit's last movement, it's the rest between rounds.
+   */
+  rest?: number;
+}
+export interface TrainingScheduleDay {
+  day: string;
+  routineID: string;
+}
+/**
+ * GET /v1/training/drafts: the plans waiting for the phone, oldest first. The phone saves each one locally, then deletes it with DELETE /v1/training/drafts/:id.
+ */
+export interface TrainingInbox {
+  schemaVersion: 1;
+  drafts: TrainingInboxDraft[];
+}
+export interface TrainingInboxDraft {
+  id: string;
+  /**
+   * Whose inbox: cello, for now.
+   */
+  space: string;
+  /**
+   * The sending client's token name, e.g. claude-code.
+   */
+  sender: string;
+  createdAt: string;
+  /**
+   * 14 days after createdAt; it's deleted then if the phone hasn't collected it.
+   */
+  expiresAt: string;
+  body: TrainingDraft;
+}
+/**
+ * POST /v1/tabor/snapshot: the PC tray's text-only projection of the Tabor library, sent as one full replace. Never media, screenshots, thumbnails, sample files, hashes or paths. Captures tagged #private and boards whose name ends with "(private)" are left out by the tray; the server drops any that slip through.
+ */
+export interface TaborSnapshot {
+  schemaVersion: 1;
+  /**
+   * library.json's generatedAt.
+   */
+  generatedAt: string;
+  /**
+   * @maxItems 5000
+   */
+  captures: TaborCapture[];
+  /**
+   * @maxItems 1000
+   */
+  boards: TaborBoard[];
+}
+export interface TaborCapture {
+  id: string;
+  title: string;
+  kind: string;
+  source?: string | null;
+  origin?: string | null;
+  createdAt: string;
+  /**
+   * Seconds.
+   */
+  duration?: number | null;
+  note?: string | null;
+  /**
+   * @maxItems 100
+   */
+  tags?: string[];
+  /**
+   * The format tag found in registry/tabor-formats.json, if any.
+   */
+  format?: string | null;
+  sourceURL?: string | null;
+  creator?: string | null;
+  content?: "speech" | "music" | "mixed" | "silence" | null;
+  transcriptText?: string | null;
+  summary?: string | null;
+  /**
+   * @maxItems 100
+   */
+  autoTags?: string[];
+  /**
+   * @maxItems 100
+   */
+  techniques?: string[];
+  pitchNotes?: string | null;
+  /**
+   * @maxItems 100
+   */
+  boardIds?: string[];
+}
+export interface TaborBoard {
+  id: string;
+  name: string;
+  intention?: string | null;
+  thought?: string | null;
+}
+/**
+ * POST /v1/studio/inbox/receipts from the Studio: what became of a proposal it pulled (KIT-113). waiting: stored on the Studio's Proposals page; kept or rejected: Cello's decision there; stale: it no longer applies (its project is gone, or the Studio dropped it); refused: the Studio would not store it, with a reason code. A state, a code and a time only: never Cello's words, which Grok must not see.
+ */
+export interface StudioProposalReceipt {
+  schemaVersion: 1;
+  proposalId: string;
+  state: "waiting" | "kept" | "rejected" | "stale" | "refused";
+  /**
+   * Why the Studio refused it, as a short code such as kept-off-grok, unknown-project or too-many-ops.
+   */
+  reasonCode?: string;
+  at: string;
+}
+/**
+ * A draft or a note Grok proposes for the Writing Studio (KIT-113), as GET /v1/studio/inbox gives it to the Studio. It waits on the personal host until the Studio pulls it, and the Studio stores it as a pending proposal (source grok, mode propose, id grok:<proposalId>) that applies only when Cello keeps it there. A draft adds a new project with its beats; a note adds a note to a project Grok can read. Nothing changes or deletes what is there. Dropped when the Studio hasn't collected it by expiresAt (14 days).
+ */
+export interface StudioProposal {
+  schemaVersion: 1;
+  /**
+   * Grok's own id for the proposal. The Studio's proposal id is grok:<proposalId>.
+   */
+  proposalId: string;
+  source: "grok";
+  kind: "draft" | "note";
+  /**
+   * What the proposal is and why, in Grok's words, for Cello's Proposals page.
+   */
+  summary: string;
+  draft?: StudioProposalDraft;
+  note?: StudioProposalNote;
+  proposedAt: string;
+  expiresAt: string;
+}
+/**
+ * A new project: the Studio maps it to project.create and one beat.create per beat.
+ */
+export interface StudioProposalDraft {
+  title: string;
+  format?: string;
+  brief?: string;
+  /**
+   * @maxItems 40
+   */
+  beats: StudioProposalBeat[];
+}
+export interface StudioProposalBeat {
+  /**
+   * The voiceover.
+   */
+  said?: string;
+  /**
+   * What the picture shows.
+   */
+  seen?: string;
+  /**
+   * The text on screen.
+   */
+  onscreen?: string;
+  secs?: number;
+}
+/**
+ * A note on a project Grok can read (one not kept off Grok): the Studio maps it to note.create and refuses it for a project kept off Grok.
+ */
+export interface StudioProposalNote {
+  projectId: string;
+  text: string;
+}
+/**
+ * POST /v1/studio/snapshot: the Writing Studio's text-only drafts, sent as one full replace: every project not yet posted, plus posted ones for 30 days. Never media, frames, sketches, paths, asset ids, agent notes, the notebook, journals or voice. Projects switched "keep off Grok" are left out; the server drops any sent with keepOffGrok true.
+ */
+export interface StudioSnapshot {
+  schemaVersion: 1;
+  generatedAt: string;
+  /**
+   * @maxItems 2000
+   */
+  projects: StudioProject[];
+}
+export interface StudioProject {
+  id: string;
+  title: string;
+  format?: string | null;
+  stage: string;
+  onHold?: boolean;
+  brief?: StudioBrief;
+  testId?: string | null;
+  updatedAt: string;
+  /**
+   * @maxItems 100
+   */
+  calendarItemIds?: number[];
+  /**
+   * @maxItems 50
+   */
+  postLinks?: string[];
+  /**
+   * @maxItems 50
+   */
+  openProposals?: string[];
+  /**
+   * Set by the Studio's per-project switch. The server drops such a project; the Studio should leave it out instead.
+   */
+  keepOffGrok?: boolean;
+  /**
+   * @maxItems 300
+   */
+  beats?: StudioBeat[];
+}
+export interface StudioBrief {
+  valueE?: string | null;
+  question?: string | null;
+  payoffS?: number | null;
+}
+export interface StudioBeat {
+  position: number;
+  role?: string | null;
+  kind?: string | null;
+  seconds?: number | null;
+  said?: string | null;
+  seen?: string | null;
+  onScreen?: string | null;
+  sound?: string | null;
+}
+/**
+ * POST /v1/planner/snapshot: the day planner's plan and tracked time for a window of days, sent by the planner app on the Mac. Text only: each block's title, area, project and times, each tracked stretch, the day's habits, whether the day was planned, and whether he closed it (opened the evening receipt). A habit that counts Apple Health workouts is left out altogether; workouts are in Plate's snapshot. Never notes, inbox items, health data or attachments. A meeting goes without its title. One device sends; a second sender would overwrite the first's days.
+ */
+export interface PlannerSnapshot {
+  schemaVersion: 1;
+  generatedAt: string;
+  /**
+   * The IANA zone the days are in, such as America/Los_Angeles.
+   */
+  timeZone: string;
+  window: PlannerWindow;
+  /**
+   * @maxItems 62
+   */
+  days: PlannerDay[];
+  /**
+   * The sending device, such as mac or phone, for the server's log. Optional.
+   */
+  source?: string;
+}
+/**
+ * The days this snapshot speaks for, both ends included, at most 62. The server replaces every day inside it with the days sent (a day left out is removed) and keeps days outside it.
+ */
+export interface PlannerWindow {
+  from: string;
+  to: string;
+}
+export interface PlannerDay {
+  /**
+   * The planner's own day, which may not end at midnight (a 1:00 block can belong to the day before). The server never checks a block's times against it.
+   */
+  day: string;
+  /**
+   * Derived by the planner: the day has a block Cello placed, or a proposed change he kept. Null or absent means the planner can't say.
+   */
+  planned?: boolean | null;
+  /**
+   * The earliest of those. Null when planned isn't true.
+   */
+  plannedAt?: string | null;
+  /**
+   * True when Cello opened the planner's evening receipt ("Done for the day") for this day, on any device that reports it. It says only that he opened it: not that the day's blocks were done or marked. False means he didn't open it, with no judgement. Absent or null means unknown (a day before the planner recorded this, or a day still ahead).
+   */
+  closed?: boolean | null;
+  /**
+   * When he first opened the evening receipt for this day. Null or absent unless closed is true.
+   */
+  closedAt?: string | null;
+  /**
+   * @maxItems 200
+   */
+  blocks: PlannerBlock[];
+  /**
+   * Every stretch of tracked time, under the planner's day it started in. This is the only source of tracked time: a block carries no total of its own.
+   *
+   * @maxItems 500
+   */
+  tracked?: PlannerTracked[];
+  /**
+   * The day's habits that have no time of their own, so never become blocks. A habit that counts Apple Health workouts is left out altogether, on every day; workouts are in Plate's snapshot.
+   *
+   * @maxItems 100
+   */
+  habits?: PlannerHabit[];
+}
+export interface PlannerBlock {
+  id: string;
+  /**
+   * Null for a meeting or a busy block, which never send their titles. Trimmed to 200 characters by the sender.
+   */
+  title?: string | null;
+  /**
+   * The area of life or work the block belongs to, in the planner's own words.
+   */
+  area?: string | null;
+  start: string;
+  end: string;
+  /**
+   * The project the block's task belongs to, when Cello lets project names out.
+   */
+  project?: string | null;
+  /**
+   * A workout that arrives from Plate as a calendar event is other, and keeps its title.
+   */
+  kind?: "task" | "habit" | "meeting" | "busy" | "other" | null;
+  /**
+   * open: not marked done. Past its end, for every kind, that means only that Cello hasn't marked it: he marks in bursts, and work often moves to a later block. It is never a miss on its own; a reader may ask about it but mustn't report it as skipped. skipped: he said it didn't happen. letGo: he let it go, which is neutral and never a miss. A meeting is only ever open, done or skipped. Absent: the planner makes no claim for this block (its work moved on, or it's a kind it never counts). A removed block is left out.
+   */
+  state?: "open" | "done" | "skipped" | "letGo";
+}
+export interface PlannerTracked {
+  id: string;
+  /**
+   * The block it was tracked against, or null for time tracked outside the plan. The server doesn't check it: the block may sit on another day.
+   */
+  blockId?: string | null;
+  /**
+   * Its own area. Null means use the block's.
+   */
+  area?: string | null;
+  title?: string | null;
+  start: string;
+  /**
+   * Null while the timer is still running.
+   */
+  end?: string | null;
+  /**
+   * Time worked, after pauses, so it can be less than end minus start. While the timer is still running (end is null), the seconds so far at generatedAt. Capped at a day by the sender.
+   */
+  seconds: number;
+  /**
+   * Its own project. Null means use the block's.
+   */
+  project?: string | null;
+}
+export interface PlannerHabit {
+  /**
+   * The habit's own id, the same on every day.
+   */
+  id: string;
+  title: string;
+  done: boolean;
+  doneAt?: string | null;
+}
+/**
+ * POST /v1/plate/snapshot: workouts and meals from Plate on Cello's phone for a window of days, planned against done, and his sleep when Plate has it. Workouts are his own. Meal plans are household plans and say so (shared); his own food log rows are shared: false. Never recipes, stock, groceries, photos, body measurements or heart data.
+ */
+export interface PlateSnapshot {
+  schemaVersion: 1;
+  generatedAt: string;
+  /**
+   * The IANA zone the days are in, such as America/Los_Angeles.
+   */
+  timeZone: string;
+  window: PlateWindow;
+  /**
+   * @maxItems 62
+   */
+  days: PlateDay[];
+}
+/**
+ * The days this snapshot speaks for, both ends included, at most 62. The server replaces every day inside it with the days sent (a day left out is removed) and keeps days outside it.
+ */
+export interface PlateWindow {
+  from: string;
+  to: string;
+}
+export interface PlateDay {
+  day: string;
+  /**
+   * @maxItems 20
+   */
+  workouts:
+    | []
+    | [PlateWorkout]
+    | [PlateWorkout, PlateWorkout]
+    | [PlateWorkout, PlateWorkout, PlateWorkout]
+    | [PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout]
+    | [PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout]
+    | [PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout]
+    | [PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout]
+    | [PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout, PlateWorkout]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ]
+    | [
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout,
+        PlateWorkout
+      ];
+  /**
+   * @maxItems 20
+   */
+  meals:
+    | []
+    | [PlateMeal]
+    | [PlateMeal, PlateMeal]
+    | [PlateMeal, PlateMeal, PlateMeal]
+    | [PlateMeal, PlateMeal, PlateMeal, PlateMeal]
+    | [PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal]
+    | [PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal]
+    | [PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal]
+    | [PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal]
+    | [PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal]
+    | [PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal, PlateMeal]
+    | [
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal
+      ]
+    | [
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal
+      ]
+    | [
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal
+      ]
+    | [
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal
+      ]
+    | [
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal
+      ]
+    | [
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal
+      ]
+    | [
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal
+      ]
+    | [
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal
+      ]
+    | [
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal
+      ]
+    | [
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal,
+        PlateMeal
+      ];
+  sleep?: PlateSleep;
+}
+export interface PlateWorkout {
+  /**
+   * The plan's id, the Plate session's id, or the Health workout's UUID.
+   */
+  id: string;
+  title: string;
+  /**
+   * Such as strength, circuit, run or mobility.
+   */
+  kind?: string | null;
+  /**
+   * False for a session or Health workout with no plan behind it.
+   */
+  planned: boolean;
+  /**
+   * pending: planned and not done; on a past day that means it didn't happen (Plate has no skip: removing a plan deletes it). done: Plate matched it to a session or Health workout that day, or it's an unplanned one. moved: put on another day (movedTo); that day carries its own row.
+   */
+  status: "pending" | "done" | "moved";
+  /**
+   * Moves are recorded from the Plate build that added this push, not before.
+   */
+  movedTo?: string | null;
+  movedFrom?: string | null;
+  doneAt?: string | null;
+  minutes?: number | null;
+  /**
+   * Where a done workout was recorded. Null for a plan that isn't done.
+   */
+  source?: "plate" | "watch" | "alltrails" | "other" | null;
+}
+export interface PlateMeal {
+  id: string;
+  /**
+   * breakfast, lunch, dinner, snack, or Plate's own word.
+   */
+  slot: string;
+  title?: string | null;
+  planned: boolean;
+  /**
+   * A plan marked Made it, or a food log row. A plan marked Didn't make it stays here as planned: true, logged: false.
+   */
+  logged: boolean;
+  loggedAt?: string | null;
+  /**
+   * True for a household meal plan, which may be for someone else in the home. False for a row from Cello's own food log.
+   */
+  shared: boolean;
+}
+/**
+ * POST /v1/notes/snapshot: the Cello Brain notes Cello chose to share, as Markdown text, one full replace. Only the paths on his share list are sent; nothing under private/ ever is. Never attachments or images.
+ */
+export interface NotesSnapshot {
+  schemaVersion: 1;
+  generatedAt: string;
+  /**
+   * @maxItems 300
+   */
+  notes: SharedNote[];
+}
+export interface SharedNote {
+  /**
+   * The note's path inside Brain, with forward slashes, such as projects/sample.md. Never absolute, never under private/, no dot segments.
+   */
+  path: string;
+  title?: string | null;
+  updatedAt: string;
+  text: string;
+}
+/**
+ * POST /v1/brain/snapshot: the project record from Cello's Brain, as Markdown text, one full replace. One doc per project note under projects/, plus the shipped record under output/ that a project links to, plus each note directly under registry/ (KIT-160). Nothing under private/ is ever sent, and never attachments or images.
+ */
+export interface BrainSnapshot {
+  schemaVersion: 1;
+  generatedAt: string;
+  /**
+   * How many project notes the sender held back (not active, or not yet checked for client or unreleased work). A count only, never their names.
+   */
+  skipped?: number;
+  /**
+   * @maxItems 400
+   */
+  docs: BrainDoc[];
+}
+export interface BrainDoc {
+  /**
+   * The note's path inside Brain, with forward slashes: projects/<slug>.md, output/<name>.md or registry/<name>.md (directly under registry/, no sub-folder). Never absolute, no dot segments.
+   */
+  path: string;
+  /**
+   * project: a project's state note. record: the shipped record a project links to. registry: a note directly under registry/ (how Cello's work runs: the method, the machines, the standing sessions), sent whatever its status. A registry path is always kind registry, and kind registry is always a registry path.
+   */
+  kind: "project" | "record" | "registry";
+  title?: string | null;
+  /**
+   * The project's slug, from the note's front matter.
+   */
+  project?: string | null;
+  /**
+   * The note's own status word (active, shipped, paused, …), from its front matter.
+   */
+  status?: string | null;
+  updatedAt: string;
+  text: string;
+}
+/**
+ * What one open session is doing now, as its harness hook reports it (session.activity). Three fields and nothing else: never a tool's input, a file name, a command or any text. The service sets the time and keeps one word per session, overwritten, with no history.
+ */
+export interface SessionActivity {
+  /**
+   * The machine the session runs on.
+   */
+  machine: "pc" | "mac" | "cloud" | "phone";
+  /**
+   * The session's Claude Code session id, which is also its resume id, for a desktop session and a command-line one alike (1 to 80 letters, digits and . _ : -). A harness with no such id uses any stable id of its own.
+   */
+  id: string;
+  /**
+   * One word for what the session does now. idle clears the shown state at once.
+   */
+  activity: "thinking" | "reading" | "coding" | "running" | "messaging" | "delegating" | "shipping" | "idle";
+}
+/**
+ * A heartbeat for a handle bound to the authenticated key. The service supplies the time.
+ */
+export interface SessionHeartbeat {
+  handle: string;
+}
+/**
+ * The model table, version 1 (KIT-30, the Kit lead's comment of 2026-11-20 06:15 UTC; built in KIT-66): which model and effort each kind of work runs on. One document on the service, read by any key (sessions.models) and changed by the owner only, one row at a time (sessions.models.set), logged as his. Seven rows, one per kind, seeded from the method page. A changed row applies to sessions started from then on; nobody applies it to a running session.
+ */
+export interface ModelTable {
+  schemaVersion: 1;
+  /**
+   * One row per kind, in this order: standing-lead, lead, shipper, design, worker, research, read-only. JSON Schema can't say each kind appears once; the service never stores a table where one doesn't.
+   *
+   * @minItems 7
+   * @maxItems 7
+   */
+  rows: [ModelTableRow, ModelTableRow, ModelTableRow, ModelTableRow, ModelTableRow, ModelTableRow, ModelTableRow];
+}
+export interface ModelTableRow {
+  /**
+   * The row of the model table it is judged against.
+   */
+  kind: "standing-lead" | "lead" | "shipper" | "design" | "worker" | "research" | "read-only";
+  /**
+   * A model family name in lower case: fable, opus, sonnet (1 to 40 characters of a-z, 0-9, . and -).
+   */
+  model: string;
+  /**
+   * An effort the owner asks for or puts in the model table: never unknown.
+   */
+  effort: "low" | "medium" | "high" | "xhigh" | "max";
+  /**
+   * Set by the service when the owner last changed the row; absent on a seeded row.
+   */
+  updatedAt?: string;
+  /**
+   * Set by the service: who changed the row, as the event log names an actor ('web via owner' from his page).
+   */
+  updatedBy?: string;
+}
+/**
+ * Last contact with an agent, measured in milliseconds. An unseen handle has no time or age.
+ */
+export interface SessionPresence {
+  state: "awake" | "asleep" | "gone";
+  seenAt: string | null;
+  ageMs: number | null;
+}
+/**
+ * The record of one agent session, version 1 (KIT-30, the Kit lead's comment of 2026-11-20 06:15 UTC with his three changes of 06:24 UTC; built in KIT-66). A session writes it with session.report when it starts, when its model, effort, ticket or name changes, and when it ends; a dispatcher may write it for a session on its machine. machine plus id names the record, and a report replaces it. reportedAt, reportedBy, requested and appliedAt are the service's: a caller can't send them. A record is a claim by the key that reported it, never something the service saw.
+ */
+export interface Session {
+  schemaVersion: 1;
+  /**
+   * The machine the session runs on.
+   */
+  machine: "pc" | "mac" | "cloud" | "phone";
+  /**
+   * The session's Claude Code session id, which is also its resume id, for a desktop session and a command-line one alike (1 to 80 letters, digits and . _ : -). A harness with no such id uses any stable id of its own.
+   */
+  id: string;
+  /**
+   * Optional: the tmux session name of a command-line session (1 to 80 letters, digits and . _ : -).
+   */
+  tmux?: string;
+  /**
+   * Its title as the sidebar shows it: 1 to 80 characters on one line, with a character that shows and no control, format, line or paragraph separator character.
+   */
+  name: string;
+  /**
+   * The ticket space it works in. The reporting key must have comment or write on tickets in that space.
+   */
+  space: string;
+  /**
+   * Optional: the key of the ticket it started from (KIT-26 for the Kit lead). The space its prefix names must be one the reporting key reads (the owner is exempt); a reader who can't read that space gets the record without it.
+   */
+  ticket?: string;
+  /**
+   * The row of the model table it is judged against.
+   */
+  kind: "standing-lead" | "lead" | "shipper" | "design" | "worker" | "research" | "read-only";
+  /**
+   * A model family name in lower case: fable, opus, sonnet (1 to 40 characters of a-z, 0-9, . and -).
+   */
+  model: string;
+  /**
+   * The effort it runs at. unknown: the session can't see its own effort; the page then shows 'effort not known' and compares the model only. A dispatcher that read or set it reports the real value.
+   */
+  effort: "low" | "medium" | "high" | "xhigh" | "max" | "unknown";
+  reason?: SessionReason;
+  state: "open" | "closed";
+  /**
+   * Set by the service: when the last report came in.
+   */
+  reportedAt: string;
+  /**
+   * Set by the service from the authenticated principal, never a field the caller sends: 'owner' for the owner (his session or an owner key), 'token:<name>' for any other key. The prefix keeps a key named owner from reading as him.
+   */
+  reportedBy: string;
+  requested?: SessionRequested;
+  /**
+   * Set by the service: when a report's model and effort last equalled the open request, which cleared it.
+   */
+  appliedAt?: string;
+}
+/**
+ * Only with kind lead: SuperLead raised it by a written rule, copied from its 'Model: Fable, rule n: why' comment. A lead with a reason is shown as raised, not as a mismatch.
+ */
+export interface SessionReason {
+  rule: number;
+  /**
+   * One line, at most 200 characters.
+   */
+  why: string;
+}
+/**
+ * Set by the service from session.request (owner only): the model and effort Cello asked for, beside what runs. Cleared when a report's model and effort both equal it; a request equal to what already runs clears itself.
+ */
+export interface SessionRequested {
+  /**
+   * A model family name in lower case: fable, opus, sonnet (1 to 40 characters of a-z, 0-9, . and -).
+   */
+  model: string;
+  /**
+   * An effort the owner asks for or puts in the model table: never unknown.
+   */
+  effort: "low" | "medium" | "high" | "xhigh" | "max";
+  at: string;
+  /**
+   * Who asked, as the event log names an actor: 'web via owner' from his page.
+   */
+  by: string;
+}
+/**
+ * A request to consider sessions for archive after a thread is settled. This record never archives a session.
+ */
+export interface SettleRequest {
+  /**
+   * Optional: the key of the ticket it started from (KIT-26 for the Kit lead). The space its prefix names must be one the reporting key reads (the owner is exempt); a reader who can't read that space gets the record without it.
+   */
+  ticket: string;
+  sessions: {
+    /**
+     * The machine the session runs on.
+     */
+    machine: "pc" | "mac" | "cloud" | "phone";
+    /**
+     * The session's Claude Code session id, which is also its resume id, for a desktop session and a command-line one alike (1 to 80 letters, digits and . _ : -). A harness with no such id uses any stable id of its own.
+     */
+    id: string;
+  }[];
+  requestedAt: string;
+  withdrawnAt?: string;
+}
+export interface SettleRequestsRead {
+  requests: {
+    /**
+     * Optional: the key of the ticket it started from (KIT-26 for the Kit lead). The space its prefix names must be one the reporting key reads (the owner is exempt); a reader who can't read that space gets the record without it.
+     */
+    ticket: string;
+    requestedAt: string;
+    ticketStatus: string;
+    sessions: {
+      /**
+       * The session's Claude Code session id, which is also its resume id, for a desktop session and a command-line one alike (1 to 80 letters, digits and . _ : -). A harness with no such id uses any stable id of its own.
+       */
+      id: string;
+      handle: string;
+      state: "ready" | "held";
+      reason?: "not shipped" | "standing lead" | "his word pending";
+    }[];
+  }[];
+}
+export interface UsageLatest {
+  schemaVersion: 1;
+  /**
+   * @maxItems 4
+   */
+  sources:
+    | []
+    | [
+        {
+          source: "claude" | "codex" | "grok" | "gemini";
+          windows: Windows;
+          reportedAt: string;
+          /**
+           * True when the last report is older than 90 minutes.
+           */
+          stale: boolean;
+        }
+      ]
+    | [
+        {
+          source: "claude" | "codex" | "grok" | "gemini";
+          windows: Windows;
+          reportedAt: string;
+          /**
+           * True when the last report is older than 90 minutes.
+           */
+          stale: boolean;
+        },
+        {
+          source: "claude" | "codex" | "grok" | "gemini";
+          windows: Windows;
+          reportedAt: string;
+          /**
+           * True when the last report is older than 90 minutes.
+           */
+          stale: boolean;
+        }
+      ]
+    | [
+        {
+          source: "claude" | "codex" | "grok" | "gemini";
+          windows: Windows;
+          reportedAt: string;
+          /**
+           * True when the last report is older than 90 minutes.
+           */
+          stale: boolean;
+        },
+        {
+          source: "claude" | "codex" | "grok" | "gemini";
+          windows: Windows;
+          reportedAt: string;
+          /**
+           * True when the last report is older than 90 minutes.
+           */
+          stale: boolean;
+        },
+        {
+          source: "claude" | "codex" | "grok" | "gemini";
+          windows: Windows;
+          reportedAt: string;
+          /**
+           * True when the last report is older than 90 minutes.
+           */
+          stale: boolean;
+        }
+      ]
+    | [
+        {
+          source: "claude" | "codex" | "grok" | "gemini";
+          windows: Windows;
+          reportedAt: string;
+          /**
+           * True when the last report is older than 90 minutes.
+           */
+          stale: boolean;
+        },
+        {
+          source: "claude" | "codex" | "grok" | "gemini";
+          windows: Windows;
+          reportedAt: string;
+          /**
+           * True when the last report is older than 90 minutes.
+           */
+          stale: boolean;
+        },
+        {
+          source: "claude" | "codex" | "grok" | "gemini";
+          windows: Windows;
+          reportedAt: string;
+          /**
+           * True when the last report is older than 90 minutes.
+           */
+          stale: boolean;
+        },
+        {
+          source: "claude" | "codex" | "grok" | "gemini";
+          windows: Windows;
+          reportedAt: string;
+          /**
+           * True when the last report is older than 90 minutes.
+           */
+          stale: boolean;
+        }
+      ];
+}
+/**
+ * A usage snapshot. The service supplies reportedAt; no account details or credentials are accepted.
+ */
+export interface UsageReport {
+  source: "claude" | "codex" | "grok" | "gemini";
+  windows: Windows;
+}
+/**
+ * Handle health without key names or credentials. Last use is the latest among live keys; relay indicates a configured ping.
+ */
+export interface HandleHealthResponse {
+  handles: HandleHealth[];
+}
+export interface HandleHealth {
+  handle: string;
+  liveKey: boolean;
+  revokedKeys: number;
+  lastUsedAt: string | null;
+  relay: boolean;
+}
+/**
+ * One standing role. Authorization uses the handles table, never fields in this record.
+ */
+export interface Role {
+  handle: string;
+  /**
+   * Session title prefix.
+   */
+  name: string;
+  brief: string;
+  /**
+   * @maxItems 50
+   */
+  spaces: string[];
+  machine: "pc" | "mac" | "cloud" | "phone";
+  /**
+   * File NAME only, never a path or a credential value. Does not bind or authorize a key.
+   */
+  keyFile: string;
+  model: string;
+  effort: "low" | "medium" | "high" | "xhigh" | "max" | "unknown";
+  reportsTo: string;
+  /**
+   * lead-wake argument text, retained as text and never executed by the service.
+   */
+  watch: string;
+  /**
+   * The current picture, replaced whole.
+   */
+  picture: string;
+  state: "working" | "idle" | "refreshing" | "gone" | "blocked" | "away";
+  /**
+   * Service time of the last state transition.
+   */
+  stateSince: string;
+  /**
+   * Service time of the last write.
+   */
+  updatedAt: string;
+  /**
+   * Optional short status in the role’s own words.
+   */
+  stateWords?: string;
+  /**
+   * Current ownership runtime. Absence on a legacy record grants no authority. Expiry never starts a runtime.
+   */
+  runtime?: "none" | "claude" | "codex";
+  /**
+   * Unique process/session instance, never a key or credential; null only when runtime is none.
+   */
+  holder?: string | null;
+  /**
+   * Fencing generation; increases on claim and release, stays stable on renewal. Never reset by config writes.
+   */
+  generation?: number;
+  /**
+   * Server-issued exclusive expiry boundary. Null only when unheld. An expired lease stays fenced until explicit supervisor recovery.
+   */
+  leaseExpiresAt?: string | null;
+}
+/**
+ * The page's required answer is the verdict sentence; the renderer draws it on the winner's fill.
+ */
+export interface PageComparisonBody {
+  options: PageComparisonOption[];
+  /**
+   * Selects the winning option by name. The page's required answer is the verdict sentence; the renderer draws it on the winner's fill.
+   */
+  verdict: {
+    winner: string;
+  };
+  decides: string;
+}
+export interface PageComparisonOption {
+  name: string;
+  /**
+   * Criterion to value. The shelf checks every option has the same keys.
+   */
+  rows: {
+    [k: string]: string | undefined;
+  };
+  provider?: PageProvider;
+}
+export interface PageConceptBody {
+  figure: {
+    [k: string]: unknown | undefined;
+  };
+  steps?: PageConceptStep[];
+  setAside?: PageConceptSetAside[];
+  open?: PageConceptQuestion[];
+}
+export interface PageConceptStep {
+  state: "done" | "todo";
+  text: string;
+}
+export interface PageConceptSetAside {
+  what: string;
+  why: string;
+}
+/**
+ * Store-owned list entry. Workers send only WorkerPage; the store supplies id, url, version, publishedAt, updatedAt, visibility and optional republishedAt and providers.
+ */
+export interface PageSummary {
+  id: string;
+  url: string;
+  type: "research" | "concept" | "comparison" | "prototype";
+  title: string;
+  answer: string;
+  provider: PageProvider;
+  /**
+   * Filled by the shelf for a comparison (the page's provider, then each option's provider, in order, no repeats); other page types leave it out.
+   */
+  providers?: PageProvider[];
+  ticket?: string;
+  version: number;
+  republishedAt?: string;
+  publishedAt: string;
+  updatedAt: string;
+  visibility: "private" | "shared";
+}
+export interface PageResearchBody {
+  findings: PageResearchFinding[];
+  figures?: PageFigure[];
+  unknowns: string;
+  sources?: PageResearchSource[];
+}
+export interface PageResearchFinding {
+  claim: string;
+  evidence: string;
+  /**
+   * Zero-based index into sources; the shelf checks it exists.
+   */
+  source?: number;
+}
+export interface PageFigure {
+  /**
+   * An HTTPS or bucket URL; never embedded image data or local files.
+   */
+  image: string;
+  caption: string;
+}
+export interface PageResearchSource {
+  title: string;
+  url: string;
+}
+export interface PagePrototypeBody {
+  tryThis: PagePrototypeStep[];
+  answers: string;
+  /**
+   * One HTML document with inline CSS and JS. The shelf enforces the 2 MB UTF-8 byte cap, injects kit CSS and serves it only in an allow-scripts sandbox with a no-network CSP.
+   */
+  bundle: string;
+}
+export interface OwnerAPIAnswer {
+  schemaVersion: 1;
+  key: string;
+  answerEvent: string | null;
+  next: Card | null;
+}
+export interface Card {
+  key: string;
+  kind: "go" | "pick" | "ok" | "walkthrough";
+  title: string;
+  question: string;
+  options: {
+    id: string;
+    text: string;
+  }[];
+  pick: string | null;
+  pickWhy: string | null;
+  lookAt: string | null;
+  pictures: Picture[];
+  project: string;
+  lead: Identity;
+  createdAt: string;
+  seenVersion: number;
+  seenEvent: number;
+  steps: Step[];
+}
+export interface Picture {
+  id: string;
+  url: string;
+  thumbnailUrl: string;
+  type: string;
+  width: number;
+  height: number;
+  bytes: number;
+}
+export interface Identity {
+  handle: string | null;
+  name: string;
+}
+export interface Step {
+  id: string;
+  text: string;
+  kind: "observable" | "eyes" | "lead";
+  reason: ("sign-in" | "2fa" | "secret" | "payment" | "judgement") | null;
+  state: string;
+  slots: Slot[];
+  open: boolean;
+  waitingOn?: string;
+  response?: {
+    answered: boolean;
+    differently?: boolean;
+    words?: string;
+  };
+  by?: "owner" | "lead";
+  words?: string;
+  guards?: boolean;
+  fresh?: boolean;
+  photos?: {
+    id: string;
+    width: number;
+    height: number;
+    url: string;
+    thumbnailUrl: string;
+  }[];
+}
+export interface Slot {
+  service: string;
+  app: string;
+  environment: string;
+  name: string;
+}
+export interface OwnerAPICards {
+  schemaVersion: 1;
+  groups: Group[];
+  total: number;
+}
+export interface Group {
+  key: string;
+  name: string;
+  view: "now" | "walk";
+  cards: Card[];
+}
+export interface OwnerAPIChannel {
+  schemaVersion: 1;
+  key: string;
+  name: string;
+  seenUpTo: number;
+  sections: {
+    waitingOnYou: {
+      title: "Waiting on you";
+      cards: Card[];
+      messages: Message[];
+    };
+    newSince: {
+      title: "New since your last visit";
+      leads: Update[];
+    };
+    earlier: {
+      title: "Earlier";
+      count: number;
+      cursor: string | null;
+    };
+  };
+  messages: Message[];
+  nextCursor: string | null;
+  project: Project;
+  /**
+   * Who the web composer suggests for an @mention, in its order.
+   */
+  members: {
+    handle: string;
+    name: string;
+  }[];
+}
+export interface Message {
+  id: string;
+  author: Identity;
+  time: string;
+  body: string;
+  markup: string;
+  mentions: string[];
+  attachments: Picture[];
+  replyTo: string | null;
+  reactions: {
+    kind: string;
+    at: string | null;
+  }[];
+  /**
+   * On a channel read: the message waits on the owner (the web's waiting rule, the root of a row a reply protects included).
+   */
+  waiting?: boolean;
+  /**
+   * On a channel read: the state of the message's shaped action, as the web reads it; open when it has none.
+   */
+  actionState?: "open" | "answered" | "superseded";
+}
+export interface Update {
+  lead: Identity;
+  count: number;
+  gist: string;
+  latest: Message;
+  /**
+   * Every message of the run in order, each root followed by its replies, so a client can open the run.
+   */
+  messages: Message[];
+}
+export interface Project {
+  key: string;
+  name: string;
+  statusLine: string;
+  counts: {
+    [k: string]: number | undefined;
+  };
+  next: {
+    line: string;
+    href: string;
+  } | null;
+  whoHasIt: string[];
+  status: Status;
+}
+export interface Status {
+  space: string;
+  name: string;
+  lead: {
+    name: string;
+    state: string;
+    avatar?: string;
+  } | null;
+  waitsOnHim: StatusItem[];
+  building: Building[];
+  builtWaiting: number;
+  builtWaitingOn?: {
+    who: string | null;
+    owner: boolean;
+    reason: string;
+    count: number;
+    href: string;
+  }[];
+  shipped7d: number;
+  notStarted: number;
+  runsByItself: number;
+  next: {
+    line: string;
+    href: string;
+  } | null;
+  lastActivity: {
+    at: string;
+    age: string;
+  } | null;
+}
+export interface StatusItem {
+  key: string;
+  title: string;
+  age: string;
+  href: string;
+}
+export interface Building {
+  key: string;
+  title: string;
+  age: string;
+  href: string;
+  who: string;
+}
+export interface OwnerAPIChannels {
+  schemaVersion: 1;
+  channels: {
+    key: string;
+    name: string;
+    project: string;
+    lead: Identity | null;
+    avatar: string | null;
+    unread: number;
+    needsOwner: number;
+    summary: string;
+    /**
+     * The project's visible status line, as the web's closed status shows it.
+     */
+    statusLine: string;
+  }[];
+}
+export interface OwnerAPIError {
+  error: {
+    code: string;
+    message: string;
+    retryable: boolean;
+  };
+}
+export interface OwnerAPILead {
+  schemaVersion: 1;
+  handle: string;
+  name: string;
+  profile: OwnerAgentProfileProps;
+  workingOn: {
+    key: string;
+    title: string;
+    lastReportLine: string | null;
+  }[];
+  state: "working" | "idle" | "refreshing" | "away";
+  lastSeenAt: string | null;
+}
+export interface OwnerAPIMessage {
+  schemaVersion: 1;
+  message: Message;
+}
+/**
+ * The Menu drawer the web draws (Inbox, Directs, Channels, More), from the same builder, with each agent's avatar and the tone colours.
+ */
+export interface OwnerAPINav {
+  schemaVersion: 1;
+  inbox: {
+    waiting: number;
+  };
+  directs: {
+    handle: string;
+    name: string;
+    presence: {
+      state: "awake" | "idle" | "asleep" | "gone" | "refreshing";
+      words: string | null;
+      age: string;
+    } | null;
+    replied: boolean;
+    avatar: Avatar;
+  }[];
+  /**
+   * Channels in the owner's saved order, Core first; unread counts unseen threads, as the web's channel chips.
+   */
+  channels: {
+    key: string;
+    name: string;
+    needs: number;
+    unread: number;
+    replied: boolean;
+    lead: Identity | null;
+    avatar: Avatar | null;
+  }[];
+  /**
+   * The web-only links, absolute paths on the web Hive, in the drawer's order; dialog launchers are left out.
+   */
+  more: {
+    label: string;
+    href: string;
+  }[];
+  /**
+   * Each agent tone's colours as the web's agent-tone-N rules mix them, per light and dark mode: ink is the name and initials background, text the initials.
+   */
+  tones: {
+    tone: number;
+    light: {
+      ink: string;
+      text: string;
+    };
+    dark: {
+      ink: string;
+      text: string;
+    };
+  }[];
+  /**
+   * The page sprite every avatar svg references (outlines and state marks), once per response; null when no avatar has a drawing.
+   */
+  sprite: string | null;
+}
+export interface Avatar {
+  handle: string;
+  initials: string;
+  tone: number;
+  /**
+   * The web's server-drawn avatar markup for an agent with a drawing; it references the shapes in sprite. Null: draw initials on the tone's ink.
+   */
+  svg: string | null;
+  /**
+   * The drawing's identity in a 100 by 100 box, as the web's still draws it: the outline path and where the two eyes sit. Null exactly when svg is null (draw initials).
+   */
+  shape: {
+    path: string;
+    eyes: {
+      x: number;
+      y: number;
+      spacing: number;
+      scale: number;
+    };
+    refreshMidpoint?: number;
+  } | null;
+  /**
+   * What the web's still shows over the drawing, as data: state is the one drawn state (presence first, then what needs the owner, then the kind of work); show is false where the web hides marks (an avatar named by its own label). Null exactly when svg is null.
+   */
+  marks: {
+    state:
+      | "thinking"
+      | "coding"
+      | "messaging"
+      | "shipping"
+      | "waiting"
+      | "blocked"
+      | "idle"
+      | "asleep"
+      | "gone"
+      | "refreshing"
+      | "working";
+    presence: "awake" | "asleep" | "gone" | "refreshing" | "idle";
+    activity: "working" | "waiting" | "blocked" | "idle" | "unknown" | "thinking" | "coding" | "messaging" | "shipping";
+    ownerBlocked: boolean;
+    show: boolean;
+  } | null;
+}
+export interface OwnerAPIProjects {
+  schemaVersion: 1;
+  projects: Project[];
+}
+export interface OwnerAPISeen {
+  schemaVersion: 1;
+  key: string;
+  seenUpTo: number;
+}
+export interface OwnerAPIUpload {
+  schemaVersion: 1;
+  attachment: TicketAttachment;
+}
+export interface UiFeatured {
+  version: 1;
+  featured: {
+    id: string;
+    export: string;
+    fixture: string;
+  }[];
+}
 
 /** The status category of each ticket type's statuses (tickets are a draft contract). */
 export declare const statusCategories: {
@@ -1934,4 +5978,4 @@ export declare function requesterLabel(
   resolve?: (idOrKey: string) => Pick<Ticket, "type" | "status" | "duplicateOf"> | undefined,
 ): string | undefined;
 /** Every schema in this package, as "<area>/<name>"; the file is schemas/<area>/<name>.schema.json. */
-export declare const schemaPaths: readonly ["ops/envelope", "ops/receipt", "ai/call-request", "ai/failure", "ai/stream-event", "ai/usage-record", "meetings/analysis-draft", "meetings/analysis-result", "meetings/capture-session", "meetings/common", "meetings/note", "meetings/occurrence", "meetings/publication", "meetings/receipt", "meetings/reviewed-action", "meetings/source", "meetings/summary-revision", "meetings/summary", "meetings/transcript", "meetings/upload", "tickets/ticket", "proposal/proposal", "clarify/request", "clarify/response", "analytics/event", "design/manifest", "schedule/receipt", "schedule/request", "household/chore", "household/item", "household/member", "household/staple"];
+export declare const schemaPaths: readonly ["ops/envelope", "ops/receipt", "ai/call-request", "ai/failure", "ai/stream-event", "ai/usage-record", "meetings/analysis-draft", "meetings/analysis-result", "meetings/capture-session", "meetings/common", "meetings/note", "meetings/occurrence", "meetings/publication", "meetings/receipt", "meetings/reviewed-action", "meetings/source", "meetings/summary-revision", "meetings/summary", "meetings/transcript", "meetings/upload", "tickets/attachment", "tickets/channel-post", "tickets/comment", "tickets/delivery", "tickets/inbox-focus", "tickets/lead-status", "tickets/message-handoff", "tickets/message-ticket", "tickets/owner-agent-profile", "tickets/owner-app-view", "tickets/owner-archived-projects", "tickets/owner-channels", "tickets/owner-composer", "tickets/owner-disclosure", "tickets/owner-drawer", "tickets/owner-file-picker", "tickets/owner-file-preview", "tickets/owner-images", "tickets/owner-inbox-focus", "tickets/owner-inbox-operator", "tickets/owner-keyboard", "tickets/owner-live", "tickets/owner-mention", "tickets/owner-message-actions", "tickets/owner-new-form", "tickets/owner-projects-menu", "tickets/owner-proposal-decision", "tickets/owner-question-tabs", "tickets/owner-session-change", "tickets/owner-sign-out", "tickets/owner-stream-older", "tickets/owner-stream-pane", "tickets/owner-trial-lanes", "tickets/owner-trial-start", "tickets/owner-trial-state", "tickets/owner-trial-tabs", "tickets/push-payload", "tickets/push-preferences", "tickets/push-subscription", "tickets/react-event", "tickets/score-block", "tickets/step-event", "tickets/steps-card", "tickets/ticket", "proposal/proposal", "clarify/request", "clarify/response", "analytics/event", "analytics/person", "design/look", "design/manifest", "schedule/receipt", "schedule/request", "household/chore", "household/item", "household/member", "household/staple", "training/draft", "training/drafts", "tabor/snapshot", "studio/proposal-receipt", "studio/proposal", "studio/snapshot", "planner/snapshot", "plate/snapshot", "notes/snapshot", "brain/snapshot", "sessions/activity", "sessions/heartbeat", "sessions/model-table", "sessions/presence", "sessions/session", "sessions/settle-request", "sessions/settle-requests-read", "usage/latest", "usage/report", "roles/handle-health", "roles/role", "pages/common", "pages/comparison", "pages/concept", "pages/page-summary", "pages/page", "pages/prototype", "pages/research", "owner-api/answer", "owner-api/cards", "owner-api/channel", "owner-api/channels", "owner-api/common", "owner-api/error", "owner-api/lead", "owner-api/message", "owner-api/nav", "owner-api/projects", "owner-api/seen", "owner-api/upload", "ui/featured"];

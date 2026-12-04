@@ -1,0 +1,57 @@
+/* Roles only: every value comes from var(--kit-…), set per app under [data-kit-mode]. */
+/* The actions are the kit's Button. Imported here too, so a host that loads only proposal.css gets them styled. */
+@import "../button/Button.css";
+.kit-proposal {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kit-space-12);
+  inline-size: 100%;
+  max-inline-size: 25rem;
+  min-block-size: 15.5rem;
+  padding: var(--kit-space-16);
+  border-radius: var(--kit-radius-card);
+  outline: 2px solid var(--kit-ai-proposal-edge);
+  outline-offset: -2px;
+  background: var(--kit-surface-raised);
+  color: var(--kit-text-primary);
+  font-family: var(--kit-font-ui);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.kit-proposal[data-status="kept"],
+.kit-proposal[data-status="rejected"] { outline: 1px solid var(--kit-border-default); outline-offset: -1px; }
+.kit-proposal[data-status="stale"] { outline: 1px solid var(--kit-status-warn); outline-offset: -1px; }
+.kit-proposal[data-status="failed"] { outline-color: var(--kit-status-danger-text); }
+.kit-proposal:focus-visible { outline: 2px solid var(--kit-focus-ring); outline-offset: 2px; }
+
+.kit-proposal__header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kit-space-8); }
+.kit-proposal__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kit-space-4);
+  padding: var(--kit-space-2) var(--kit-space-8);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-ai-proposal);
+  color: var(--kit-text-on-proposal);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.kit-proposal__dot { inline-size: var(--kit-space-4); block-size: var(--kit-space-4); border-radius: var(--kit-radius-pill); background: currentColor; }
+[data-status="kept"] > * > .kit-proposal__pill { background: var(--kit-status-ok-bg); color: var(--kit-status-ok-text); }
+[data-status="rejected"] > * > .kit-proposal__pill { background: var(--kit-surface-sunken); color: var(--kit-text-primary); }
+[data-status="stale"] > * > .kit-proposal__pill { background: var(--kit-status-warn-bg); color: var(--kit-status-warn-text); }
+[data-status="failed"] > * > .kit-proposal__pill { background: var(--kit-status-danger-bg); color: var(--kit-status-danger-text); }
+
+.kit-proposal__origin { color: var(--kit-text-muted); font-size: 0.75rem; line-height: 1rem; }
+.kit-proposal__destination { color: var(--kit-text-muted); font-size: 0.75rem; line-height: 1rem; }
+.kit-proposal__evidence footer { font-size: 0.75rem; line-height: 1rem; }
+.kit-proposal__summary { overflow-wrap: anywhere; }
+.kit-proposal__evidence-list { display: flex; flex-direction: column; gap: var(--kit-space-8); }
+.kit-proposal__evidence { margin: 0; padding: var(--kit-space-8) var(--kit-space-12); border-radius: var(--kit-radius-control); background: var(--kit-surface-sunken); overflow-wrap: anywhere; }
+.kit-proposal__evidence p { margin: 0 0 var(--kit-space-4); }
+.kit-proposal__destination { overflow-wrap: anywhere; }
+
+.kit-proposal__actions { display: flex; flex-wrap: wrap; gap: var(--kit-space-8); margin-block-start: auto; }
+/* While a decision is in flight the buttons wait rather than refuse. */
+.kit-proposal__button[aria-disabled="true"] { cursor: progress; }

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-stream-pane.schema.json",
+  "title": "OwnerStreamPaneProps",
+  "description": "A message pane: the scroll container it drives, where its older messages come from, and where it opens.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scroller", "view", "older", "open"],
+  "properties": {
+    "scroller": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,40}$",
+      "description": "The id of the pane's scroll container."
+    },
+    "view": {
+      "type": "string",
+      "pattern": "^/app/(c/[a-z][a-z0-9-]{1,31}|t/[A-Z]{2,6}-[1-9][0-9]*)$",
+      "description": "The stream page whose older messages /app/older reads."
+    },
+    "older": {
+      "anyOf": [{ "type": "string", "pattern": "^evt-[1-9][0-9]*$" }, { "type": "null" }],
+      "description": "The cursor for the 50 messages before the oldest one shown; null at the start of the conversation, or for a pane that loads none."
+    },
+    "seen": {
+      "type": "boolean",
+      "description": "Reaching the newest message marks the stream seen (the conversation's pane, not a thread's)."
+    },
+    "open": {
+      "enum": ["newest", "unread"],
+      "description": "Where the pane opens: at the newest message, or at the New divider above the first unread one."
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/pages/common.schema.json",
+  "title": "PageCommonBody",
+  "x-schemaVersion": 1,
+  "$defs": {
+    "mediaUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^(https://|bucket://)[^\\s]+$",
+      "description": "An HTTPS or bucket URL; never embedded image data or local files."
+    },
+    "figure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image",
+        "caption"
+      ],
+      "properties": {
+        "image": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^(https://|bucket://)[^\\s]+$",
+          "description": "An HTTPS or bucket URL; never embedded image data or local files."
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "title": "PageFigure"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "research",
+        "concept",
+        "comparison",
+        "prototype"
+      ]
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "claude",
+        "codex",
+        "gemini",
+        "grok",
+        "other"
+      ],
+      "title": "PageProvider"
+    },
+    "ticket": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,6}-[1-9][0-9]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "answer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    }
+  }
+}

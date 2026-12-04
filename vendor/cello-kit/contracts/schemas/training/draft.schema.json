@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/training/draft.schema.json",
+  "title": "TrainingDraft",
+  "description": "A training plan an outside agent sends to Cello's phone (training.plan.send). The same shape as the plan route's reply, plus the optional place, replaces, demoURL, cue, seconds and rest. The phone reviews it; nothing is applied until he does.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "summary", "sources", "routines", "schedule"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "requestId": { "$ref": "#/$defs/uuid", "description": "A new UUID per plan. Sending the same plan again with it while it waits is a no-op." },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 6000, "pattern": "\\S", "description": "What the plan trains and why, in plain words." },
+    "sources": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/source" } },
+    "routines": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/routine" } },
+    "schedule": { "type": "array", "maxItems": 42, "items": { "$ref": "#/$defs/scheduleDay" }, "description": "At most 42 days, one routine per day." }
+  },
+  "$defs": {
+    "uuid": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
+    "httpsUrl": { "type": "string", "maxLength": 2000, "pattern": "^https://[^/?#@:]+\\.[^/?#@:]+(?:[/?#]|$)", "description": "A public https URL: no credentials, no IP address, no local host name." },
+    "source": {
+      "title": "TrainingSource",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "url"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "url": { "$ref": "#/$defs/httpsUrl" }
+      }
+    },
+    "routine": {
+      "title": "TrainingRoutine",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "source", "parts"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "\\S" },
+        "source": { "type": "string", "maxLength": 2000 },
+        "parts": { "type": "array", "minItems": 1, "maxItems": 30, "items": { "$ref": "#/$defs/part" } },
+        "place": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S", "description": "Where it's done, e.g. \"Building gym\" or \"No equipment\"." },
+        "replaces": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "\\S", "description": "The name of an existing routine on the phone that this one replaces. The phone matches by name and shows a before and after." }
+      }
+    },
+    "part": {
+      "title": "TrainingPart",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title", "instructions", "format", "rounds", "minutes", "movements"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "kind": { "enum": ["warmup", "circuit", "strength", "carry"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "\\S" },
+        "instructions": { "type": "string", "maxLength": 16000 },
+        "format": { "enum": ["rounds", "amrap"] },
+        "rounds": { "type": "integer", "minimum": 1, "maximum": 99 },
+        "minutes": { "type": "integer", "minimum": 1, "maximum": 180 },
+        "movements": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/movement" }, "description": "At least one, except in a warm-up." }
+      },
+      "if": { "properties": { "kind": { "not": { "const": "warmup" } } } },
+      "then": { "properties": { "movements": { "minItems": 1 } } }
+    },
+    "movement": {
+      "title": "TrainingMovement",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "reps", "scaledName", "scaledReps", "startScaled", "sets", "weight", "lengths"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "\\S" },
+        "reps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "scaledName": { "type": "string", "maxLength": 160 },
+        "scaledReps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "startScaled": { "type": "boolean" },
+        "sets": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "weight": { "type": "number", "minimum": 0, "maximum": 10000, "description": "Pounds." },
+        "lengths": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "demoURL": { "$ref": "#/$defs/httpsUrl", "description": "A public demo video, YouTube or other." },
+        "cue": { "type": "string", "minLength": 1, "maxLength": 600, "pattern": "\\S", "description": "The one form point that matters most, in a sentence or two." },
+        "seconds": { "type": "integer", "minimum": 5, "maximum": 3600, "description": "Work time for a timed movement such as a plank. The phone times it instead of counting reps." },
+        "rest": { "type": "integer", "minimum": 0, "maximum": 900, "description": "Seconds of rest after this movement. On a circuit's last movement, it's the rest between rounds." }
+      }
+    },
+    "scheduleDay": {
+      "title": "TrainingScheduleDay",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "routineID"],
+      "properties": {
+        "day": { "type": "string", "format": "date" },
+        "routineID": { "$ref": "#/$defs/uuid", "description": "One of this plan's routines." }
+      }
+    }
+  }
+}

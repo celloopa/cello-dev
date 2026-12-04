@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/roles/handle-health.schema.json",
+  "title": "HandleHealthResponse",
+  "x-schemaVersion": 1,
+  "description": "Handle health without key names or credentials. Last use is the latest among live keys; relay indicates a configured ping.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["handles"],
+  "properties": {
+    "handles": {
+      "type": "array",
+      "items": {
+        "title": "HandleHealth",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["handle", "liveKey", "revokedKeys", "lastUsedAt", "relay"],
+        "properties": {
+          "handle": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" },
+          "liveKey": { "type": "boolean" },
+          "revokedKeys": { "type": "integer", "minimum": 0 },
+          "lastUsedAt": { "type": ["string", "null"], "format": "date-time" },
+          "relay": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

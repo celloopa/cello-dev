@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/roles/role.schema.json",
+  "title": "Role",
+  "description": "One standing role. Authorization uses the handles table, never fields in this record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "handle",
+    "name",
+    "brief",
+    "spaces",
+    "machine",
+    "keyFile",
+    "model",
+    "effort",
+    "reportsTo",
+    "watch",
+    "picture",
+    "state",
+    "stateSince",
+    "updatedAt"
+  ],
+  "properties": {
+    "handle": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Session title prefix."
+    },
+    "brief": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,6}-[1-9][0-9]{0,6}$"
+    },
+    "spaces": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 50,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$"
+      },
+      "x-tsType": "string[]"
+    },
+    "machine": {
+      "enum": [
+        "pc",
+        "mac",
+        "cloud",
+        "phone"
+      ]
+    },
+    "keyFile": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^(?!\\.{1,2}$)[a-zA-Z0-9._-]+$",
+      "description": "File NAME only, never a path or a credential value. Does not bind or authorize a key."
+    },
+    "model": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]{1,40}$"
+    },
+    "effort": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "unknown"
+      ]
+    },
+    "reportsTo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "watch": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "lead-wake argument text, retained as text and never executed by the service."
+    },
+    "picture": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "The current picture, replaced whole."
+    },
+    "state": {
+      "enum": [
+        "working",
+        "idle",
+        "refreshing",
+        "gone",
+        "blocked",
+        "away"
+      ]
+    },
+    "stateSince": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Service time of the last state transition."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Service time of the last write."
+    },
+    "stateWords": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Optional short status in the role\u2019s own words."
+    },
+    "runtime": {
+      "enum": [
+        "none",
+        "claude",
+        "codex"
+      ],
+      "description": "Current ownership runtime. Absence on a legacy record grants no authority. Expiry never starts a runtime."
+    },
+    "holder": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$",
+      "description": "Unique process/session instance, never a key or credential; null only when runtime is none."
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Fencing generation; increases on claim and release, stays stable on renewal. Never reset by config writes."
+    },
+    "leaseExpiresAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Server-issued exclusive expiry boundary. Null only when unheld. An expired lease stays fenced until explicit supervisor recovery."
+    }
+  },
+  "x-schemaVersion": 1,
+  "dependentRequired": {
+    "runtime": [
+      "runtime",
+      "holder",
+      "generation",
+      "leaseExpiresAt"
+    ],
+    "holder": [
+      "runtime",
+      "holder",
+      "generation",
+      "leaseExpiresAt"
+    ],
+    "generation": [
+      "runtime",
+      "holder",
+      "generation",
+      "leaseExpiresAt"
+    ],
+    "leaseExpiresAt": [
+      "runtime",
+      "holder",
+      "generation",
+      "leaseExpiresAt"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "runtime"
+        ],
+        "properties": {
+          "runtime": {
+            "const": "none"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "holder": {
+            "type": "null"
+          },
+          "leaseExpiresAt": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "runtime"
+        ],
+        "properties": {
+          "runtime": {
+            "enum": [
+              "claude",
+              "codex"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "holder": {
+            "type": "string"
+          },
+          "leaseExpiresAt": {
+            "type": "string"
+          },
+          "generation": {
+            "minimum": 1
+          }
+        }
+      }
+    }
+  ]
+}

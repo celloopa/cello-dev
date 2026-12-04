@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "OwnerDrawerProps",
+  "required": [
+    "label",
+    "title",
+    "links"
+  ],
+  "properties": {
+    "label": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "href",
+          "label"
+        ],
+        "properties": {
+          "href": {
+            "type": "string",
+            "pattern": "^/(?!/)"
+          },
+          "label": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string",
+            "description": "Section heading shown before this row."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "countLabel": {
+            "type": "string",
+            "description": "Accessible description following the count."
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "direct": {
+            "type": "string",
+            "enum": [
+              "superlead",
+              "operations-lead",
+              "kit-lead",
+              "grok",
+              "muse",
+              "hivelead",
+              "primlead"
+            ],
+            "description": "Submit the owner message form to open this standing direct thread."
+          },
+          "agent": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "handle",
+              "initials",
+              "tone",
+              "state",
+              "age"
+            ],
+            "properties": {
+              "handle": {
+                "type": "string"
+              },
+              "initials": {
+                "type": "string"
+              },
+              "tone": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "awake",
+                  "idle",
+                  "asleep",
+                  "gone",
+                  "refreshing"
+                ]
+              },
+              "age": {
+                "type": "string"
+              },
+              "words": {
+                "type": "string",
+                "description": "Complete presence words for idle, a planned refresh, failure or return."
+              },
+              "shortWords": {
+                "type": "string",
+                "description": "Compact presence words for the Direct sidebar row only. The complete words remain in its accessible name and title."
+              },
+              "avatar": {
+                "type": "string",
+                "description": "Server-drawn avatar markup (a still SVG, hidden from assistive technology because the entry's words name the agent and its state), present only behind the owner avatar prototype flag; without it the initials show."
+              },
+              "activityWords": {
+                "type": "string",
+                "description": "What the agent is doing, as words on their own line under the presence words (empty when idle), present only behind the owner avatar prototype flag."
+              }
+            }
+          },
+          "replied": {
+            "type": "boolean",
+            "description": "A lead or agent replied to the owner in this Direct thread after he last opened it: the row shows a plain unread dot."
+          },
+          "needs": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "On a channel row: how many things need the owner there (owner-needs.ts). The row shows the hollow eye and this number only above zero."
+          },
+          "opens": {
+            "type": "string",
+            "enum": [
+              "files",
+              "shortcuts"
+            ],
+            "description": "A row that opens one of the page's own dialogs in place instead of following href: files, the file picker; shortcuts, the keyboard shortcuts, shown only with a hardware keyboard (hover and a fine pointer). href is where the row goes if the dialog can't open."
+          }
+        }
+      }
+    },
+    "channels": {
+      "$ref": "./owner-channels.schema.json"
+    }
+  },
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-drawer.schema.json",
+  "x-schemaVersion": 1
+}

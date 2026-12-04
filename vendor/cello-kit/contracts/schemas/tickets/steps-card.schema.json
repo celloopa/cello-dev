@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/steps-card.schema.json",
+  "x-schemaVersion": 2,
+  "title": "TicketStepsCard",
+  "description": "A steps card as a read derives it from the ticket's step events, never stored: the card's state and each step's latest state. A ticket read adds it as stepsCard when the question's walkthrough has steps. The card is stuck when any step is stuck; checked when every observable step is seen or skip and every eyes step is said or skip; else parked, waiting (every open step waits on someone else) or in_progress.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "card",
+    "steps"
+  ],
+  "properties": {
+    "card": {
+      "enum": [
+        "stuck",
+        "checked",
+        "parked",
+        "waiting",
+        "in_progress"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "title": "TicketStepNow",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,23}$"
+          },
+          "kind": {
+            "enum": [
+              "observable",
+              "eyes",
+              "lead"
+            ]
+          },
+          "state": {
+            "$ref": "step-event.schema.json#/$defs/state"
+          },
+          "by": {
+            "enum": [
+              "owner",
+              "lead"
+            ],
+            "description": "Who wrote the latest state; absent for a step still at its first todo."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "event": {
+            "type": "string",
+            "pattern": "^evt-[1-9][0-9]*$",
+            "description": "The step event that set it."
+          },
+          "words": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "attachments": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "$ref": "attachment.schema.json"
+            }
+          },
+          "response": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "answered"
+            ],
+            "properties": {
+              "answered": {
+                "type": "boolean",
+                "description": "False saves evidence alone and leaves the previous answer unchanged. True records an owner answer."
+              },
+              "differently": {
+                "type": "boolean",
+                "description": "The owner did this differently. It stays out of done until a lead reads the note."
+              },
+              "words": {
+                "type": "string",
+                "maxLength": 500,
+                "description": "The owner note, retained when the lead checks the step."
+              }
+            }
+          }
+        }
+      }
+    },
+    "editedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this card was last edited."
+    },
+    "needsOwner": {
+      "type": "boolean",
+      "description": "Whether an owner step still needs the owner."
+    },
+    "askedAgain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stepId",
+        "words",
+        "at"
+      ],
+      "properties": {
+        "stepId": {
+          "type": "string"
+        },
+        "words": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

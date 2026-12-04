@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "OwnerProjectsMenuProps",
+  "description": "JSON props for the owner projects menu; only spaces already visible on the page.",
+  "required": [
+    "visible",
+    "chosen",
+    "back",
+    "pauses"
+  ],
+  "properties": {
+    "visible": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "chosen": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "back": {
+      "type": "string"
+    },
+    "pauses": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "until"
+        ],
+        "properties": {
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-projects-menu.schema.json",
+  "x-schemaVersion": 1
+}

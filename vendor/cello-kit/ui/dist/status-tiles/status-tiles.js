@@ -1,0 +1,19 @@
+const esc = (v) => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const shapes = {
+    disc: '<circle cx="10" cy="10" r="8.5" fill="currentColor"/>',
+    half: '<circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5A7.5 7.5 0 0 1 10 17.5Z" fill="currentColor"/>',
+    ring: '<circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/>',
+    eye: '<path d="M1.5 10C4 5.5 7 3.8 10 3.8S16 5.5 18.5 10C16 14.5 13 16.2 10 16.2S4 14.5 1.5 10Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/>',
+    stuck: '<path d="M10 1.5L19 18H1z" fill="currentColor"/>',
+    face: '<rect x="3" y="3" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.6" cy="10" r="1.4" fill="currentColor"/><circle cx="12.4" cy="10" r="1.4" fill="currentColor"/>',
+    gauge: '<path d="M2.5 14A7.5 7.5 0 0 1 17.5 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 14L6.5 8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+};
+const mark = (shape, tone = "") => `<svg class="status-mk ${tone}" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">${shapes[shape]}</svg>`;
+/** Same HTML in server pages and Status tab hosts; all meaningful text wraps. */
+export function statusTilesHtml(d) {
+    const tile = (id, title, shape, body) => `<section class="status-tile" id="${id}"><a href="${esc(d.hrefs?.[id] ?? `/app/work#inbox-${id}`)}"><div class="status-th">${mark(shape, id === "shipped" ? "status-ok" : "")}<h3>${esc(title)}</h3></div>${body}</a></section>`;
+    const big = (n, word) => `<div class="status-big">${n}<small>${esc(word)}</small></div>`;
+    const meta = (words) => `<span class="status-meta">${esc(words)}</span>`;
+    const b = d.building, a = d.agents;
+    return `<div class="status-tiles">${tile("shipped", "Shipped today", "disc", big(d.shipped.count, "tickets") + `<div class="status-dots" aria-hidden="true">${'<i></i>'.repeat(Math.min(500, d.shipped.count))}</div>` + meta(d.shipped.summary))}${tile("building", "Building now", "half", big(b.count, "live") + `<div class="status-bar" aria-hidden="true"><span class="b" style="flex:${b.building}"></span><span class="r" style="flex:${b.review}"></span><span class="y" style="flex:${b.needsYou}"></span></div><div class="status-keys"><span>${mark("half")}${b.building} building</span><span>${mark("ring")}${b.review} review</span><span>${mark("eye")}${b.needsYou} you</span></div>` + meta(b.summary))}${tile("agents", "Agents", "face", big(a.awake, `awake of ${a.total}`) + `<div class="status-faces">${a.faces.map(f => `<span class="status-agent"${f.asleep ? ' data-state="asleep"' : ""} title="${esc(f.name)}">${f.avatar}</span>`).join("")}</div><div class="status-keys">${a.stuck.map(n => `<span class="status-bad">${mark("stuck")}${esc(n)} stuck</span>`).join("")}${a.needsYou ? `<span>${mark("eye")}${a.needsYou} wait on you</span>` : ""}${meta(a.total ? `${a.asleep} asleep, dimmed` : "No open agent sessions reported.")}</div>`)}${tile("usage", "Usage left", "gauge", `<div class="status-use">${d.usage.accounts.map(u => { const risk = u.even !== null && u.left < u.even; return `<div class="status-u"><div class="status-usage-label"><b>${esc(u.name)}</b><span${risk ? ' class="status-warn"' : ""}>${u.left}%${risk ? " · under pace" : ""}</span></div><div class="status-meter"${risk ? " data-risk" : ""} aria-hidden="true"><span class="f" style="inline-size:${u.left}%"></span>${u.even === null ? "" : `<span class="p" style="inset-inline-start:${u.even}%"></span>`}</div>${meta(`${u.reset}${u.stale ? " · stale report" : ""}`)}</div>`; }).join("")}</div>` + meta(d.usage.accounts.length ? "The tick is where an even week would be." : d.usage.unavailable ? "Usage reporting is unavailable." : "No recent usage reports."))}</div>`;
+}

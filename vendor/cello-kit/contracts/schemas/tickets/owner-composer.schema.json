@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-composer.schema.json",
+  "x-schemaVersion": 1,
+  "title": "OwnerComposerProps",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticket",
+    "channel",
+    "back",
+    "to",
+    "direct",
+    "body",
+    "error",
+    "recipients"
+  ],
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "pattern": "^(?:[A-Z]{2,6}-[1-9][0-9]*)?$"
+    },
+    "channel": {
+      "type": "string"
+    },
+    "channelName": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The channel's display name for the placeholder; posting still uses channel, its id (KIT-476)."
+    },
+    "back": {
+      "type": "string",
+      "pattern": "^/app/(?:inbox|work|t/[A-Z]{2,6}-[1-9][0-9]*|c/[a-z][a-z0-9-]{1,31})(?:\\?(?:p=[1-9][0-9]*|message=evt-[1-9][0-9]*|panel=[A-Z]{2,6}-[1-9][0-9]*|burst=[a-z0-9-]+|w=1|g=[a-z0-9-]+|operator=1)(?:&(?:p=[1-9][0-9]*|message=evt-[1-9][0-9]*|panel=[A-Z]{2,6}-[1-9][0-9]*|burst=[a-z0-9-]+|w=1|g=[a-z0-9-]+|operator=1))*)?$"
+    },
+    "to": {
+      "type": "string",
+      "enum": [
+        "superlead",
+        "operations-lead",
+        "kit-lead",
+        "grok",
+        "muse",
+        "hivelead",
+        "primlead"
+      ]
+    },
+    "direct": {
+      "type": "boolean"
+    },
+    "body": {
+      "type": "string"
+    },
+    "error": {
+      "type": "string"
+    },
+    "recipients": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "name"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "enum": [
+              "superlead",
+              "operations-lead",
+              "kit-lead",
+              "grok",
+              "muse",
+              "hivelead",
+              "primlead"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stream": {
+      "type": "boolean"
+    },
+    "replyTo": {
+      "type": "string",
+      "pattern": "^evt-[1-9][0-9]*$"
+    },
+    "formId": {
+      "type": "string",
+      "description": "Optional unique form landmark when multiple threads are visible."
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "description": "Optional starting height of the message box in lines; it grows with the text. Three when absent."
+    },
+    "images": {
+      "type": "boolean",
+      "description": "Images can be added (KIT-364): the service has its image store. Absent or false, the composer has no image button."
+    },
+    "mentions": {
+      "type": "array",
+      "description": "Canonical agent identities and presence from the shared page registry; aliases appear only once.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "handle",
+          "name",
+          "initials",
+          "tone",
+          "state",
+          "age"
+        ],
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "initials": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "awake",
+              "idle",
+              "asleep",
+              "gone",
+              "refreshing"
+            ]
+          },
+          "age": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string",
+            "description": "Complete presence or refresh evidence, including the person who restarts a failed refresh."
+          }
+        }
+      }
+    }
+  }
+}

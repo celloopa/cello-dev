@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/training/drafts.schema.json",
+  "title": "TrainingInbox",
+  "description": "GET /v1/training/drafts: the plans waiting for the phone, oldest first. The phone saves each one locally, then deletes it with DELETE /v1/training/drafts/:id.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "drafts"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "drafts": {
+      "type": "array",
+      "items": {
+        "title": "TrainingInboxDraft",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "space", "sender", "createdAt", "expiresAt", "body"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "space": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Whose inbox: cello, for now." },
+          "sender": { "type": "string", "minLength": 1, "maxLength": 80, "description": "The sending client's token name, e.g. claude-code." },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "expiresAt": { "type": "string", "format": "date-time", "description": "14 days after createdAt; it's deleted then if the phone hasn't collected it." },
+          "body": { "$ref": "./draft.schema.json" }
+        }
+      }
+    }
+  }
+}

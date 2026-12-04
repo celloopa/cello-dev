@@ -29,7 +29,10 @@
     },
     "source": {
       "type": "string",
-      "const": "exercise"
+      "enum": [
+        "exercise",
+        "grok"
+      ]
     },
     "sourceId": {
       "type": "string",

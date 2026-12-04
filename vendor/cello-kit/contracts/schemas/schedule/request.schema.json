@@ -29,7 +29,11 @@
     },
     "source": {
       "type": "string",
-      "const": "exercise"
+      "enum": [
+        "exercise",
+        "grok"
+      ],
+      "description": "Who asked. exercise: the exercise app's workouts. grok: Grok's propose-only planner items, written only by planner_propose on the shared read path (KIT-113)."
     },
     "sourceId": {
       "type": "string",
@@ -50,7 +54,27 @@
     },
     "kind": {
       "type": "string",
-      "const": "workout"
+      "enum": [
+        "workout",
+        "planner-item"
+      ],
+      "description": "workout pairs with source exercise, planner-item with source grok."
+    },
+    "plannerItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item"
+      ],
+      "description": "Only with source grok: a block for the day, or a task for Needs a time.",
+      "properties": {
+        "item": {
+          "enum": [
+            "block",
+            "task"
+          ]
+        }
+      }
     },
     "title": {
       "type": "string",
@@ -99,5 +123,58 @@
       "type": "string",
       "format": "date-time"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source": {
+            "const": "exercise"
+          }
+        },
+        "required": [
+          "source"
+        ]
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "workout"
+          }
+        },
+        "not": {
+          "required": [
+            "plannerItem"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source": {
+            "const": "grok"
+          }
+        },
+        "required": [
+          "source"
+        ]
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "planner-item"
+          }
+        },
+        "required": [
+          "plannerItem"
+        ],
+        "not": {
+          "required": [
+            "deepLink"
+          ]
+        }
+      }
+    }
+  ]
 }

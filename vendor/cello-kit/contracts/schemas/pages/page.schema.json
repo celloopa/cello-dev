@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/pages/page.schema.json",
+  "title": "WorkerPage",
+  "x-schemaVersion": 1,
+  "description": "Worker publish input. The store owns id, url, version, publishedAt, updatedAt, visibility and optional republishedAt; workers never send them. Text fields are plain content, never page HTML; only prototype.bundle contains an HTML document. At most three images across a page.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "title",
+        "answer",
+        "provider",
+        "body"
+      ],
+      "properties": {
+        "type": {
+          "const": "research"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/title"
+        },
+        "answer": {
+          "$ref": "common.schema.json#/$defs/answer"
+        },
+        "provider": {
+          "$ref": "common.schema.json#/$defs/provider"
+        },
+        "ticket": {
+          "$ref": "common.schema.json#/$defs/ticket"
+        },
+        "body": {
+          "$ref": "research.schema.json"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "title",
+        "answer",
+        "provider",
+        "body"
+      ],
+      "properties": {
+        "type": {
+          "const": "concept"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/title"
+        },
+        "answer": {
+          "$ref": "common.schema.json#/$defs/answer"
+        },
+        "provider": {
+          "$ref": "common.schema.json#/$defs/provider"
+        },
+        "ticket": {
+          "$ref": "common.schema.json#/$defs/ticket"
+        },
+        "body": {
+          "$ref": "concept.schema.json"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "title",
+        "answer",
+        "provider",
+        "body"
+      ],
+      "properties": {
+        "type": {
+          "const": "comparison"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/title"
+        },
+        "answer": {
+          "$ref": "common.schema.json#/$defs/answer",
+          "description": "The verdict sentence, drawn by the renderer on the winner's fill."
+        },
+        "provider": {
+          "$ref": "common.schema.json#/$defs/provider"
+        },
+        "ticket": {
+          "$ref": "common.schema.json#/$defs/ticket"
+        },
+        "body": {
+          "$ref": "comparison.schema.json"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "title",
+        "answer",
+        "provider",
+        "body"
+      ],
+      "properties": {
+        "type": {
+          "const": "prototype"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/title"
+        },
+        "answer": {
+          "$ref": "common.schema.json#/$defs/answer"
+        },
+        "provider": {
+          "$ref": "common.schema.json#/$defs/provider"
+        },
+        "ticket": {
+          "$ref": "common.schema.json#/$defs/ticket"
+        },
+        "body": {
+          "$ref": "prototype.schema.json"
+        }
+      }
+    }
+  ]
+}

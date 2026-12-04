@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/sessions/heartbeat.schema.json",
+  "title": "SessionHeartbeat",
+  "x-schemaVersion": 1,
+  "description": "A heartbeat for a handle bound to the authenticated key. The service supplies the time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["handle"],
+  "properties": {
+    "handle": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" }
+  }
+}
