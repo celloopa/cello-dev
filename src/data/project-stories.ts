@@ -18,7 +18,7 @@ export const projectStories: Record<string, { problem: string; decision: string;
     nowName: "VegAvengers",
     problem: "Festival dates kept going stale, and every fix had to wait for a developer: me.",
     decision: "Give the editors an admin of their own, and have an AI checker draft fixes, with evidence, for them to approve.",
-    outcome: "Two editors run it every day. The checker suggests; an editor decides what goes live.",
+    outcome: "168 festivals across 66 states and regions are listed (December 2026). Two editors run it every day; the checker suggests, and an editor decides what goes live.",
     mark: "/images/project-marks/vegavengers.svg",
   },
   daybreak: {

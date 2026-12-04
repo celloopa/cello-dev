@@ -153,6 +153,8 @@ try {
     assert.equal(await page.locator('#work [data-painted-place]').count(),1,'Work must share one place');
     assert.deepEqual(await page.locator('.work-list > li').evaluateAll(items => items.map(item => item.id)),['project-ghosted','project-asheville-dispensary','project-vegavengers']);
     assert.deepEqual(await page.locator('.chapter-rail a').evaluateAll(items => items.map(item => item.hash)),sections.map(([id]) => `#${id}`));
+    // Read settled colours: the Play click leaves a hover transition running.
+    await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {}))));
     await surfaces(page);
     for(const [id,label,title] of sections) {
       stage = `${label} ${width} ${mode}`;
