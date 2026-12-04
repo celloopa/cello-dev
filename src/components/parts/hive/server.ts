@@ -19,13 +19,8 @@ import tickerCss from '@cello-kit/ui/number-ticker.css?inline';
 import progressCss from '@cello-kit/ui/progress.css?inline';
 import type { HiveSlug } from '@/data/parts';
 
-export const proposalFixture = {
-  ...proposalCardDefault,
-  proposal: { ...proposalCardDefault.proposal, destination: {
-    ...proposalCardDefault.proposal.destination,
-    label: 'Planner · Today', // The planner name is private; keep this public demo generic.
-  } },
-};
+// Since cello-kit v0.17.4 the fixture's destination label is generic ("Planner · Today").
+export const proposalFixture = proposalCardDefault;
 // Transport only fields the screen reads; the internal destination kind stays server-side.
 export const publicProposal = { ...proposalFixture.proposal, destination: { label: proposalFixture.proposal.destination.label } };
 export const proposalCapabilities = { canDecide: proposalCardAdapterNoop.canDecide, canUndo: proposalCardAdapterNoop.canUndo };

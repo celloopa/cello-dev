@@ -41,7 +41,7 @@ export const proposalCardDefault = { proposal: {
         ],
         "destination": {
             "kind": "daybreak-task",
-            "label": "Daybreak \u00b7 Today"
+            "label": "Planner \u00b7 Today"
         },
         "author": {
             "kind": "model",
