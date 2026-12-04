@@ -6,7 +6,7 @@ export const badgeDefault = { children: "Building", tone: "neutral", size: "sm" 
 export const buttonDefault = { children: "Keep", variant: "primary", size: "compact" };
 export const fieldDefault = { label: "Title", hint: "Shown on the card." };
 export const numberTickerDefault = { value: 29, duration: 900 };
-export const progressDefault = { value: 2, max: 5, label: "Shipped of in flight", valueText: "2 of 5 shipped", showLabel: true };
+export const progressDefault = { value: 2, max: 5, label: "Shipped this week", valueText: "2 of 5 shipped", showLabel: true };
 export const sparklineDefault = { values: [0, 2, 1, 4, 3, 0, 0, 5, 7, 2, 1, 3, 6, 4], label: "Activity, 14 days: 38 events, busiest 7" };
 export const changeSummaryDefault = {
     title: "Since you were here",
@@ -86,6 +86,15 @@ export const clarifyPromptAdapterNoop = { async submit() { } };
 export const statusTilesDefault = {
     shipped: { count: 34, summary: "Outreach batch 2, Persona to plan and 32 more" },
     building: { count: 34, building: 22, review: 8, needsYou: 4, summary: "18 live sessions" },
-    agents: { awake: 0, total: 0, faces: [], asleep: 0, stuck: [], needsYou: 0 },
+    agents: {
+        awake: 4, total: 5, asleep: 1, stuck: [], needsYou: 1,
+        faces: [
+            { name: "Build lead", avatar: "B", asleep: false },
+            { name: "Design lead", avatar: "D", asleep: false },
+            { name: "Ops lead", avatar: "O", asleep: false },
+            { name: "Review worker", avatar: "R", asleep: false },
+            { name: "Docs worker", avatar: "W", asleep: true },
+        ],
+    },
     usage: { accounts: [{ name: "Claude", left: 18, even: 84, reset: "Resets Wed 10:00", stale: false }, { name: "ChatGPT", left: 61, even: 84, reset: "Resets Wed 10:00", stale: false }] }
 };

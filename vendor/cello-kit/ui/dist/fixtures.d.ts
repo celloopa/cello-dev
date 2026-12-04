@@ -26,7 +26,7 @@ export declare const numberTickerDefault: {
 export declare const progressDefault: {
     readonly value: 2;
     readonly max: 5;
-    readonly label: "Shipped of in flight";
+    readonly label: "Shipped this week";
     readonly valueText: "2 of 5 shipped";
     readonly showLabel: true;
 };
