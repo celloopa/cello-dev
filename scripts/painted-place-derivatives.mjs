@@ -6,7 +6,9 @@ const sharp = req('sharp');
 const library = JSON.parse(fs.readFileSync('src/data/scene-library.json'));
 const framing = JSON.parse(fs.readFileSync('src/data/scene-framing.json'));
 const pairings = JSON.parse(fs.readFileSync('src/data/scene-pairings.json'));
-for (const id of new Set([...Object.values(pairings.homePlaces), pairings.studioPlace].map(p => p.place))) {
+const requested = process.argv.find(arg => arg.startsWith('--place='))?.slice('--place='.length);
+const places = requested ? [requested] : [...new Set([...Object.values(pairings.homePlaces), pairings.studioPlace, { place: 'moss-falls' }].map(p => p.place))];
+for (const id of places) {
   const entry = library.scenes.find(s => s.id === id);
   const manifest = JSON.parse(fs.readFileSync(`public/scenes/${id}/scene.json`));
   const delivery = {};

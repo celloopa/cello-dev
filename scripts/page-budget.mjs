@@ -168,6 +168,13 @@ export async function checkPages(
             await javascript(local(entry.specifier, file), resources);
         }
     }
+    // Astro serializes hydrated island entries as attributes, not script srcs.
+    // Charge them conservatively even with client:visible; shared imports count once.
+    if (node.name === "astro-island") {
+      for (const url of [a["component-url"], a["renderer-url"]]) {
+        if (url) await javascript(local(url, file), resources);
+      }
+    }
     if (a.style) cssText(a.style, file, resources);
     if (node.name === "style")
       cssText(

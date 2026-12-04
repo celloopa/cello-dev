@@ -94,6 +94,21 @@ try {
       const file = await shot(page,label,width,mode);
       findings.push(`| ${label}-${width}-${mode} | Read headings/copy on surfaces, no overflow | pass | shots/${file} |`);
     }
+    stage = `home parts ${width} ${mode}`;
+    const strip = page.locator('#parts');
+    assert.equal(await strip.getByRole('heading', { name: 'Parts', exact: true }).count(), 1);
+    assert.equal(await strip.locator('[data-part-stage]').count(), 3);
+    assert.equal(await strip.locator('[data-painted-place]').count(), 0, 'Parts shares the Work place');
+    assert.equal(await page.locator('#work > #parts').count(), 1);
+    await strip.scrollIntoViewIfNeeded();
+    for (const theme of ['light', 'dark']) {
+      await page.locator('html').evaluate((el, theme) => { el.dataset.theme = theme; }, theme);
+      await surfaces(page);
+      if (mode === 'no-js') assert.equal(await strip.getByText('Still demo. Enable JavaScript to try it.', { exact: true }).count(), 3);
+      const file = await shot(page, 'home-parts', width, `${mode}-${theme}`);
+      findings.push(`| home-parts-${width}-${mode}-${theme} | Three labelled specimens on Work place | pass | shots/${file} |`);
+    }
+    await page.locator('html').evaluate(el => { el.dataset.theme = 'dark'; });
     if(mode === 'normal') for(const slug of ['ghosted','asheville-dispensary','vegavengers']) {
       await page.locator(`#project-${slug}`).scrollIntoViewIfNeeded();
       await shot(page,slug,width,mode);
@@ -109,6 +124,57 @@ try {
     await surfaces(page);
     const file = await shot(page,'studio',width,mode);
     findings.push(`| studio-${width}-${mode} | Read ways/prices, find booking | pass | shots/${file} |`);
+    for (const route of ['/parts/', '/parts/keep-reject/', '/parts/review-dock/', '/parts/drop-zone/', '/parts/ai-callout/']) {
+      for (const theme of ['light', 'dark']) {
+        stage = `${route} ${width} ${mode} ${theme}`;
+        await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
+        await page.locator('html').evaluate((el, theme) => { el.dataset.theme = theme; }, theme);
+        assert.equal(await page.locator('[data-painted-place="moss-falls"][data-hour="morning"]').count(), 1);
+        const count = route === '/parts/' ? 4 : 1;
+        assert.equal(await page.locator('[data-part-stage]').count(), count);
+        assert.equal(await page.locator('meta[property="og:image"]').count(), 1);
+        assert.equal(await page.locator('main h1').count(), 1);
+        await surfaces(page);
+        if (mode === 'no-js') {
+          assert.equal(await page.getByText('Still demo. Enable JavaScript to try it.', { exact: true }).count(), count);
+          for (const stage of await page.locator('[data-part-stage]').all()) assert((await stage.innerText()).length > 60, 'SSR specimen is empty');
+        } else {
+          // astro-island is display: contents, so scroll its stage into view to trigger client:visible.
+          for (const stage of await page.locator('[data-part-stage]').all()) {
+            await stage.scrollIntoViewIfNeeded();
+            const island = stage.locator('astro-island').first();
+            if (await island.count()) await page.waitForFunction(el => !el.hasAttribute('ssr'), await island.elementHandle());
+          }
+          if (route === '/parts/keep-reject/') {
+            await page.getByRole('button', { name: 'Reject', exact: true }).focus();
+            await page.keyboard.press('Enter');
+            await page.getByRole('status').filter({ hasText: 'Original restored.' }).waitFor();
+            if (mode === 'reduced') assert.equal(await page.locator('.lp-fx').count(), 0);
+            await page.getByRole('button', { name: 'Replay', exact: true }).press('Enter');
+            await page.getByRole('button', { name: 'Keep', exact: true }).press('Space');
+            await page.getByRole('status').filter({ hasText: 'Changes kept.' }).waitFor();
+          }
+          if (route === '/parts/review-dock/') {
+            await page.getByRole('button', { name: 'By section (2)', exact: true }).press('Enter');
+            await page.locator('.review-dock-sections').getByRole('button', { name: 'Decline', exact: true }).first().press('Enter');
+            await page.getByText('Summary: changes declined.', { exact: true }).waitFor();
+            await page.locator('.review-dock-sections').getByRole('button', { name: 'Undo', exact: true }).press('Enter');
+            await page.getByText('Summary: changes restored.', { exact: true }).waitFor();
+          }
+          if (route === '/parts/drop-zone/') {
+            await page.locator('input[type=file]').setInputFiles({ name: 'synthetic-resume.pdf', mimeType: 'application/pdf', buffer: Buffer.from('synthetic demo, no personal data') });
+            await page.getByRole('status').filter({ hasText: 'The file stayed on your device. Nothing uploaded.' }).waitFor();
+            if (mode === 'reduced') assert.equal(await page.locator('[data-part-stage]').evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+          }
+          if (route === '/parts/ai-callout/') {
+            await page.getByRole('button', { name: 'Tailor my resume', exact: true }).press('Enter');
+            await page.getByRole('status').filter({ hasText: 'Demo ready. No AI request was made.' }).waitFor();
+          }
+        }
+        const file = await shot(page, route.replaceAll('/', '-'), width, `${mode}-${theme}`);
+        findings.push(`| ${route}-${width}-${mode}-${theme} | Surfaces, still states, keyboard decisions | pass | shots/${file} |`);
+      }
+    }
     await context.close();
   }
 } catch(error) {

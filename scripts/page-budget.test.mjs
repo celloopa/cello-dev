@@ -49,6 +49,22 @@ test("counts static imports and idle dynamic imports", async () => {
   assert.equal(r.code, 1);
   assert.match(r.text, /> 1000000 bytes/);
 });
+test("counts Astro island components, renderer and their shared imports once", async () => {
+  const text = "/*" + randomBytes(650000).toString("base64") + "*/";
+  const r = await check('<astro-island client="visible" component-url="/part.js" renderer-url="/renderer.js"></astro-island>', {
+    "part.js": 'import "./shared.js";' + text,
+    "renderer.js": 'import "./shared.js";',
+    "shared.js": text,
+  });
+  assert.equal(r.code, 1);
+  assert.match(r.text, /> 1000000 bytes/);
+  const shared = await check('<astro-island component-url="/part.js" renderer-url="/renderer.js"></astro-island><astro-island component-url="/part.js" renderer-url="/renderer.js"></astro-island>', {
+    "part.js": 'import "./shared.js";',
+    "renderer.js": 'import "./shared.js";',
+    "shared.js": text,
+  });
+  assert.equal(shared.code, 0, shared.text);
+});
 test("lazy images and unused CSS images do not fetch in the first view", async () => {
   const r = await check(
     '<link rel="stylesheet" href="/app.css"><div class="present"></div><img loading="lazy" src="/later.webp">',

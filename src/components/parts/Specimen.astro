@@ -1,0 +1,17 @@
+---
+import Burst from './Burst.svelte';
+import Dock from './Dock.svelte';
+import Drop from './Drop.svelte';
+import Callout from './Callout.svelte';
+import Stage from './Stage.astro';
+import type { PartSlug } from '@/data/parts';
+interface Props { slug: PartSlug; source?: 'home-parts' | 'parts-page'; }
+const { slug, source = 'parts-page' } = Astro.props;
+---
+<Stage>
+  {slug === 'keep-reject' && <Burst {source} client:visible />}
+  {slug === 'review-dock' && <Dock {source} client:visible />}
+  {slug === 'drop-zone' && <Drop {source} client:visible />}
+  {slug === 'ai-callout' && <Callout {source} client:visible />}
+  <noscript><p class="specimen-hint">Still demo. Enable JavaScript to try it.</p></noscript>
+</Stage>

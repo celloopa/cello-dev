@@ -12,6 +12,8 @@ import Panel from "@/components/ui/Panel.astro";
 import NowLog from "@/components/scene/NowLog.astro";
 import YouTubeFacade from "@/components/media/YouTubeFacade.astro";
 import { basics } from "@cv";
+import PartCard from "@/components/parts/PartCard.astro";
+import { parts } from "@/data/parts";
 import { homePlace } from "@/lib/scene/pairing";
 import { projectEyebrow } from "@/lib/project-label";
 
@@ -98,6 +100,10 @@ const homeDescription =
         }
       </ol>
       <div class="container view-all-row"><ArrowLink href="/projects" class="view-all">All case studies</ArrowLink></div>
+      <section id="parts" class="parts-strip container" aria-labelledby="home-parts-title">
+        <div class="parts-strip-head"><h2 id="home-parts-title">Parts</h2><ArrowLink href="/parts/">All parts</ArrowLink></div>
+        <div class="parts-grid">{parts.slice(0, 3).map(part => <PartCard {part} source="home-parts" compact />)}</div>
+      </section>
   </Section>
 
   <Section class="writing painted-stop painted-chapter" contained={false} id="writing" title="Writing and videos" titleId="writing-heading" data-scene-stop="Writing and videos">
