@@ -59,6 +59,41 @@ async function shot(page, label, width, mode) {
   await page.screenshot({path:path.join(shots,file)});
   return file;
 }
+async function captionRows(grid, alignText = false) {
+  const rows = await grid.evaluate(el => {
+    const rows = [];
+    for (const panel of el.children) {
+      const top = panel.getBoundingClientRect().top;
+      let row = rows.find(row => Math.abs(row.top - top) <= 4);
+      if (!row) rows.push(row = { top, slots: [] });
+      const label = panel.querySelector('.part-label');
+      row.slots.push({
+        caption: label.getBoundingClientRect().top,
+        title: label.querySelector('h2, h3').getBoundingClientRect().top,
+        line: label.querySelector('p').getBoundingClientRect().top,
+        link: label.querySelector('.part-link').getBoundingClientRect().top,
+      });
+    }
+    return rows;
+  });
+  for (const row of rows) {
+    assert(row.slots.length >= 2, 'Alignment check must compare peers in a row');
+    for (const field of alignText ? ['caption', 'title', 'line', 'link'] : ['caption', 'title']) {
+      const tops = row.slots.map(slot => slot[field]);
+      assert(Math.max(...tops) - Math.min(...tops) <= 4, `${field} tops differ by more than 4px: ${tops.join(', ')}`);
+    }
+  }
+}
+async function stillCoverage(scope) {
+  const coverage = await scope.locator('[data-part-still]').evaluateAll(stages => stages.flatMap(stage => {
+    const face = stage.querySelector('.still-review, .still-drop');
+    if (!face) return [];
+    const picture = stage.getBoundingClientRect(), art = face.getBoundingClientRect();
+    return [art.width * art.height / (picture.width * picture.height)];
+  }));
+  assert(coverage.length > 0, 'Still coverage must measure a dock or drop zone');
+  for (const filled of coverage) assert(filled >= .7, `Still fills only ${(filled * 100).toFixed(1)}% of its picture area`);
+}
 let browser, stage = 'server listen';
 try {
   await new Promise((resolve,reject) => { server.once('error',reject); server.listen(0,'127.0.0.1',resolve); });
@@ -89,10 +124,13 @@ try {
     if (width === 390) {
       const links = await page.locator('.hero-quiet').boundingBox(), screen = await reel.boundingBox();
       assert(screen.y >= links.y + links.height, 'Phone reel must follow the links');
-      assert.equal(await page.locator('.hero-guide').isVisible(), false, 'Phone guide omitted to protect the words');
-    } else if (mode !== 'no-js') {
+      assert(await reel.locator(mode === 'no-js' ? 'noscript img' : 'video').evaluate(el => el.clientWidth) >= 290, 'Phone reel needs 290 CSS pixels for its source text');
+    }
+    if (mode !== 'no-js') {
+      await page.waitForFunction(() => document.querySelector('.hero-avatar')?.getAttribute('src'));
+      assert.equal(await page.locator('.hero-avatar').isVisible(), true, 'Sitting guide is shown at both widths');
       const guide = await page.locator('.hero-guide').boundingBox();
-      for (const selector of ['.hero-words', '.reel-bezel', '.reel-caption']) {
+      for (const selector of ['.hero-name', '.hero-line', '.hero-actions', '.reel-bezel', '.reel-caption', '.bar-start', '.chapter-rail']) {
         const box = await page.locator(selector).boundingBox();
         assert(!(guide.x < box.x+box.width && guide.x+guide.width > box.x && guide.y < box.y+box.height && guide.y+guide.height > box.y), `Guide covers ${selector}`);
       }
@@ -128,16 +166,26 @@ try {
     stage = `home parts ${width} ${mode}`;
     const strip = page.locator('#parts');
     assert.equal(await strip.getByRole('heading', { name: 'Parts', exact: true }).count(), 1);
-    assert.equal(await strip.locator('[data-part-stage]').count(), 3);
+    assert.equal(await strip.locator('[data-part-stage]').count(), 1);
     assert.equal(await strip.locator('[data-painted-place]').count(), 0, 'Parts shares the Work place');
     assert.equal(await page.locator('#work > #parts').count(), 1);
+    assert.equal(await strip.locator('[data-part-still]').count(), 2);
+    const stripHeight = await strip.evaluate(el => el.getBoundingClientRect().height);
+    assert(stripHeight <= (width === 390 ? 844 : 1080), `Parts strip too tall: ${stripHeight}`);
+    findings.push(`| strip-height-${width}-${mode} | ${stripHeight.toFixed(1)}px | pass | CSS layout |`);
     await strip.scrollIntoViewIfNeeded();
     for (const theme of ['light', 'dark']) {
       await page.locator('html').evaluate((el, theme) => { el.dataset.theme = theme; }, theme);
+      // Measure after the theme's colour transitions settle, not mid-fade.
+      await page.waitForFunction(() => !document.getAnimations().some(a => a.constructor.name === 'CSSTransition' && a.playState === 'running'), null, { timeout: 5000 }).catch(() => {});
       await surfaces(page);
-      if (mode === 'no-js') assert.equal(await strip.getByText('Still demo. Enable JavaScript to try it.', { exact: true }).count(), 3);
+      if (width === 1440) {
+        await captionRows(strip.locator('.home-parts-grid'), true);
+        await stillCoverage(strip);
+      }
+      if (mode === 'no-js') assert.equal(await strip.getByText('Still demo. Enable JavaScript to try it.', { exact: true }).count(), 1);
       const file = await shot(page, 'home-parts', width, `${mode}-${theme}`);
-      findings.push(`| home-parts-${width}-${mode}-${theme} | Three labelled specimens on Work place | pass | shots/${file} |`);
+      findings.push(`| home-parts-${width}-${mode}-${theme} | One live specimen and two still tiles on Work place | pass | shots/${file} |`);
     }
     await page.locator('html').evaluate(el => { el.dataset.theme = 'dark'; });
     if(mode === 'normal') for(const slug of ['ghosted','asheville-dispensary','vegavengers']) {
@@ -160,12 +208,31 @@ try {
         stage = `${route} ${width} ${mode} ${theme}`;
         await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
         await page.locator('html').evaluate((el, theme) => { el.dataset.theme = theme; }, theme);
+      // Measure after the theme's colour transitions settle, not mid-fade.
+      await page.waitForFunction(() => !document.getAnimations().some(a => a.constructor.name === 'CSSTransition' && a.playState === 'running'), null, { timeout: 5000 }).catch(() => {});
         assert.equal(await page.locator('[data-painted-place="moss-falls"][data-hour="morning"]').count(), 1);
         const count = route === '/parts/' ? 4 : 1;
         assert.equal(await page.locator('[data-part-stage]').count(), count);
         assert.equal(await page.locator('meta[property="og:image"]').count(), 1);
         assert.equal(await page.locator('main h1').count(), 1);
         await surfaces(page);
+        if (width === 1440) {
+          await captionRows(page.locator(route === '/parts/' ? '.parts-grid' : '.parts-more-grid'));
+          const edges = await page.evaluate(() => {
+            const index = document.querySelector('.parts-grid');
+            const heading = document.querySelector(index ? '.parts-header h1' : '.parts-more h2');
+            const caption = document.querySelector(index ? '.parts-grid .part-label h2' : '.parts-more-grid .part-label h3');
+            // h2's box includes padding; its text begins after that inset.
+            const headingLeft = heading.getBoundingClientRect().left + parseFloat(getComputedStyle(heading).paddingLeft);
+            const stage = document.querySelector('.part-detail > .ghosted-stage');
+            const label = document.querySelector('.parts-detail-label');
+            return { headingLeft, captionLeft: caption.getBoundingClientRect().left,
+              heightDifference: stage ? Math.abs(stage.getBoundingClientRect().height - label.getBoundingClientRect().height) : 0 };
+          });
+          assert(Math.abs(edges.headingLeft - edges.captionLeft) <= 1, 'Heading text must start at the grid text edge');
+          assert(edges.heightDifference <= 1, 'Detail specimen and label columns must share their full height');
+          if (route !== '/parts/') await stillCoverage(page.locator('.parts-more-grid'));
+        }
         if (mode === 'no-js') {
           assert.equal(await page.getByText('Still demo. Enable JavaScript to try it.', { exact: true }).count(), count);
           for (const stage of await page.locator('[data-part-stage]').all()) assert((await stage.innerText()).length > 60, 'SSR specimen is empty');
@@ -181,16 +248,16 @@ try {
             await page.keyboard.press('Enter');
             await page.getByRole('status').filter({ hasText: 'Original restored.' }).waitFor();
             if (mode === 'reduced') assert.equal(await page.locator('.lp-fx').count(), 0);
-            await page.getByRole('button', { name: 'Replay', exact: true }).press('Enter');
+            await page.getByRole('button', { name: 'Reset', exact: true }).press('Enter');
             await page.getByRole('button', { name: 'Keep', exact: true }).press('Space');
             await page.getByRole('status').filter({ hasText: 'Changes kept.' }).waitFor();
           }
           if (route === '/parts/review-dock/') {
             await page.getByRole('button', { name: 'By section (2)', exact: true }).press('Enter');
             await page.locator('.review-dock-sections').getByRole('button', { name: 'Decline', exact: true }).first().press('Enter');
-            await page.getByText('Summary: changes declined.', { exact: true }).waitFor();
+            await page.getByText('Opening: changes declined.', { exact: true }).waitFor();
             await page.locator('.review-dock-sections').getByRole('button', { name: 'Undo', exact: true }).press('Enter');
-            await page.getByText('Summary: changes restored.', { exact: true }).waitFor();
+            await page.getByText('Opening: changes restored.', { exact: true }).waitFor();
           }
           if (route === '/parts/drop-zone/') {
             await page.locator('input[type=file]').setInputFiles({ name: 'synthetic-resume.pdf', mimeType: 'application/pdf', buffer: Buffer.from('synthetic demo, no personal data') });

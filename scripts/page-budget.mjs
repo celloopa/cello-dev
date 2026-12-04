@@ -188,6 +188,8 @@ export async function checkPages(
       charge(local(a.poster, file), resources);
     if (node.name === "picture") {
       const img = node.children.find((c) => c.name === "img");
+      // The sitting guide loads on idle even on phones; it is first-view art.
+      if (img?.attributes["data-guide-src"]) charge(local(img.attributes["data-guide-src"], file), resources);
       if (img && img.attributes.loading !== "lazy") {
         const source = node.children.find(
           (c) =>

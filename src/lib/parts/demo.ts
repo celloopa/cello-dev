@@ -1,4 +1,6 @@
-// The landing story's demo: Rowan Ellis (sampleResume.ts), a design engineer, from two resumes to applying at Fernwood
+// Synthetic source: ghosted-app/web/src/landing/demo.ts. Portfolio variation: Rowan Ellis is renamed
+// Maya Brennan from demo/personas.ts, with example-domain contact strings. Resume and letter text remain invented.
+// The landing story's demo: Maya Brennan (sampleResume.ts), a design engineer, from two resumes to applying at Fernwood
 // Commerce. Every name, company and link is made up (example domains), so the page never shows a tester's real data. The
 // other jobs on the board are Rowan's demo seed (web/src/demo/seeds/jobs.ts): Brisk, Halcyon Maps, Quarry & Pine, Cobalt
 // Atlas and Lumen Freight.
@@ -7,7 +9,7 @@
 // app's words it shows are written out in WORDS below. web/test/landingCopy.test.ts checks each one against copy/en, so
 // when the app's wording changes, the landing's test fails until this file follows.
 
-export const PERSON = { name: "Rowan Ellis", contact: "Oakland, CA · rowan@example.com · rowan.example.com" };
+export const PERSON = { name: "Maya Brennan", contact: "Oakland, CA · maya@example.com · maya.example.com" };
 
 export const JOB = {
   role: "Senior Design Engineer, Design Systems",
@@ -212,7 +214,7 @@ export const LETTER = [
   "I built Tokenset because I wanted one source of truth from Figma to production. Design changes now ship the same day instead of in two weeks, and I'd love to build that pipeline for Canopy.",
   "Accessibility is part of how I build, not a final pass: I led our move to WCAG 2.2 AA across 80 screens with two engineers.",
   "I'd be glad to walk you through Meadow and Tokenset.",
-  "Rowan Ellis",
+  "Maya Brennan",
 ];
 export const VOICE_LETTERS = 2;
 /** An application question pasted into the chat, and the answer the ghost drafts. */

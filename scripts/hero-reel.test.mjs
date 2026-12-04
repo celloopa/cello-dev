@@ -87,7 +87,7 @@ test('delivery assets stay within their lazy-media budgets', async () => {
   for (const id of ['ghosted', 'asheville', 'vegavengers']) {
     assert(statSync(`public/images/reel/${id}.webp`).size <= 60_000);
     for (const format of ['mp4', 'webm']) {
-      assert(statSync(`public/images/reel/${id}.${format}`).size <= 400_000);
+      assert(statSync(`public/images/reel/${id}.${format}`).size < 200_000);
     }
   }
   assert(statSync('public/images/characters/cello-hiker-sitting-v1.webp').size <= 200_000);

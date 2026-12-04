@@ -47,4 +47,5 @@ export const parts: readonly Part[] = [
 ];
 // An unused painted place: mossy shade suits a quiet bench for trying small things.
 export const partsPlace = { place: 'moss-falls', hour: 'morning' } as const;
+export const homePartsIntro = 'Small pieces from Ghosted you can try, on made-up data.';
 export const partsIntro = 'Small pieces from the apps I design and build. Try them here, on made-up data.';

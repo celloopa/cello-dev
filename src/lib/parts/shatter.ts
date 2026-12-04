@@ -62,7 +62,7 @@ export function shatter(page: HTMLElement, highlights: Iterable<Element>, kind: 
         const sparks = Math.max(6, Math.round(r.width / 28));
         for (let i = 0; i < sparks; i++) {
           const sx = x + rnd(0, r.width), sy = y + r.height / 2, size = rnd(4, 8);
-          const sp = add(sx - size / 2, sy - size / 2, size, size, "border-radius:var(--radius-pill);box-shadow:0 0 0 var(--stroke-rule) var(--shadow-color)");
+          const sp = add(sx - size / 2, sy - size / 2, size, size, "border-radius:var(--radius-sm);box-shadow:0 0 0 var(--stroke-rule) var(--shadow-color)");
           const ang = rnd(0, Math.PI * 2), dist = rnd(24, 64);
           anims.push(sp.animate([
             { transform: "translate(0,0) scale(1)", opacity: 1 },

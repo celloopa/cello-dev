@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
-  import { DECLINE, JOB, RESUME, WORDS } from '@/lib/parts/demo';
+  import { DECLINE, JOB, PERSON, RESUME, WORDS } from '@/lib/parts/demo';
   import { shatter } from '@/lib/parts/shatter';
-  let { source = 'parts-page' }: { source?: string } = $props();
+  let { source = 'parts-page', compact = false }: { source?: string; compact?: boolean } = $props();
   const end = RESUME.findIndex((l, i) => i > 0 && l.kind === 'role' && RESUME.slice(0, i).some(x => x.kind === 'role'));
-  const lines = RESUME.slice(0, end).filter((_, i) => i !== DECLINE);
+  const lines = RESUME.slice(0, compact ? 4 : end).filter((line, i) => i !== DECLINE && (!compact || !['contact', 'head'].includes(line.kind)));
   const shown = lines.filter(l => l.after).length;
   let decision = $state<'pending' | 'kept' | 'rejected'>('pending');
   let page: HTMLDivElement;
@@ -33,9 +33,10 @@
 </script>
 
 <div class="lp-proof" role="region" aria-label="Interactive resume demo" data-decision={decision}>
-  <span class="lp-proof-for"><b>For</b> {JOB.company}</span>
-  <div class="lp-proof-page" bind:this={page} role="group" aria-label="Example resume for Rowan Ellis">
+  {#if !compact}<span class="lp-proof-for"><b>For</b> {JOB.company}</span>{/if}
+  <div class="lp-proof-page" bind:this={page} role="group" aria-label={`Example resume for ${PERSON.name}`}>
     <div class="lp-proof-sheet">
+      <p class="paper-demo-label">Made-up résumé</p>
       {#each lines as line}
         <div class="ln {line.kind}">
           {#if line.after}
@@ -49,13 +50,13 @@
     </div>
   </div>
   <div class="lp-proof-review">
-    <span role="status" aria-live="polite" aria-atomic="true">
-      {#if decision === 'pending'}<mark>{WORDS.review.proposal}</mark> {WORDS.review.changes(shown, 0)}{:else if decision === 'kept'}Changes kept.{:else}Original restored.{/if}
+    <span class="proposal-status" role="status" aria-live="polite" aria-atomic="true">
+      {#if decision === 'pending'}<mark>{WORDS.review.proposal}</mark>{' '}<span>{WORDS.review.changes(shown, 0)}{compact ? ' shown' : ''}</span>{:else if decision === 'kept'}Changes kept.{:else}Original restored.{/if}
     </span>
     <span class="lp-proof-btns interactive-only">
-      <button type="button" data-action="part-reject" disabled={decision !== 'pending'} onclick={() => decide('rejected')}>{WORDS.review.reject}</button>
-      <button bind:this={primary} type="button" class="primary" data-action="part-keep" data-cta={decision === 'pending' ? undefined : 'part-replay'} data-cta-source={source} onclick={() => decision === 'pending' ? decide('kept') : replay()}>{decision === 'pending' ? WORDS.review.keep : 'Replay'}</button>
+      {#if decision === 'pending'}<button type="button" data-action="part-reject" onclick={() => decide('rejected')}>{WORDS.review.reject}</button>{/if}
+      <button bind:this={primary} type="button" class:primary={decision === 'pending'} class:specimen-reset={decision !== 'pending'} data-action="part-keep" data-cta={decision === 'pending' ? undefined : 'part-replay'} data-cta-source={source} onclick={() => decision === 'pending' ? decide('kept') : replay()}>{decision === 'pending' ? WORDS.review.keep : 'Reset'}</button>
     </span>
   </div>
-  <p class="specimen-hint">Try Keep or Reject. This is a demo.</p>
+  {#if !compact}<p class="specimen-hint">Try Keep or Reject. This is a demo.</p>{/if}
 </div>

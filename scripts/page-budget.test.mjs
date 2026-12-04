@@ -133,3 +133,12 @@ test("charges the idle painted hero and caps deferred painted textures", async (
   assert.equal((await check(later,assets)).code,0);
   assert.match((await check(later,{...assets,'5.webp':Buffer.alloc(200001)})).text,/painted image exceeds/);
 });
+
+// Idle art must not evade the ceiling through the deferred source attribute.
+test("charges the idle sitting guide, including its image cap", async () => {
+  const r = await check('<picture><img loading="lazy" data-guide-src="/guide.webp"></picture>', {
+    "guide.webp": Buffer.alloc(200001),
+  });
+  assert.equal(r.code, 1);
+  assert.match(r.text, /image 200001 > 200000/);
+});

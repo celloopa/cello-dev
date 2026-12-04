@@ -1,0 +1,16 @@
+---
+import type { Part } from '@/data/parts';
+import Still from './Still.astro';
+interface Props { part: Part; source?: 'home-parts' | 'parts-page'; }
+const { part, source = 'parts-page' } = Astro.props;
+const descriptions: Record<string, string> = { 'review-dock': 'Decide by section.', 'drop-zone': 'A file, a paper fan.' };
+const description = descriptions[part.slug] ?? part.description;
+---
+<article class="part-panel part-tile">
+  <Still slug={part.slug} />
+  <div class="part-label">
+    <h3>{part.title}</h3>
+    <p>{description}</p>
+    <a class="part-link" href={`/parts/${part.slug}/`} data-cta="part-open" data-cta-source={source}>Open part<span class="sr-only">: {part.title}</span></a>
+  </div>
+</article>

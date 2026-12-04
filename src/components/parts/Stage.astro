@@ -1,8 +1,9 @@
 ---
 import tokens from '@/data/ghosted-tokens.json';
 import '@/styles/parts.css';
+const { still = false } = Astro.props;
 const declarations = (values: Record<string,string>) => Object.entries(values).map(([key,value]) => `${key}:${value}`).join(';');
 const css = `.ghosted-stage{${declarations(tokens.values)}}[data-theme=dark] .ghosted-stage{${declarations(tokens.dark)}}`;
 ---
 <style is:inline set:html={css} />
-<div class="ghosted-stage" data-part-stage><slot /></div>
+<div class="ghosted-stage" data-part-stage={still ? undefined : true} data-part-still={still ? true : undefined}><slot /></div>

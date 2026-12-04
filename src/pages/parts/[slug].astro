@@ -1,6 +1,7 @@
 ---
 import SceneLayout from '@/layouts/SceneLayout.astro';
 import PaintedPlace from '@/components/scene/PaintedPlace.astro';
+import PartTile from '@/components/parts/PartTile.astro';
 import Specimen from '@/components/parts/Specimen.astro';
 import { parts, partsPlace } from '@/data/parts';
 export function getStaticPaths() { return parts.map(part => ({ params: { slug: part.slug }, props: { part } })); }
@@ -13,7 +14,6 @@ const { part } = Astro.props;
     <PaintedPlace {...partsPlace} eager />
     <div class="container">
       <article class="part-detail">
-        <Specimen slug={part.slug} />
         <div class="parts-detail-label">
           <a href="/parts/">All parts</a>
           <p class="part-source">{part.source}</p>
@@ -23,8 +23,9 @@ const { part } = Astro.props;
           <p>{part.accessibility}</p>
           {part.caseStudy && <a href={part.caseStudy}>Read the {part.source} case study</a>}
         </div>
+        <Specimen slug={part.slug} />
       </article>
-      <nav class="parts-more" aria-labelledby="more-parts"><h2 id="more-parts">More parts</h2><ul>{parts.filter(p => p.slug !== part.slug).map(p => <li><a href={`/parts/${p.slug}/`} data-cta="part-open" data-cta-source="parts-page">{p.title}</a></li>)}</ul></nav>
+      <nav class="parts-more" aria-labelledby="more-parts"><h2 id="more-parts">More parts</h2><div class="parts-more-grid">{parts.filter(p => p.slug !== part.slug).map(part => <PartTile {part} />)}</div></nav>
     </div>
   </section>
 </SceneLayout>

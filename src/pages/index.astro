@@ -13,7 +13,8 @@ import NowLog from "@/components/scene/NowLog.astro";
 import YouTubeFacade from "@/components/media/YouTubeFacade.astro";
 import { basics } from "@cv";
 import PartCard from "@/components/parts/PartCard.astro";
-import { parts } from "@/data/parts";
+import PartTile from "@/components/parts/PartTile.astro";
+import { parts, homePartsIntro } from "@/data/parts";
 import { homePlace } from "@/lib/scene/pairing";
 import { projectEyebrow } from "@/lib/project-label";
 
@@ -114,10 +115,13 @@ const homeDescription =
         }
       </ol>
       <div class="container view-all-row"><ArrowLink href="/projects" class="view-all">All case studies</ArrowLink></div>
-      <section id="parts" class="parts-strip container" aria-labelledby="home-parts-title">
-        <div class="parts-strip-head"><h2 id="home-parts-title">Parts</h2><ArrowLink href="/parts/">All parts</ArrowLink></div>
-        <div class="parts-grid">{parts.slice(0, 3).map(part => <PartCard {part} source="home-parts" compact />)}</div>
-      </section>
+      <Section id="parts" class="parts-strip container" title="Parts" titleId="home-parts-title" intro={homePartsIntro}>
+        <div class="home-parts-grid">
+          <PartCard part={parts[0]} source="home-parts" compact />
+          {parts.slice(1, 3).map(part => <PartTile {part} source="home-parts" />)}
+        </div>
+        <div class="parts-all"><ArrowLink href="/parts/">All parts</ArrowLink></div>
+      </Section>
   </Section>
 
   <Section class="writing painted-stop painted-chapter" contained={false} id="writing" title="Writing and videos" titleId="writing-heading" data-scene-stop="Writing and videos">
@@ -166,11 +170,11 @@ const homeDescription =
   .hero { display: grid; align-items: end; justify-items: center; min-height: calc(100svh - var(--scene-bar)); padding: var(--space-96) var(--layout-gutter) var(--space-64); }
   .hero-guide { display: none; }
   @media (min-width: 900px) {
-    .hero-copy { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-32); }
+    .hero-copy { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-32); align-items: end; }
     .hero-guide { display: block; position: absolute; top: 0; right: var(--space-48); width: calc(var(--space-96) + var(--space-64)); transform: translateY(-61.3%); pointer-events: none; }
     .hero-guide::before { content: ""; position: absolute; top: 61.3%; left: 0; width: 100%; border-top: var(--stroke-control) solid var(--accent-ground); opacity: .5; }
     .hero-avatar { width: 100%; transform-origin: 50% 61.3%; }
-    .hero-reel { margin-top: var(--space-96); }
+    .hero-reel { margin-top: calc(var(--space-40)*2); }
   }
   .hero-avatar:not([src]) { visibility: hidden; }
   :global(html.motion-guide) .hero-avatar { --enter-distance: calc(var(--space-16) * -1); animation: enter-rise calc(var(--motion-entry) * 2) var(--ease-out) both, guide-idle calc(var(--motion-entry) * 7) var(--ease-out) infinite alternate, guide-wave calc(var(--motion-entry) * 14) var(--ease-out) calc(var(--motion-entry) * 4) infinite; }
@@ -183,7 +187,7 @@ const homeDescription =
   .hero-words { min-width: 0; }
   .hero-reel { min-width: 0; margin-inline: 0; margin-bottom: 0; }
   .reel-bezel { position: relative; padding: var(--space-8); border: var(--stroke-frame) solid var(--text-sign); border-radius: var(--space-4); background: var(--accent-ground); box-shadow: var(--stroke-control) var(--stroke-bar) 0 var(--text-sign); }
-  .reel-bezel video, .reel-bezel img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; background: var(--bg-plate); }
+  .reel-bezel video, .reel-bezel img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--bg-plate); }
   .reel-bezel:has(noscript img) video { display: none; }
   .reel-caption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; align-content: start; gap: var(--space-8) var(--space-16); margin-top: var(--space-12); color: var(--text-sign); font-size: var(--type-small); line-height: var(--leading-ui); }
   .reel-caption a { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; text-underline-offset: .25em; }
@@ -216,14 +220,18 @@ const homeDescription =
   .writing-entry a:active, .quiet-link:active, .chapter-link :global(a:active), .contact-actions :global(.arrow-link:active), .view-all-row :global(a:active) { color: var(--text-muted); }
   .work { padding: 0; }
   .work :global(.section-head), .view-all-row, .contact :global(.container), .home-fallback { position: relative; padding: var(--space-32); background: var(--bg-plate); color: var(--text-primary); }
-  .work :global(.section-head) { padding-block: var(--space-48); }
+  .work > :global(.section-head) { padding-block: var(--space-48); }
   .work-list { margin: 0; padding: 0; list-style: none; }
   .view-all-row { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-32); padding-block: var(--space-32); }
   .contact { min-height: 100svh; display: grid; align-items: center; padding-block: var(--space-96); }
   @media (width < 900px) {
-    .hero { padding-bottom: var(--space-48); }
+    .hero { padding-top: calc(var(--space-96)*1.75); padding-bottom: var(--space-48); }
+    .hero-guide { display: block; position: absolute; top: 0; right: var(--space-8); width: var(--space-64); transform: translateY(-61.3%); pointer-events: none; }
+    .hero-avatar { width: 100%; }
+    .hero-name { max-width: calc(100% - var(--space-64)); }
     .hero-copy { width: min(100%, 36rem); padding: var(--space-24); }
     .hero-reel { margin-top: var(--space-24); }
+    .reel-bezel { padding: var(--space-4); }
     .hero-name { font-size: var(--type-section-title); }
     .hero-copy::after { left: 12%; box-shadow: 14rem 0 0 var(--accent-ground); }
     .work :global(.section-head), .contact :global(.container), .painted-chapter :global(.section-head) { padding: var(--space-24); }

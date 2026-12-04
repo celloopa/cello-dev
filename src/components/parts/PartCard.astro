@@ -6,13 +6,13 @@ const { part, source = 'parts-page', compact = false } = Astro.props;
 const Heading = compact ? 'h3' : 'h2';
 ---
 <article class:list={['part-panel', compact && 'part-compact']} aria-labelledby={`part-${part.slug}`}>
-  <Specimen slug={part.slug} {source} />
+  <Specimen slug={part.slug} {source} {compact} />
   <div class="part-label">
-    <span class="part-source">{part.source}</span>
+    {!compact && <span class="part-source">{part.source}</span>}
     <Heading id={`part-${part.slug}`}><a href={`/parts/${part.slug}/`} data-cta="part-open" data-cta-source={source}>{part.title}</a></Heading>
     <p>{part.description}</p>
     {!compact && <p>{part.craft}</p>}
-    <p class="part-dates">Shipped <time datetime={part.shipped}>{part.shipped}</time><br />Changed <time datetime={part.changed}>{part.changed}</time></p>
+    {!compact && <p class="part-dates">Shipped <time datetime={part.shipped}>{part.shipped}</time><br />Changed <time datetime={part.changed}>{part.changed}</time></p>}
     <a class="part-link" href={`/parts/${part.slug}/`} data-cta="part-open" data-cta-source={source}>Open part<span class="sr-only">: {part.title}</span></a>
   </div>
 </article>

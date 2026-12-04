@@ -78,13 +78,12 @@ export function queueHeroReel() {
   const reel = document.querySelector('[data-hero-reel]');
   if (!reel) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const desktop = matchMedia('(min-width: 900px)');
   const guide = document.querySelector('[data-guide-src]');
-  const guideSource = () => { if (desktop.matches && guide && !guide.src) guide.src = guide.dataset.guideSrc; };
+  const guideSource = () => { if (guide && !guide.src) guide.src = guide.dataset.guideSrc; };
   const boot = () => {
     // Defer all art/media until after the painted hero and its fonts have painted.
     if (document.hidden) { document.addEventListener('visibilitychange', boot, { once: true }); return; }
-    guideSource(); desktop.addEventListener('change', guideSource);
+    guideSource();
     startHeroReel({ video: reel.querySelector('video'), button: reel.querySelector('button'), link: reel.querySelector('a'), reduce });
   };
   const hero = document.querySelector('[data-eager] .painted-poster img');

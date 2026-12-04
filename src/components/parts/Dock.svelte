@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { RESUME } from '@/lib/parts/demo';
+  import { LETTER } from '@/lib/parts/demo';
   let { source = 'parts-page' }: { source?: string } = $props();
   const items = [
-    { key: 'summary', label: 'Summary', line: RESUME[3], count: 1 },
-    { key: 'experience', label: 'Larkspur Labs', line: RESUME[6], count: 2 },
+    { key: 'opening', label: 'Opening', line: { text: LETTER[0], after: 'Dear Fernwood Commerce hiring team,' }, count: 1 },
+    { key: 'paragraph', label: 'Why Fernwood', line: { text: LETTER[1], after: LETTER[2] }, count: 2 },
   ];
   let declined = $state<string[]>([]);
   let open = $state(false);
@@ -21,7 +21,8 @@
 </script>
 
 <div class="dock-demo">
-  <div class="dock-document" role="group" aria-label="Proposed resume changes">
+  <div class="dock-document" role="group" aria-label="Proposed cover-letter changes">
+    <p class="paper-demo-label">Made-up cover letter</p>
     {#each items as item}
       <div class="dock-line">
         <strong>{item.label}</strong>
