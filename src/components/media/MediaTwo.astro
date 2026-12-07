@@ -2,6 +2,7 @@
 /* MediaTwo: two images or videos side by side (one column on phones). Videos go through
    MediaVideo (Pause / Play, reduced motion keeps the still). */
 import MediaVideo from "./MediaVideo.astro";
+import { getPublicImageSize } from "@/lib/image-size";
 
 interface MediaItem {
   src: string;
@@ -19,16 +20,20 @@ const isVideo = (src: string) => src?.endsWith(".webm") || src?.endsWith(".mp4")
 
 <div class="media-gallery media-two">
   {
-    items.map((item) => (
-      <figure class="media-item">
-        {isVideo(item.src) ? (
-          <MediaVideo src={item.src} label={item.alt} class="project-media" />
-        ) : (
-          <img src={item.src} alt={item.alt || ""} class="project-media" loading="lazy" decoding="async" />
-        )}
-        {item.caption && <figcaption>{item.caption}</figcaption>}
-      </figure>
-    ))
+    items.map((item) => {
+      const video = isVideo(item.src);
+      const dims = video ? undefined : getPublicImageSize(item.src);
+      return (
+        <figure class="media-item">
+          {video ? (
+            <MediaVideo src={item.src} label={item.alt} class="project-media" />
+          ) : (
+            <img src={item.src} alt={item.alt || ""} width={dims?.width} height={dims?.height} class="project-media" loading="lazy" decoding="async" />
+          )}
+          {item.caption && <figcaption>{item.caption}</figcaption>}
+        </figure>
+      );
+    })
   }
 </div>
 

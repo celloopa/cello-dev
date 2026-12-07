@@ -7,6 +7,7 @@ import Education from "@/components/sections/Education.astro";
 import Skills from "@/components/sections/Skills.astro";
 import Projects from "@/components/sections/Projects.astro";
 import Section from "@/components/Section.astro";
+import ArrowLink from "@/components/ui/ArrowLink.astro";
 import ResumeSync from "@/components/svelte/ResumeSync.svelte";
 import { basics } from "@cv";
 
@@ -40,29 +41,15 @@ const github = profiles.find(({ network }) => network === "GitHub")?.url;
         </svg>
         <span>Download PDF</span>
       </a>
-      <a
+      <ArrowLink
         href="/cv.json"
         download="cv.json"
-        class="download-btn"
+        class="no-print"
         data-cta="resume-json"
         title="JSON Resume format — imports into Ghosted"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polyline points="16 18 22 12 16 6"></polyline>
-          <polyline points="8 6 2 12 8 18"></polyline>
-        </svg>
-        <span>Export cv.json</span>
-      </a>
+        Download résumé data (JSON)
+      </ArrowLink>
     </div>
     {import.meta.env.DEV && <ResumeSync client:load />}
   </Section>
@@ -95,7 +82,8 @@ const github = profiles.find(({ network }) => network === "GitHub")?.url;
   .download-row {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-16);
+    align-items: center;
+    gap: var(--space-16) var(--space-24);
   }
 
   .download-btn {

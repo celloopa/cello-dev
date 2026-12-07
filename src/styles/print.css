@@ -122,6 +122,15 @@
     padding-top: 0 !important;
   }
 
+  /* Remove screen reading-width caps so print uses the full page width */
+  section p,
+  article p,
+  article h5,
+  .description,
+  .highlights li {
+    max-width: none !important;
+  }
+
   /* Date chips */
   .date-range,
   time {

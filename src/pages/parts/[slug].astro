@@ -3,7 +3,7 @@ import SceneLayout from '@/layouts/SceneLayout.astro';
 import PaintedPlace from '@/components/scene/PaintedPlace.astro';
 import PartTile from '@/components/parts/PartTile.astro';
 import Specimen from '@/components/parts/Specimen.astro';
-import { parts, partsPlace } from '@/data/parts';
+import { parts, partsPlace, partSourceLabel } from '@/data/parts';
 export function getStaticPaths() { return parts.map(part => ({ params: { slug: part.slug }, props: { part } })); }
 const { part } = Astro.props;
 // TODO CDEV-139 lead: record each SSR still at 1200×630, ≤200 KB with Playwright.
@@ -16,12 +16,12 @@ const { part } = Astro.props;
       <article class="part-detail">
         <div class="parts-detail-label">
           <a href="/parts/">All parts</a>
-          <p class="part-source">{part.source}</p>
+          <p class="part-source">{partSourceLabel(part.source)}</p>
           <h1 id="part-title">{part.title}</h1>
           <p>{part.description}</p><p>{part.craft}</p>
           <p class="part-dates">Shipped <time datetime={part.shipped}>{part.shipped}</time><br />Changed <time datetime={part.changed}>{part.changed}</time></p>
           <p>{part.accessibility}</p>
-          {part.caseStudy && <a href={part.caseStudy}>Read the {part.source} case study</a>}
+          {part.caseStudy && <a href={part.caseStudy}>Read the {partSourceLabel(part.source)} case study</a>}
         </div>
         <Specimen slug={part.slug} />
       </article>

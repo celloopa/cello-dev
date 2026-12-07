@@ -90,7 +90,7 @@ const latest = story?.nowName ? latestFor(story.nowName) : undefined;
   h3 { font-family: var(--font-title); font-size: var(--type-hero-line); line-height: var(--leading-tight); margin: var(--space-12) 0 var(--space-24); }
   h3 a { display: flex; align-items: center; gap: var(--space-12); min-width: 0; color: inherit; text-decoration: none; overflow-wrap: anywhere; hyphens: auto; }
   h3 a:hover { color: var(--text-accent); }
-  .work-copy > p { line-height: var(--leading-read); }
+  .work-copy > p { max-width: var(--layout-measure); line-height: var(--leading-read); }
   .work-outcome { font-size: var(--type-small); }
   .work-now { padding-top: var(--space-12); border-top: var(--stroke-rule) solid var(--border-muted); font-size: var(--type-small); line-height: var(--leading-read); }
   .work-now-label { color: var(--text-accent); font-weight: var(--weight-bold); }

@@ -336,6 +336,12 @@ const menuLabel = activeNav?.label ?? "Menu";
     background: var(--bg-canvas);
   }
 
+  @media (width < 900px), (hover: none) {
+    .menu-key {
+      display: none;
+    }
+  }
+
   .menu-label {
     position: relative;
     z-index: 1;

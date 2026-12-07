@@ -22,9 +22,9 @@
 
 :root {
   /* Primitives: color (raw values, no meaning; components never use these directly) */
-  --ink-950: #001a11; /* Midnight Ink. The Dusk canvas, Day text. Cello family neutral. */
+  --ink-950: #001a11; /* Midnight Ink. The Dusk canvas, Day text. */
   --paper-50: #fff8ed; /* Legacy: /card only, goes with the card's migration. */
-  --paper-100: #f3ede2; /* Paper 100. The Day canvas. Cello family neutral. */
+  --paper-100: #f3ede2; /* Paper 100. The Day canvas. */
   --paper-200: #e0e0e0; /* Starlight. Dusk text. */
   --earth-400: #a89762; /* Earth. Grounding at Dusk. */
   --earth-500: #887850;
@@ -38,12 +38,12 @@
   --bg-raised: color-mix(in srgb, var(--paper-200) 3.5%, transparent); /* Panels and card bodies at rest. Don't stack two. */
   --bg-muted: color-mix(in srgb, var(--paper-200) 8%, transparent); /* Hover fields, code blocks, table stripes. Not for selected or current. */
   --bg-inverse: var(--paper-200); /* The rare inverted block. Text on it is --text-inverse. */
-  --bg-plate: var(--bg-canvas); /* An opaque panel carrying text over a scene or image (A1). Never translucent. */
+  --bg-plate: var(--bg-canvas); /* An opaque panel carrying text over a scene or image. Never translucent. */
   --text-primary: var(--paper-200); /* All reading text. */
   --text-muted: color-mix(in srgb, var(--paper-200) 82%, transparent); /* Metadata, dates, captions, ledes. Never fainter than this for text. */
   --text-inverse: var(--ink-950); /* Text on --bg-inverse or on --action-primary. */
-  --text-on-art: var(--paper-100); /* Text over scene art (A3, rewrite only): always with the copy scrim or the focus dim under it, and each line passes 4.5:1 (3:1 large) against the 99th-percentile brightest pixel under it. Same in Day and Dusk: the scene, not the theme, is the surface. */
-  --text-on-art-muted: color-mix(in oklab, var(--paper-100) 88%, var(--signal-500)); /* Labels over art or on the bar (A3): the bar's reading context. Same contrast rule as --text-on-art. */
+  --text-on-art: var(--paper-100); /* Text over scene art: always with the copy scrim or the focus dim under it, and each line passes 4.5:1 (3:1 large) against the 99th-percentile brightest pixel under it. Same in Day and Dusk: the scene, not the theme, is the surface. */
+  --text-on-art-muted: color-mix(in oklab, var(--paper-100) 88%, var(--signal-500)); /* Labels over art or on the bar: the bar's reading context. Same contrast rule as --text-on-art. */
   --text-accent: var(--signal-500); /* Section titles, eyebrows, the hero name. Never the only cue for a link. */
   --action-primary: var(--signal-500); /* Buttons, links, current nav item, scroll bar, selection. Green means action in both themes: signal-500 at Dusk, signal-700 at Day (4.70:1 on paper-100). */
   --focus-ring: var(--signal-500); /* Keyboard focus on everything: 3px, offset 3px. */
@@ -158,7 +158,7 @@
   --shadow-offset: 10px; /* The sill plate offset (I5). */
 
   /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* The house curve (Cello family layer). Arrivals, reveals, hovers. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* The house curve. Arrivals, reveals, hovers. */
   --motion-ui: 300ms; /* Hover, color, press, menu. */
   --motion-entry: 600ms; /* Reveal, slide, wipe, scale. */
   --motion-stagger: 60ms; /* Per item in a staggered entry. */
@@ -166,15 +166,15 @@
   --motion-page-wipe: 450ms; /* Signature: the page-to-page wipe (view transitions). */
   --motion-logo-loop: 12s; /* Signature: the logo's assemble-and-break loop. */
   --motion-logo-break: 700ms; /* Signature: the logo breaking apart on hover. */
-  --motion-arrival-stagger: 120ms; /* Signature (the landscape scenes, A3): the arrival's stagger, sky → far → mid → near (the far layer leads by 20ms more). Text never waits for it. */
-  --motion-arrival-overshoot: 0.107; /* Signature (the landscape scenes, A3): the nearest layer's spring overshoot on arrival (≈11%, damping 0.58); farther layers overshoot less. Half the drop on phones. */
-  --motion-focus: 550ms; /* Signature (the landscape scenes, A3): exploring ⇄ reading (≈95% of the focus recipe at this time). */
-  --motion-scene-fade: 700ms; /* Signature (the landscape scenes, A3): the ink atmosphere and the still's focus filter cross-fading between attention states. */
-  --motion-handoff: 400ms; /* Signature (the landscape scenes, A3): still ⇄ WebGL hand-off, and the place label and the bar's reading context coming and going. */
+  --motion-arrival-stagger: 120ms; /* Signature (the landscape scenes): the arrival's stagger, sky → far → mid → near (the far layer leads by 20ms more). Text never waits for it. */
+  --motion-arrival-overshoot: 0.107; /* Signature (the landscape scenes): the nearest layer's spring overshoot on arrival (≈11%, damping 0.58); farther layers overshoot less. Half the drop on phones. */
+  --motion-focus: 550ms; /* Signature (the landscape scenes): exploring ⇄ reading (≈95% of the focus recipe at this time). */
+  --motion-scene-fade: 700ms; /* Signature (the landscape scenes): the ink atmosphere and the still's focus filter cross-fading between attention states. */
+  --motion-handoff: 400ms; /* Signature (the landscape scenes): still ⇄ WebGL hand-off, and the place label and the bar's reading context coming and going. */
   --motion-none: 0s; /* No wait. The reduced-motion contract zeroes every delay with it, so content never waits on motion. */
   --motion-reading-active: 24s; /* Landscape reading drift: one slow movement phrase behind the work; no text or camera movement. Disabled by reduced motion, Save-Data and hidden tabs. */
   --motion-reading-rest: 60s; /* Landscape reading drift: time at rest between movement phrases, so background rendering can sleep. */
-  --motion-reading-strength: 0.2; /* Landscape reading drift: maximum fraction of each cut plane’s inspected motion cap. Keep all motion inside the scene manifest bounds. */
+  --motion-reading-strength: 0.2; /* Landscape reading drift: how far each painted layer may move while you read, as a share of its motion limit. */
 
   /* Scene (amendment A3, pending Cello; the rewrite's landscape pages only. Motion caps live in each scene's manifest, not here) */
   --scene-bar: 4rem; /* The dark top bar's height; the scene starts under it. */
@@ -204,10 +204,10 @@
   --atmos-dusk: color-mix(in srgb, var(--ink-950) 60%, transparent); /* Dusk stand-in: over a Day-art reading still shown in place of the WebGL scene (a Scene backdrop) in Dusk, the Dusk grade's darkening. Matched on Mirror Lake reading: the brightest 1% under 60% ink is 0.023 (1440) and 0.018 (390) relative luminance, WebGL Dusk 0.024 and 0.017. */
 
   /* Agent kit (AK-2, pending Cello; the /agent-kit section only. Not synced to Figma until approved, then these move into Primitives, Roles and Motion) */
-  --ember-400: #ff7a59; /* Primitive (AK-2, pending): Ember. Returned work on the Dusk canvas. No existing primitive can carry status: earth and blueprint are barred from it. Components never use it directly. */
-  --ember-700: #b3361c; /* Primitive (AK-2, pending): Deep ember. Returned work on the Day canvas. Components never use it directly. */
+  --ember-400: #ff7a59; /* Primitive: Ember. Returned work on the Dusk canvas. No existing primitive can carry status: earth and blueprint are barred from it. Components never use it directly. */
+  --ember-700: #b3361c; /* Primitive: Deep ember. Returned work on the Day canvas. Components never use it directly. */
   --status-returned: var(--ember-400); /* Returned work: the SENT BACK badge, the failed-criterion mark and the route back to the worker in the studio demo. Status only, never action or decoration, and never the only cue (always with the word). 7.08:1 on Dusk canvas, 5.21:1 on Day canvas. */
-  --motion-showcase-verdict: 300ms; /* Showcase tier (/agent-kit only; plays once, never loops; Pause motion and reduced motion land it at its end): the evaluator's PASS or SENT BACK badge fading in after the ticket arrives. */
+  --motion-showcase-verdict: 300ms; /* Showcase (Agent kit page only; plays once, never loops; Pause motion and reduced motion land it at its end): the evaluator's PASS or SENT BACK badge fading in after the ticket arrives. */
   --motion-showcase-travel: 700ms; /* Showcase tier: a ticket card moving from one station to the next (or back to the worker). Starts when the visitor presses Run ticket, or once by itself when the board is half in view; Pause motion lands it at the end. */
 
   /* Legacy aliases (old names kept so open branches build; removed once nothing uses them) */

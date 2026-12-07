@@ -6,6 +6,7 @@
  * Existing single-`src` uses render as before.
  */
 import MediaVideo from "./MediaVideo.astro";
+import { getPublicImageSize } from "@/lib/image-size";
 
 interface Props {
   src: string;
@@ -19,6 +20,7 @@ interface Props {
 
 const { src, alt = "", caption, poster, mp4, uncropped = false } = Astro.props;
 const isVideo = src?.endsWith(".webm") || src?.endsWith(".mp4");
+const dims = isVideo ? undefined : getPublicImageSize(src);
 ---
 
 <div class:list={["media-gallery", "media-full", { uncropped }]}>
@@ -27,7 +29,7 @@ const isVideo = src?.endsWith(".webm") || src?.endsWith(".mp4");
       isVideo ? (
         <MediaVideo src={src} mp4={mp4} poster={poster} label={alt} class="project-media" />
       ) : (
-        <img src={src} alt={alt} class="project-media" loading="lazy" decoding="async" />
+        <img src={src} alt={alt} width={dims?.width} height={dims?.height} class="project-media" loading="lazy" decoding="async" />
       )
     }
     {caption && <figcaption>{caption}</figcaption>}
