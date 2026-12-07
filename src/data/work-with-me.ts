@@ -17,5 +17,5 @@ export const workWithMe = {
   book: "Book a free 20-minute call",
   email: "Email me",
   /** The short version at the end of a case study. */
-  caseEnd: "I take on work like this for small businesses and product teams. The first call is free.",
+  caseEnd: "I'm looking for a full-time design engineer role. I also take on work like this for small businesses and product teams, and the first call is free.",
 } as const;

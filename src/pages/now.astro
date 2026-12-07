@@ -17,7 +17,7 @@ const nowPage = {
   ...originalNowPage,
   updated: latestNowLog[0] ? `Updated ${formatLogDate(latestNowLog[0].date, "long", true)}` : undefined,
   description: "What Cello is building now: Ghosted, the agent kit with Pocket Startup, and Crest, with what each one does and where it stands.",
-  lede: "Ghosted and the agent kit are live. Pocket Startup is planned, and Crest is in daily use by me. Each one says where it stands.",
+  lede: "Ghosted and the agent kit are live. Pocket Startup is planned, and Crest is in daily use by me.",
 };
 const products = nowEntries.filter((entry) => ["ghosted", "agent-kit", "crest"].includes(entry.id));
 const place = homeSection("how");

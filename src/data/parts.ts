@@ -59,7 +59,7 @@ export const parts: readonly Part[] = [
   {
     slug: 'proposal-card', source: 'Hive', title: 'Proposal card',
     description: 'Read the evidence behind a suggested task before deciding.',
-    craft: 'A state core and host adapter drive decisions; the card keeps focus when its buttons change.',
+    craft: 'One small state model runs Keep, Reject and Undo, and focus stays on the card while its buttons change.',
     shipped: '2026-10-31', changed: '2026-12-03',
     accessibility: 'Keep and Reject work by keyboard; the destination is a live status message.',
   },
@@ -73,14 +73,14 @@ export const parts: readonly Part[] = [
   {
     slug: 'clarify-prompt', source: 'Hive', title: 'Clarify prompt',
     description: 'Answer a short question before the work begins.',
-    craft: 'A state core holds the draft and answer record; native inputs handle the choices.',
+    craft: 'Your draft and answer live in one small state model; the choices are plain form inputs.',
     shipped: '2026-11-01', changed: '2026-12-03',
     accessibility: 'Choices have labels and number shortcuts; focus follows the question and the answer record.',
   },
   {
     slug: 'ai-status', source: 'Hive', title: 'AI status',
     description: 'See when AI is thinking, writing or waiting for help.',
-    craft: 'One state mapping chooses the message, status colour and available action.',
+    craft: 'One table decides the message, the colour and the action for each status.',
     shipped: '2026-11-01', changed: '2026-12-03',
     accessibility: 'The message uses a live status region; reduced motion keeps the status dot still.',
   },
@@ -108,14 +108,14 @@ export const parts: readonly Part[] = [
   {
     slug: 'progress', source: 'Hive', title: 'Progress',
     description: 'See how much of the work has shipped.',
-    craft: 'An accessible progress primitive supplies the bar semantics; its fill and shine follow the value.',
+    craft: 'Built on an accessible progress bar; the fill and its shine follow the value.',
     shipped: '2026-11-25', changed: '2026-12-03',
     accessibility: 'The bar has a label, current value and value text; reduced motion removes the fill animation.',
   },
 ];
 // An unused painted place: mossy shade suits a quiet bench for trying small things.
 export const partsPlace = { place: 'moss-falls', hour: 'morning' } as const;
-export const homePartsIntro = 'Small pieces from Ghosted and the Hive, on made-up data.';
+export const homePartsIntro = 'Small pieces from Ghosted and my agent workspace, on made-up data.';
 export const partsIntro = 'Small pieces from the apps I design and build. Try them here, on made-up data.';
 
 export const partGroups = [
