@@ -167,7 +167,7 @@ const current = (href: string) => {
           <a href="/" class="footer-logo" aria-label="Home"><Mark class="footer-mark" /></a>
           <nav class="footer-nav" aria-label="Footer navigation">
             <a href="/projects" aria-current={current("/projects")}>Work</a>
-            <ul class="footer-utils" aria-label="Utilities">
+            <ul class="footer-utils" aria-label="Site links">
               <li><a href="/about" aria-current={current("/about")}>About</a></li>
               <li><a href="/now" aria-current={current("/now")}>Now</a></li>
               <li><a href="/blog" aria-current={current("/blog")}>Writing</a></li>
@@ -196,7 +196,7 @@ const current = (href: string) => {
                     <IconButton
                       href={url}
                       data-cta={`social-${network === "Bsky" ? "bluesky" : network.toLowerCase()}`}
-                      title={network}
+                      title={network === "Bsky" ? "Bluesky" : network}
                       label={network === "Bsky" ? "Bluesky" : network}
                       target="_blank"
                       rel="noopener noreferrer"

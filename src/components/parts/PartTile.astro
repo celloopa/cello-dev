@@ -11,6 +11,6 @@ const description = descriptions[part.slug] ?? part.description;
   <div class="part-label">
     <h3>{part.title}</h3>
     <p>{description}</p>
-    <a class="part-link" href={`/parts/${part.slug}/`} data-cta="part-open" data-cta-source={source}>Open part<span class="sr-only">: {part.title}</span></a>
+    <a class="part-link" href={`/parts/${part.slug}/`} data-cta="part-open" data-cta-source={source} aria-label={`Open part: ${part.title}`}>Open part</a>
   </div>
 </article>
