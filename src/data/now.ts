@@ -29,7 +29,7 @@ export const nowPage = {
   title: "What I’m building now",
   description:
     "What Cello is building now: Ghosted, the agent kit and Pocket Startup, Crest, Tabor, Plate and Second Chair, with what each one does and where it stands.",
-  lede: "Three of these are live today: Ghosted, the agent kit and Second Chair’s code. The rest I use myself while I build them, and each one says where it stands.",
+  lede: "Three of these are live today: Ghosted, the agent kit and Second Chair’s code. The rest I use myself while I build them.",
 } as const;
 
 export const nowEntries: NowEntry[] = [
