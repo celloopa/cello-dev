@@ -8,6 +8,7 @@ import Panel from "@/components/ui/Panel.astro";
 interface MetaItem {
   label: string;
   value: string;
+  short?: string;
 }
 
 interface Props {
@@ -21,7 +22,7 @@ const { items } = Astro.props;
   {
     items.map((item) => (
       <Panel label={item.label}>
-        <p>{item.value}</p>
+        <p>{item.short ?? item.value}</p>
       </Panel>
     ))
   }

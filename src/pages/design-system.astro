@@ -90,7 +90,7 @@ const ease = byName("Motion", "--ease-out");
     <p class="eyebrow">Cello design system</p>
     <h1>Built from one file</h1>
     <p class="lede">
-      Every value on this page is read from <code>src/tokens/tokens.json</code> when the site
+      Every value on this page is read from one token file when the site
       builds, the same file its CSS is generated from. Two themes, Day and Dusk. Text only ever
       sits on a surface. Green means action, earth means ground.
     </p>
@@ -276,10 +276,10 @@ const ease = byName("Motion", "--ease-out");
   <section class="ds-section" aria-labelledby="change">
     <h2 id="change">How a change gets in</h2>
     <ol class="steps">
-      <li><strong>Edit <code>tokens.json</code></strong> first: the value, the theme pair or the use-when line.</li>
-      <li><strong>Run <code>pnpm tokens</code>.</strong> It writes the CSS this page and the site read.</li>
-      <li><strong>Build.</strong> <code>pnpm build</code> fails on a new raw color, size, space or duration, a hand-built keyframe, font or transition, or a token file that's out of date.</li>
-      <li><strong>Prove it.</strong> <code>pnpm ui:shots</code> compares every page pixel for pixel; <code>pnpm motion:table</code> lists every animation for a text diff.</li>
+      <li><strong>Edit the token file</strong> first: the value, the theme pair or the use-when line.</li>
+      <li><strong>Generate the CSS.</strong> One script writes the CSS this page and the site read.</li>
+      <li><strong>Build.</strong> The build fails on a new raw color, size, space or duration, a hand-built keyframe, font or transition, or a token file that's out of date.</li>
+      <li><strong>Prove it.</strong> A screenshot check compares every page pixel for pixel, and a motion table lists every animation for a text diff.</li>
     </ol>
   </section>
 </Layout>

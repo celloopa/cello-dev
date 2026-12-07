@@ -7,6 +7,7 @@
  */
 import MediaVideo from "@/components/media/MediaVideo.astro";
 import Tag from "@/components/ui/Tag.astro";
+import { getPublicImageSize } from "@/lib/image-size";
 
 interface Props {
   eyebrow: string;
@@ -23,6 +24,7 @@ interface Props {
 
 const { eyebrow, eyebrowKind = "role", title, lede, tags = [], maxTags = tags.length, tagsLabel = "Tags", cover } = Astro.props;
 const isVideo = (src: string) => src.endsWith(".webm") || src.endsWith(".mp4");
+const coverDims = cover && !isVideo(cover.src) ? getPublicImageSize(cover.src) : undefined;
 ---
 
 <header class="read-head container">
@@ -48,7 +50,7 @@ const isVideo = (src: string) => src.endsWith(".webm") || src.endsWith(".mp4");
       {isVideo(cover.src) ? (
         <MediaVideo src={cover.src} class="read-cover-media" />
       ) : (
-        <img src={cover.src} alt={cover.alt} class="read-cover-media" fetchpriority="high" />
+        <img src={cover.src} alt={cover.alt} width={coverDims?.width} height={coverDims?.height} class="read-cover-media" fetchpriority="high" />
       )}
     </div>
   )

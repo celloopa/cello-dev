@@ -6,7 +6,7 @@
   let art: HTMLSpanElement;
   let depth = 0;
   let over = $state(false);
-  let message = $state('Demo only. Nothing uploads.');
+  let message = $state('');
   let animations: Animation[] = [];
   const accept = 'application/pdf,.pdf,.docx,.txt';
   const hasFiles = (e: DragEvent) => [...(e.dataTransfer?.types ?? [])].includes('Files');
@@ -24,7 +24,7 @@
       ], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' }));
     }
   }
-  function reset() { clear(); depth = 0; over = false; message = 'Demo only. Nothing uploads.'; }
+  function reset() { clear(); depth = 0; over = false; message = ''; }
   onMount(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const settle = () => { if (media.matches) clear(); };
@@ -47,7 +47,7 @@
     <span class="dropzone-title">Drop your resume here</span>
     <span class="dropzone-choose">or choose a file</span>
     <span class="dropzone-touch">Choose your resume</span>
-    <span class="dropzone-hint">PDF, DOCX or TXT. Demo only.</span>
+    <span class="dropzone-hint">PDF, DOCX or TXT. Demo only; nothing uploads.</span>
   </button>
   <input bind:this={input} type="file" hidden {accept} onchange={() => { take(input.files); input.value = ''; }} />
 </div>

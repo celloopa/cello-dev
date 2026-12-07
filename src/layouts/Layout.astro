@@ -168,7 +168,7 @@ const SOCIAL_ICONS: SocialIcon = {
                       <a
                         href={url}
                         data-cta={`social-${network === "Bsky" ? "bluesky" : network.toLowerCase()}`}
-                        title={network}
+                        title={network === "Bsky" ? "Bluesky" : network}
                         aria-label={network === "Bsky" ? "Bluesky" : network}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -181,7 +181,7 @@ const SOCIAL_ICONS: SocialIcon = {
               }
             </ul>
             <span class="footer-meta">
-              © {currentYear} Cello Rondon · Built in Astro
+              © {currentYear} Cello Rondon
             </span>
           </div>
         </div>

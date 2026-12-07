@@ -1,5 +1,5 @@
 ---
-import type { Part } from '@/data/parts';
+import { partSourceLabel, type Part } from '@/data/parts';
 import Specimen from './Specimen.astro';
 import Still from './Still.astro';
 interface Props { part: Part; source?: 'home-parts' | 'parts-page'; compact?: boolean; heading?: 'h2' | 'h3'; }
@@ -9,7 +9,7 @@ const Heading = compact ? 'h3' : heading;
 <article class:list={['part-panel', compact && 'part-compact']} aria-labelledby={`part-${part.slug}`}>
   {part.source === 'Hive' ? <Still slug={part.slug} /> : <Specimen slug={part.slug} {source} {compact} />}
   <div class="part-label">
-    {!compact && <span class="part-source">{part.source}</span>}
+    {!compact && <span class="part-source">{partSourceLabel(part.source)}</span>}
     <Heading id={`part-${part.slug}`}><a href={`/parts/${part.slug}/`} data-cta="part-open" data-cta-source={source}>{part.title}</a></Heading>
     <p>{part.description}</p>
     {!compact && <p>{part.craft}</p>}

@@ -43,7 +43,8 @@ const external = variant === "external";
     display: inline-flex;
     gap: var(--space-8);
     align-items: center;
-    padding-bottom: var(--space-4);
+    min-height: var(--space-24);
+    padding-block: var(--space-4);
     border-bottom: var(--stroke-control) solid var(--action-primary);
     color: inherit;
     font-size: var(--type-ui);
@@ -52,6 +53,12 @@ const external = variant === "external";
     text-transform: uppercase;
     text-decoration: none;
     transition: color var(--motion-ui) var(--ease-out);
+  }
+
+  .arrow-link span {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
   }
 
   /* the tap area reaches the 44px touch target around the line without changing how it looks */

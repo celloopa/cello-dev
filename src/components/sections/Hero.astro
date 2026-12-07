@@ -71,11 +71,12 @@ const printInfo = [email, phone, linkedUrl].filter(Boolean).join(" • ");
 				{
 					profiles.map(({ network, url, username }) => {
 						const Icon = SOCIAL_ICONS[network];
+						const networkName = network === "Bsky" ? "Bluesky" : network;
 						return (
 							<IconButton
 								href={url}
-								label={`Visit ${name}'s profile in ${network} at ${username}`}
-								title={`Visit ${name}'s profile in ${network} at ${username}`}
+								label={`Visit ${name}'s profile on ${networkName} at ${username}`}
+								title={`Visit ${name}'s profile on ${networkName} at ${username}`}
 								target="_blank"
 								rel="noopener noreferrer"
 							>

@@ -11,8 +11,10 @@ const sections = { about: homeSection("about"), how: homeSection("how"), contact
   <section class="about-intro container" id="about" aria-labelledby="about-title" data-scene-focus data-scene-stop="About" data-scene-backdrop={sections.about}>
     <h1 id="about-title">About</h1>
     <p>I’m Marcelo. Most people call me Cello. I’m a product designer and design engineer in Portland, and I like carrying an idea through the details: what people need to do, how the interface helps them do it, and what has to work behind the scenes.</p>
-    <p>I came to product design through visual journalism and brand systems. In 2021 I started my own practice, Cello.Design, with brand and web design. Mantera was my first client. Asheville Dispensary followed, then The Green Phial, VegAvengers and River Phoenix Center for Peacebuilding. Legal Impact for Chickens is also part of my client work.</p>
-    <p>The practice grew with the work. Brand systems led into reusable interfaces, content platforms and internal tools, and in 2024 I began shipping production code collaboratively. Today I work across design and implementation, with attention to accessibility and to the people who will maintain what ships. At Asheville that means connecting three brands across websites, packaging, sales materials and production workflows. At VegAvengers it means giving two editors control of their own publishing platform.</p>
+    <p>I came to product design through visual journalism and brand systems. In 2021 I started my own practice, Cello.Design, with brand and web design.</p>
+    <p>Mantera was my first client. Asheville Dispensary followed, then The Green Phial, VegAvengers and River Phoenix Center for Peacebuilding. Legal Impact for Chickens is also part of my client work.</p>
+    <p>The practice grew with the work. Brand systems led into reusable interfaces, content platforms and internal tools, and in 2024 I began shipping production code collaboratively. Today I work across design and implementation, with attention to accessibility and to the people who will maintain what ships.</p>
+    <p>At Asheville that means connecting three brands across websites, packaging, sales materials and production workflows. At VegAvengers it means giving two editors control of their own publishing platform.</p>
     <p>I also make products of my own. Ghosted helps people manage their job search and tailor resumes with AI changes they can review. Crest, my planner on Mac and iPhone, is where I try out how a calm plan for the day should work. They give me room to follow a design decision through implementation, feedback and the next release.</p>
     <p>I want AI that keeps people in charge of their own tools.</p>
     <ArrowLink href="/resume">View Resume</ArrowLink>
@@ -96,6 +98,7 @@ const sections = { about: homeSection("about"), how: homeSection("how"), contact
   }
 
   .proof-item p {
+    max-width: var(--layout-measure);
     margin: 0 0 var(--space-16);
     font-size: var(--type-small);
     line-height: var(--leading-small);

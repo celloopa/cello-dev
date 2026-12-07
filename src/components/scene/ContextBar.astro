@@ -221,6 +221,19 @@ const current = (href: string) => {
     content: none;
   }
 
+  @media (width < 900px), (hover: none) {
+    .bar-key {
+      width: var(--space-8);
+      height: var(--space-8);
+      padding: 0;
+      background: var(--action-primary);
+    }
+
+    .bar-key::before {
+      content: none;
+    }
+  }
+
   /* reading: the project in view + All work join the corner; the page links step aside */
   .bar-context {
     display: none;
