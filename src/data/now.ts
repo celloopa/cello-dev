@@ -30,13 +30,12 @@ export const nowPage = {
   description:
     "What Cello is building now: Ghosted, the agent kit and Pocket Startup, Crest, Tabor, Plate and Second Chair, with what each one does and where it stands.",
   lede: "Three of these are live today: Ghosted, the agent kit and Second Chair’s code. The rest I use myself while I build them, and each one says where it stands.",
-  updated: "Updated November 2026",
 } as const;
 
 export const nowEntries: NowEntry[] = [
   {
     id: "ghosted",
-    hook: "Tailoring your resume for every job?",
+    hook: "Tailoring your resume for every job takes a while, so I built Ghosted",
     name: "Ghosted",
     body: [
       "proposes changes to your resume for each job, highlighted in yellow, and you keep or reject each one. An interview tab helps you prep, and thank-you notes are there for after.",
@@ -50,7 +49,7 @@ export const nowEntries: NowEntry[] = [
   },
   {
     id: "agent-kit",
-    hook: "Hand off a task to AI and come back to checked work",
+    hook: "I hand a task to my agents, and it comes back checked",
     name: "The agent kit",
     body: [
       "is how I hand work to Claude Code, Anthropic’s coding tool, shared as three prompts you copy. Together they set up sessions that plan the task, build it, check the build against the plan and ship it.",

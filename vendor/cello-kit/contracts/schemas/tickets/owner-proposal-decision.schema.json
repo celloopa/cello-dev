@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-proposal-decision.schema.json",
+  "title": "OwnerProposalDecisionProps",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "summary", "back"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^prp_[A-Za-z0-9_-]{1,64}$", "description": "The proposal its card shows; Keep and Reject post to that proposal's own route." },
+    "summary": { "type": "string", "maxLength": 2000, "description": "What the proposal does, as its card says it; empty when it has none." },
+    "back": { "type": "string", "enum": ["/app/admin"], "description": "Where the decision lands: the app's Admin page." }
+  }
+}

@@ -1,0 +1,64 @@
+/* Roles only: every value comes from var(--kit-…), set per app under [data-kit-mode].
+   Button (design/briefs/button-and-field.md): Figma set 2:18. Hover and Pressed are code-only states. */
+.kit-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kit-space-8);
+  min-block-size: 2.25rem;
+  padding: 0 var(--kit-space-16);
+  border: 1px solid transparent;
+  border-radius: var(--kit-radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 120ms ease, opacity 120ms ease, transform 120ms ease;
+}
+/* Touch is 44 px, for phone screens (iOS 44 pt); Compact is 36 px. */
+.kit-button[data-size="touch"] { min-block-size: 2.75rem; }
+
+.kit-button[data-style="primary"] { background: var(--kit-action-primary); color: var(--kit-text-on-action); }
+.kit-button[data-style="danger"] { background: var(--kit-status-danger); color: var(--kit-text-on-danger); }
+.kit-button[data-style="secondary"] { border-color: var(--kit-border-strong); }
+/* Quiet has no horizontal inset, so an inline action lines up with the text around it. */
+.kit-button[data-style="quiet"] { padding-inline: 0; color: var(--kit-action-text); }
+
+/* Hover only where there's a pointer, so a tap doesn't leave a button looking hovered. */
+@media (hover: hover) {
+  /* Older hosts may supply only the base action role; keep its readable fill until they add hover. */
+  .kit-button[data-style="primary"]:not([aria-disabled="true"]):hover { background: var(--kit-action-primary-hover, var(--kit-action-primary)); }
+  .kit-button[data-style="danger"]:not([aria-disabled="true"]):hover { background: var(--kit-status-danger-hover); }
+  .kit-button[data-style="secondary"]:not([aria-disabled="true"]):hover { background: var(--kit-surface-hover); }
+  /* A quiet button reads like a link: it underlines instead of taking a tint, which would cost its text contrast. */
+  .kit-button[data-style="quiet"]:not([aria-disabled="true"]):hover { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+/* Pressed: a slight shrink, no colour of its own. */
+.kit-button:not([aria-disabled="true"]):active { transform: scale(0.98); }
+
+/* The focus ring is a 2 px outside ring kept out of layout. On a filled style it's border/strong, because a ring in
+   the fill's own colour would disappear. */
+.kit-button:focus-visible { outline: 2px solid var(--kit-focus-ring); outline-offset: 2px; }
+.kit-button:is([data-style="primary"], [data-style="danger"]):focus-visible { outline-color: var(--kit-border-strong); }
+
+/* Disabled keeps focus (aria-disabled), so a keyboard user can still reach it and hear why. */
+.kit-button[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
+/* Loading: a request is in flight. The button holds its colour and shows a spinner. */
+.kit-button[aria-busy="true"] { opacity: 1; cursor: progress; }
+.kit-button__spinner {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: kit-button-spin 0.8s linear infinite;
+}
+@keyframes kit-button-spin { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-button { transition: none; }
+  .kit-button:not([aria-disabled="true"]):active { transform: none; }
+  .kit-button__spinner { animation: none; }
+}

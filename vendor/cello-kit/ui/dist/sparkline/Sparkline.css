@@ -1,0 +1,8 @@
+/* Roles only. The kit's own sparkline: a muted line with round ends and a dot at the newest value. */
+.kit-sparkline { display: block; inline-size: 100%; overflow: visible; }
+.kit-sparkline__line { fill: none; stroke: var(--kit-text-muted); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+/* A zero-length line with a round cap draws a dot that keeps its shape under preserveAspectRatio="none". */
+.kit-sparkline__end { stroke: var(--kit-text-primary); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+@media (forced-colors: active) {
+  .kit-sparkline__line, .kit-sparkline__end { stroke: CanvasText; }
+}

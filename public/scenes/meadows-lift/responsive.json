@@ -1,0 +1,78 @@
+{
+  "/scenes/meadows-lift/sky-depth-clean.webp": {
+    "src": "/scenes/meadows-lift/sky-depth-clean-large.webp",
+    "width": 1440,
+    "height": 1080,
+    "srcset": "/scenes/meadows-lift/sky-depth-clean-small.webp 1280w, /scenes/meadows-lift/sky-depth-clean-large.webp 1440w",
+    "small": {
+      "src": "/scenes/meadows-lift/sky-depth-clean-small.webp",
+      "width": 1280,
+      "height": 960
+    }
+  },
+  "/scenes/meadows-lift/far-depth-clean.webp": {
+    "src": "/scenes/meadows-lift/far-depth-clean-large.webp",
+    "width": 1440,
+    "height": 1080,
+    "srcset": "/scenes/meadows-lift/far-depth-clean-small.webp 1280w, /scenes/meadows-lift/far-depth-clean-large.webp 1440w",
+    "small": {
+      "src": "/scenes/meadows-lift/far-depth-clean-small.webp",
+      "width": 1280,
+      "height": 960
+    }
+  },
+  "/scenes/meadows-lift/lift-cables.webp": {
+    "src": "/scenes/meadows-lift/lift-cables-large.webp",
+    "width": 1440,
+    "height": 1080,
+    "srcset": "/scenes/meadows-lift/lift-cables-small.webp 1280w, /scenes/meadows-lift/lift-cables-large.webp 1440w",
+    "small": {
+      "src": "/scenes/meadows-lift/lift-cables-small.webp",
+      "width": 1280,
+      "height": 960
+    }
+  },
+  "/scenes/meadows-lift/terrain-cable-occlusion.webp": {
+    "src": "/scenes/meadows-lift/terrain-cable-occlusion-large.webp",
+    "width": 1440,
+    "height": 1080,
+    "srcset": "/scenes/meadows-lift/terrain-cable-occlusion-small.webp 1280w, /scenes/meadows-lift/terrain-cable-occlusion-large.webp 1440w",
+    "small": {
+      "src": "/scenes/meadows-lift/terrain-cable-occlusion-small.webp",
+      "width": 1280,
+      "height": 960
+    }
+  },
+  "/scenes/meadows-lift/still.webp": {
+    "src": "/scenes/meadows-lift/still-large.webp",
+    "width": 1440,
+    "height": 1080,
+    "srcset": "/scenes/meadows-lift/still-small.webp 768w, /scenes/meadows-lift/still-large.webp 1440w",
+    "small": {
+      "src": "/scenes/meadows-lift/still-small.webp",
+      "width": 768,
+      "height": 576
+    },
+    "mobile": {
+      "src": "/scenes/meadows-lift/still-phone.webp",
+      "width": 900,
+      "height": 900
+    }
+  },
+  "/scenes/meadows-lift/read.webp": {
+    "src": "/scenes/meadows-lift/read-large.webp",
+    "width": 768,
+    "height": 576,
+    "srcset": "/scenes/meadows-lift/read-large.webp 768w",
+    "small": {
+      "src": "/scenes/meadows-lift/read-small.webp",
+      "width": 768,
+      "height": 576
+    },
+    "mobile": {
+      "src": "/scenes/meadows-lift/read-phone.webp",
+      "width": 576,
+      "height": 576
+    }
+  }
+}

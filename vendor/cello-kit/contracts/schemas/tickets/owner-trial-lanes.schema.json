@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-trial-lanes.schema.json",
+  "title": "OwnerTrialLanesProps",
+  "description": "Prototype behind /app/inbox?kit316=lanes: the triage inbox (one decision per new item: Mine, Ready queue, Drop, each posting the triage route) and the two lanes that never mix: his batches, and the agents' ready queue under a slot cap. Display only: nothing here starts work.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["home", "layout", "triage", "yours", "agents"],
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[A-Z]{2,6}-[1-9][0-9]{0,6}$" },
+    "href": { "type": "string", "pattern": "^/app/" },
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "space", "title", "href"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "space": { "type": "string" },
+        "title": { "type": "string" },
+        "href": { "$ref": "#/$defs/href" },
+        "priority": { "enum": ["urgent", "high", "normal", "low"], "description": "Its own priority." },
+        "counts": { "enum": ["urgent", "high", "normal", "low"], "description": "The priority it counts as in the queue, after a step up per full day waited since ready." },
+        "meta": { "type": "string", "description": "One plain line: its session, how long it has waited, or its last progress comment." }
+      }
+    }
+  },
+  "properties": {
+    "home": { "type": "string", "pattern": "^/app/inbox\\?kit316=lanes" },
+    "layout": { "enum": ["stacked", "tabs"], "description": "stacked: the lanes side by side at desk width, stacked on a phone (his first). tabs: the trial with two tabs on a phone." },
+    "triage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "items"],
+      "properties": {
+        "mode": { "enum": ["one", "stack"], "description": "one: one new item at a time. stack: the trial with three at once." },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "space", "title", "href", "filedBy", "filedAgo", "nextAction"],
+            "properties": {
+              "key": { "$ref": "#/$defs/key" },
+              "space": { "type": "string" },
+              "title": { "type": "string" },
+              "href": { "$ref": "#/$defs/href" },
+              "filedBy": { "type": "string" },
+              "filedAgo": { "type": "string" },
+              "nextAction": { "type": "boolean", "description": "Whether a Next action: line is written on it." }
+            }
+          }
+        }
+      }
+    },
+    "undo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "decision", "title"],
+      "description": "The item he just decided on a page without scripts: its Undo, until the next page load.",
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "decision": { "enum": ["mine", "queue", "drop"] },
+        "title": { "type": "string" }
+      }
+    },
+    "yours": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["batches"],
+      "properties": {
+        "batches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "count", "html"],
+            "properties": {
+              "id": { "enum": ["approvals", "answers", "walkthroughs", "tasks"] },
+              "title": { "type": "string" },
+              "count": { "type": "integer", "minimum": 0 },
+              "note": { "type": "string", "description": "A short split, such as the devices of the walkthroughs." },
+              "html": { "type": "string", "description": "The batch's items, server-rendered with today's answer and Done already forms." }
+            }
+          }
+        }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cap", "busy", "running", "waiting", "making", "stopped", "review", "failed"],
+      "properties": {
+        "cap": { "type": "integer", "minimum": 1 },
+        "busy": { "type": "integer", "minimum": 0 },
+        "running": { "type": "array", "items": { "$ref": "#/$defs/job" } },
+        "waiting": { "type": "array", "items": { "$ref": "#/$defs/job" } },
+        "making": { "type": "array", "items": { "$ref": "#/$defs/job" } },
+        "review": { "type": "array", "items": { "$ref": "#/$defs/job" }, "description": "Ready jobs in review that no approval card names." },
+        "stopped": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count"],
+          "properties": { "count": { "type": "integer", "minimum": 0 }, "keys": { "type": "array", "items": { "$ref": "#/$defs/key" } } }
+        },
+        "failed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "space", "title", "href", "doing", "stopped", "away"],
+            "properties": {
+              "key": { "$ref": "#/$defs/key" },
+              "space": { "type": "string" },
+              "title": { "type": "string" },
+              "href": { "$ref": "#/$defs/href" },
+              "doing": { "type": "string", "description": "Its last progress comment before it failed, or a plain line that none was written." },
+              "stopped": { "type": "string", "description": "Where it stopped: its status and the note left when it failed." },
+              "away": { "type": "boolean", "description": "It failed after his last touch anywhere." }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/attachment.schema.json",
+  "x-schemaVersion": 1,
+  "title": "TicketAttachment",
+  "description": "An image attached to a ticket comment, as an upload answers and as a comment event lists it. Metadata only: the bytes are read from GET /v1/attachments/:id (or /app/a/:id on the owner's pages), never inlined.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "width",
+    "height",
+    "bytes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^att-[A-Za-z0-9_-]{24}$",
+      "description": "A random id, never a file name."
+    },
+    "type": {
+      "enum": [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/gif"
+      ],
+      "description": "Read from the file's own bytes, never from what the uploader said."
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10485760,
+      "description": "The stored size, after the service stripped the image's metadata."
+    }
+  }
+}

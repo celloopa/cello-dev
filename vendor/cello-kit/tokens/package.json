@@ -1,0 +1,26 @@
+{
+  "name": "@cello-kit/tokens",
+  "version": "0.5.0",
+  "description": "The kit's semantic roles as CSS custom properties, one mode per app theme, generated from design/kit-roles.json after `pnpm tokens:sync` reads each app's own tokens (decision 18). Built by scripts/build-tokens.ts; don't edit the generated files.",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./tokens.css": "./tokens.css",
+    "./tokens.json": "./tokens.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.d.ts",
+    "index.js",
+    "tokens.css",
+    "tokens.json",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=24"
+  }
+}

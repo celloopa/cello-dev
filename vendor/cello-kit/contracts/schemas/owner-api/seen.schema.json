@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/owner-api/seen.schema.json",
+  "title": "OwnerAPISeen",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "key": {
+      "type": "string"
+    },
+    "seenUpTo": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "key",
+    "seenUpTo"
+  ],
+  "additionalProperties": false
+}

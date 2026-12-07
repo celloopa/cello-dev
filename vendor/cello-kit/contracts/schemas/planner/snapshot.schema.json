@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/planner/snapshot.schema.json",
+  "title": "PlannerSnapshot",
+  "description": "POST /v1/planner/snapshot: the day planner's plan and tracked time for a window of days, sent by the planner app on the Mac. Text only: each block's title, area, project and times, each tracked stretch, the day's habits, whether the day was planned, and whether he closed it (opened the evening receipt). A habit that counts Apple Health workouts is left out altogether; workouts are in Plate's snapshot. Never notes, inbox items, health data or attachments. A meeting goes without its title. One device sends; a second sender would overwrite the first's days.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "timeZone",
+    "window",
+    "days"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "timeZone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "The IANA zone the days are in, such as America/Los_Angeles."
+    },
+    "window": {
+      "title": "PlannerWindow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "description": "The days this snapshot speaks for, both ends included, at most 62. The server replaces every day inside it with the days sent (a day left out is removed) and keeps days outside it.",
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "days": {
+      "type": "array",
+      "maxItems": 62,
+      "items": {
+        "title": "PlannerDay",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "day",
+          "blocks"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "The planner's own day, which may not end at midnight (a 1:00 block can belong to the day before). The server never checks a block's times against it."
+          },
+          "planned": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Derived by the planner: the day has a block Cello placed, or a proposed change he kept. Null or absent means the planner can't say."
+          },
+          "plannedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The earliest of those. Null when planned isn't true."
+          },
+          "closed": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "True when Cello opened the planner's evening receipt (\"Done for the day\") for this day, on any device that reports it. It says only that he opened it: not that the day's blocks were done or marked. False means he didn't open it, with no judgement. Absent or null means unknown (a day before the planner recorded this, or a day still ahead)."
+          },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When he first opened the evening receipt for this day. Null or absent unless closed is true."
+          },
+          "blocks": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "title": "PlannerBlock",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "start",
+                "end"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 200,
+                  "description": "Null for a meeting or a busy block, which never send their titles. Trimmed to 200 characters by the sender."
+                },
+                "area": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 80,
+                  "description": "The area of life or work the block belongs to, in the planner's own words."
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "project": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 80,
+                  "description": "The project the block's task belongs to, when Cello lets project names out."
+                },
+                "kind": {
+                  "enum": [
+                    "task",
+                    "habit",
+                    "meeting",
+                    "busy",
+                    "other",
+                    null
+                  ],
+                  "description": "A workout that arrives from Plate as a calendar event is other, and keeps its title."
+                },
+                "state": {
+                  "enum": [
+                    "open",
+                    "done",
+                    "skipped",
+                    "letGo"
+                  ],
+                  "description": "open: not marked done. Past its end, for every kind, that means only that Cello hasn't marked it: he marks in bursts, and work often moves to a later block. It is never a miss on its own; a reader may ask about it but mustn't report it as skipped. skipped: he said it didn't happen. letGo: he let it go, which is neutral and never a miss. A meeting is only ever open, done or skipped. Absent: the planner makes no claim for this block (its work moved on, or it's a kind it never counts). A removed block is left out."
+                }
+              }
+            }
+          },
+          "tracked": {
+            "type": "array",
+            "maxItems": 500,
+            "description": "Every stretch of tracked time, under the planner's day it started in. This is the only source of tracked time: a block carries no total of its own.",
+            "items": {
+              "title": "PlannerTracked",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "start",
+                "seconds"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "blockId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 100,
+                  "description": "The block it was tracked against, or null for time tracked outside the plan. The server doesn't check it: the block may sit on another day."
+                },
+                "area": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 80,
+                  "description": "Its own area. Null means use the block's."
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 200
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "end": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Null while the timer is still running."
+                },
+                "seconds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 86400,
+                  "description": "Time worked, after pauses, so it can be less than end minus start. While the timer is still running (end is null), the seconds so far at generatedAt. Capped at a day by the sender."
+                },
+                "project": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 80,
+                  "description": "Its own project. Null means use the block's."
+                }
+              }
+            }
+          },
+          "habits": {
+            "type": "array",
+            "maxItems": 100,
+            "description": "The day's habits that have no time of their own, so never become blocks. A habit that counts Apple Health workouts is left out altogether, on every day; workouts are in Plate's snapshot.",
+            "items": {
+              "title": "PlannerHabit",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "title",
+                "done"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "The habit's own id, the same on every day."
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "done": {
+                  "type": "boolean"
+                },
+                "doneAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "The sending device, such as mac or phone, for the server's log. Optional."
+    }
+  }
+}

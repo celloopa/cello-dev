@@ -1,0 +1,28 @@
+---
+import SceneLayout from "@/layouts/SceneLayout.astro";
+import PaintedPlace from "@/components/scene/PaintedPlace.astro";
+import WorkWithMe from "@/components/WorkWithMe.astro";
+import { studioPlace } from "@/lib/scene/pairing";
+---
+
+<SceneLayout title="Hire me for a project" canonicalPath="/studio" place={studioPlace.place} painted>
+  <section class="studio painted-stop" aria-labelledby="studio-heading" data-scene-stop="Hire me for a project">
+    <PaintedPlace {...studioPlace} eager />
+    <div class="container">
+      <div class="studio-panel">
+        <h1 id="studio-heading">Hire me for a project</h1>
+        <WorkWithMe source="studio" />
+      </div>
+    </div>
+  </section>
+</SceneLayout>
+
+<style>
+  .studio { min-height: 100svh; padding-block: var(--space-96); display: grid; align-items: center; }
+  .studio-panel { padding: var(--space-32); background: var(--bg-plate); color: var(--text-primary); }
+  /* no cards inside the plate: each way is set off by a rule above it (rubric item 13) */
+  .studio-panel :global(.way) { border-width: 0; border-top-width: var(--stroke-control); padding-inline: 0; }
+  h1 { max-width: var(--layout-measure); margin: 0; font: var(--weight-bold) var(--type-page-title) / var(--leading-tight) var(--font-title); color: var(--text-accent); }
+  .studio-panel :global(.actions a:active) { transform: translateY(var(--stroke-control)); }
+  @media (width < 900px) { .studio-panel { padding: var(--space-24); } }
+</style>

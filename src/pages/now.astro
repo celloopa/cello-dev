@@ -7,10 +7,19 @@ import SceneLayout from "@/layouts/SceneLayout.astro";
 import Panel from "@/components/ui/Panel.astro";
 import MediaVideo from "@/components/media/MediaVideo.astro";
 import ArrowLink from "@/components/ui/ArrowLink.astro";
+import NowLog from "@/components/scene/NowLog.astro";
+import { latestNowLog, formatLogDate } from "@/data/now-log";
 import WorkWithMe from "@/components/WorkWithMe.astro";
 import { homeSection } from "@/lib/scene/pairing";
-import { nowEntries, nowPage } from "@/data/now";
+import { nowEntries, nowPage as originalNowPage } from "@/data/now";
 
+const nowPage = {
+  ...originalNowPage,
+  updated: latestNowLog[0] ? `Updated ${formatLogDate(latestNowLog[0].date, "long", true)}` : undefined,
+  description: "What Cello is building now: Ghosted, the agent kit with Pocket Startup, and Crest, with what each one does and where it stands.",
+  lede: "Ghosted and the agent kit are live. Pocket Startup is planned, and Crest is in daily use by me. Each one says where it stands.",
+};
+const products = nowEntries.filter((entry) => ["ghosted", "agent-kit", "crest"].includes(entry.id));
 const place = homeSection("how");
 ---
 
@@ -25,12 +34,17 @@ const place = homeSection("how");
     <header class="now-head">
       <h1>{nowPage.title}</h1>
       <p class="now-lede">{nowPage.lede}</p>
-      <p class="now-updated">{nowPage.updated}</p>
+      {nowPage.updated && <p class="now-updated">{nowPage.updated}</p>}
     </header>
+
+    <section class="latest" aria-labelledby="latest-heading">
+      <h2 id="latest-heading">Latest</h2>
+      <NowLog />
+    </section>
 
     <ol class="now-list">
       {
-        nowEntries.map((entry) => (
+        products.map((entry) => (
           <Panel as="li" class:list={["entry", { "entry--wide": entry.clips?.length }]} id={entry.id} aria-labelledby={`${entry.id}-hook`}>
             <h2 class="entry-hook" id={`${entry.id}-hook`}>{entry.hook}</h2>
             {(entry.image || entry.clips) && (
@@ -71,6 +85,8 @@ const place = homeSection("how");
 </SceneLayout>
 
 <style>
+  .latest { margin-top: var(--space-48); }
+  .latest h2 { width: fit-content; padding: var(--space-16); background: var(--bg-plate); color: var(--text-primary); margin: 0 0 var(--space-24); font: var(--weight-bold) var(--type-heading) / var(--leading-title) var(--font-title); }
   .now {
     padding-block: var(--space-96) var(--space-96);
   }
@@ -78,6 +94,8 @@ const place = homeSection("how");
   h1 {
     margin: 0;
     font: var(--weight-bold) var(--type-display-scene) / var(--leading-tight) var(--font-title);
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   .now-lede {

@@ -15,7 +15,8 @@ if (Astro.props.guide) {
 const read = Astro.props.focused ? scene.read : null;
 const anchor = scene.layers[0]?.anchor ?? [0.5, 0.5];
 const poster = read ?? scene.still;
-const mobilePoster = !read ? scene.still.mobile : null;
+const mobilePoster = poster.delivery.mobile;
+const independentMobile = !read && !!scene.still.mobile;
 const label = `${scene.place} · ${scene.month}`;
 const backdrops = (Astro.props.backdrops ?? []).filter((id) => id !== scene.id);
 const pct = (v: number) => `${+(v * 100).toFixed(2)}%`;
@@ -24,17 +25,19 @@ const pct = (v: number) => `${+(v * 100).toFixed(2)}%`;
 <div class="scene" data-scene aria-hidden="true">
   <div class="scene-still" data-read-still={read ? "" : undefined} data-composite-still={!read ? "" : undefined}>
     <picture>
-      {mobilePoster && <source media="(max-width: 768px)" srcset={mobilePoster.src} />}
+      {mobilePoster && <source media={independentMobile ? "(max-width: 768px)" : "(max-width: 768px) and (orientation: portrait)"} srcset={mobilePoster.src} />}
       <img
         class="scene-read scene-poster"
         data-scene-poster
         src={poster.src}
+        srcset={poster.delivery.srcset}
+        sizes="max(100vw, 150vh)"
         width={poster.width}
         height={poster.height}
         alt=""
         fetchpriority="high"
         decoding="async"
-        style={`--ax:${pct(anchor[0])};--ay:${pct(anchor[1])};--mx:${pct(mobilePoster ? .5 : poster.mobileX)};--my:50%`}
+        style={`--ax:${pct(anchor[0])};--ay:${pct(anchor[1])};--mx:${pct(independentMobile ? .5 : poster.mobileX)};--my:50%`}
       />
     </picture>
     {scene.layers.map(plane => <ScenePlane {plane} />)}
@@ -50,7 +53,7 @@ const pct = (v: number) => `${+(v * 100).toFixed(2)}%`;
       img.addEventListener("error", async () => {
         const cuts = [...host.querySelectorAll(".scene-layer")];
         try {
-          await Promise.all(cuts.map(i => { i.src = i.dataset.src; return i.decode(); }));
+          await Promise.all(cuts.map(i => { i.src = matchMedia("(max-width: 768px)").matches ? i.dataset.mobileSrc || i.dataset.src : i.dataset.src; return i.decode(); }));
           host.querySelector(".scene-still").setAttribute("data-cut-fallback", "");
         } catch {}
       });

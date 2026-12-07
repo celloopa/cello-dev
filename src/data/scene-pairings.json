@@ -20,5 +20,35 @@
     "meadows",
     "meadows-lift",
     "salmon-ridge"
-  ]
+  ],
+  "homePlaces": {
+    "hero": {
+      "place": "mirror-lake",
+      "hour": "dawn"
+    },
+    "now": {
+      "place": "meadows-lift",
+      "hour": "morning"
+    },
+    "work": {
+      "place": "ramona",
+      "hour": "midday"
+    },
+    "writing": {
+      "place": "bald-mountain",
+      "hour": "afternoon"
+    },
+    "contact": {
+      "place": "over-hood",
+      "hour": "dusk"
+    },
+    "footer": {
+      "place": "mirror-lake",
+      "hour": "night"
+    }
+  },
+  "studioPlace": {
+    "place": "ecola",
+    "hour": "dusk"
+  }
 }

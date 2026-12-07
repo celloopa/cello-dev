@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/design/look.schema.json",
+  "title": "DesignLook",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "css", "tokens", "fonts", "fixedRules", "usage"],
+  "properties": {
+    "slug": { "type": "string" },
+    "css": { "type": "string" },
+    "tokens": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "fonts": { "type": "array", "items": { "type": "string" } },
+    "fixedRules": { "type": "array", "items": { "type": "string" } },
+    "usage": { "type": "string" }
+  }
+}

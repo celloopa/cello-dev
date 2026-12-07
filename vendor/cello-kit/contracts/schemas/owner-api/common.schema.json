@@ -1,0 +1,771 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/owner-api/common.schema.json",
+  "title": "OwnerAPICommon",
+  "x-schemaVersion": 1,
+  "$defs": {
+    "identity": {
+      "type": "object",
+      "properties": {
+        "handle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "handle",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "picture": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "thumbnailUrl": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "url",
+        "thumbnailUrl",
+        "type",
+        "width",
+        "height",
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "slot": {
+      "type": "object",
+      "properties": {
+        "service": {
+          "type": "string"
+        },
+        "app": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "service",
+        "app",
+        "environment",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "observable",
+            "eyes",
+            "lead"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "sign-in",
+                "2fa",
+                "secret",
+                "payment",
+                "judgement"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "type": "string"
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/slot"
+          }
+        },
+        "open": {
+          "type": "boolean"
+        },
+        "waitingOn": {
+          "type": "string"
+        },
+        "response": {
+          "type": "object",
+          "required": [
+            "answered"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "answered": {
+              "type": "boolean"
+            },
+            "differently": {
+              "type": "boolean"
+            },
+            "words": {
+              "type": "string"
+            }
+          }
+        },
+        "by": {
+          "enum": [
+            "owner",
+            "lead"
+          ]
+        },
+        "words": {
+          "type": "string"
+        },
+        "guards": {
+          "type": "boolean"
+        },
+        "fresh": {
+          "type": "boolean"
+        },
+        "photos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "width",
+              "height",
+              "url",
+              "thumbnailUrl"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "url": {
+                "type": "string"
+              },
+              "thumbnailUrl": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "kind",
+        "reason",
+        "state",
+        "slots",
+        "open"
+      ],
+      "additionalProperties": false
+    },
+    "card": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "go",
+            "pick",
+            "ok",
+            "walkthrough"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "pick": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pickWhy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lookAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pictures": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/picture"
+          }
+        },
+        "project": {
+          "type": "string"
+        },
+        "lead": {
+          "$ref": "common.schema.json#/$defs/identity"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "seenVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seenEvent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/step"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "title",
+        "question",
+        "options",
+        "pick",
+        "pickWhy",
+        "lookAt",
+        "pictures",
+        "project",
+        "lead",
+        "createdAt",
+        "seenVersion",
+        "seenEvent",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "message": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "author": {
+          "$ref": "common.schema.json#/$defs/identity"
+        },
+        "time": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "markup": {
+          "type": "string"
+        },
+        "mentions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/picture"
+          }
+        },
+        "replyTo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "at": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "at"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "waiting": {
+          "type": "boolean",
+          "description": "On a channel read: the message waits on the owner (the web's waiting rule, the root of a row a reply protects included)."
+        },
+        "actionState": {
+          "enum": [
+            "open",
+            "answered",
+            "superseded"
+          ],
+          "description": "On a channel read: the state of the message's shaped action, as the web reads it; open when it has none."
+        }
+      },
+      "required": [
+        "id",
+        "author",
+        "time",
+        "body",
+        "markup",
+        "mentions",
+        "attachments",
+        "replyTo",
+        "reactions"
+      ],
+      "additionalProperties": false
+    },
+    "group": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "view": {
+          "enum": [
+            "now",
+            "walk"
+          ]
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/card"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "view",
+        "cards"
+      ],
+      "additionalProperties": false
+    },
+    "statusItem": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "age": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "age",
+        "href"
+      ],
+      "additionalProperties": false
+    },
+    "building": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "age": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string"
+        },
+        "who": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "age",
+        "href",
+        "who"
+      ],
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "object",
+      "properties": {
+        "space": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "lead": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "avatar": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "state"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "waitsOnHim": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/statusItem"
+          }
+        },
+        "building": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/building"
+          }
+        },
+        "builtWaiting": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "builtWaitingOn": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "who": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "owner": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "href": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "who",
+              "owner",
+              "reason",
+              "count",
+              "href"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "shipped7d": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notStarted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runsByItself": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "next": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "line",
+                "href"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastActivity": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "age": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "at",
+                "age"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "space",
+        "name",
+        "lead",
+        "waitsOnHim",
+        "building",
+        "builtWaiting",
+        "shipped7d",
+        "notStarted",
+        "runsByItself",
+        "next",
+        "lastActivity"
+      ],
+      "additionalProperties": false
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "statusLine": {
+          "type": "string"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "next": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "line",
+                "href"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "whoHasIt": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "$ref": "common.schema.json#/$defs/status"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "statusLine",
+        "counts",
+        "next",
+        "whoHasIt",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "update": {
+      "type": "object",
+      "properties": {
+        "lead": {
+          "$ref": "common.schema.json#/$defs/identity"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gist": {
+          "type": "string"
+        },
+        "latest": {
+          "$ref": "common.schema.json#/$defs/message"
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/message"
+          },
+          "description": "Every message of the run in order, each root followed by its replies, so a client can open the run."
+        }
+      },
+      "required": [
+        "lead",
+        "count",
+        "gist",
+        "latest",
+        "messages"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

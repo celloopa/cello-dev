@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-images.schema.json",
+  "x-schemaVersion": 1,
+  "title": "OwnerImagesProps",
+  "description": "A comment's images on the owner's pages (KIT-364): thumbnails that open the full image. Without script each thumbnail is a link to the full image.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "by",
+    "images"
+  ],
+  "properties": {
+    "by": {
+      "type": "string",
+      "description": "Who posted the comment, as the row names them; each image's alt text is \"Image from\" and this."
+    },
+    "images": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "$ref": "./attachment.schema.json"
+      }
+    }
+  }
+}

@@ -26,7 +26,6 @@ const utilities = [
   { label: "About", href: "/about" },
   { label: "Writing", href: "/blog" },
   { label: "Agent Kit", href: "/agent-kit" },
-  { label: "Design System", href: "/design-system" },
   { label: "Resume", href: "/resume" },
 ];
 const path = Astro.url.pathname;
@@ -266,8 +265,9 @@ const current = (href: string) => {
     animation: none;
   }
 
-  /* a reading page already names itself in its heading */
-  :global(html.scene-read-page) .bar-context-title {
+  /* a reading page already names itself in its heading; home's chapter rail names the section */
+  :global(html.scene-read-page) .bar-context-title,
+  :global(html:has(.chapter-rail)) .bar-context-title {
     display: none;
   }
 

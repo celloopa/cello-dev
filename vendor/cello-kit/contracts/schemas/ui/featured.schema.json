@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/ui/featured.schema.json",
+  "title": "UiFeatured",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "featured"],
+  "properties": {
+    "version": { "const": 1 },
+    "featured": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "export", "fixture"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "export": { "type": "string", "minLength": 1 },
+          "fixture": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

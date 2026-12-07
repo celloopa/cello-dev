@@ -1,108 +1,95 @@
 ---
-/* Home keeps the existing landscape and cursor depth. Arrival, featured work, and contact
- * share a project timeline; About and How I Build now live at /about. */
+/* One painted day on the mountain; all copy remains HTML. */
 import { getCollection } from "astro:content";
 import SceneLayout from "@/layouts/SceneLayout.astro";
+import PaintedPlace from "@/components/scene/PaintedPlace.astro";
+import Button from "@/components/ui/Button.astro";
 import ChapterRail from "@/components/scene/ChapterRail.astro";
 import WorkItem from "@/components/scene/WorkItem.astro";
-import NowStrip from "@/components/scene/NowStrip.astro";
 import ArrowLink from "@/components/ui/ArrowLink.astro";
 import Section from "@/components/ui/Section.astro";
-import WorkWithMe from "@/components/WorkWithMe.astro";
-import { workWithMe } from "@/data/work-with-me";
-import { homeScene, homeSection, sceneForProject } from "@/lib/scene/pairing";
-import { sceneOptions } from "@/lib/scene/slots";
+import Panel from "@/components/ui/Panel.astro";
+import NowLog from "@/components/scene/NowLog.astro";
+import YouTubeFacade from "@/components/media/YouTubeFacade.astro";
+import { basics } from "@cv";
+import PartCard from "@/components/parts/PartCard.astro";
+import PartTile from "@/components/parts/PartTile.astro";
+import { parts, homePartsIntro } from "@/data/parts";
+import { homePlace } from "@/lib/scene/pairing";
 import { projectEyebrow } from "@/lib/project-label";
 
-const PLACE = homeScene(); // no-JS fallback from the shared hero slot
+const hero = homePlace("hero");
 
 const allProjects = await getCollection("projects");
-const featuredProjects = allProjects
-  .filter((p) => p.data.featured && p.data.complete)
-  .sort((a, b) => a.data.order - b.data.order);
+const HOME_ORDER = ["ghosted", "asheville-dispensary", "vegavengers"];
+const featuredProjects = HOME_ORDER.flatMap(id => allProjects.filter(p => p.id === id && p.data.complete));
+const posts = (await getCollection("blog"))
+  .filter(post => !post.data.draft)
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
+  .slice(0, 3);
 
-// the places behind the reading parts (backdrops): each case study's, then each section's
-const sections = { contact: homeSection("contact"), footer: homeSection("footer") };
-const backdrops = [...featuredProjects.map((p) => sceneForProject(p.id)), ...Object.values(sections)];
-
-const homeTitle = "Cello — Designer, Products & Prototypes";
+const homeTitle = "Cello, product designer and design engineer";
 const homeDescription =
-  "Product designer and design engineer. I turn ideas into useful products, from the interface to the system behind it.";
+  "I design products and build them myself. Right now that’s Ghosted and the agents I build it with.";
 ---
 
 <SceneLayout
   title={homeTitle}
   description={homeDescription}
-  place={PLACE}
-  heroChoices={sceneOptions("hero")}
-  backdrops={backdrops}
-  footerPlace={sections.footer}
-  guide
+  place={hero.place}
+  painted
+  footerPainting={homePlace("footer")}
 >
-  <ChapterRail projects={featuredProjects.map(p => ({ slug: p.id, title: p.data.title }))} />
-  <section id="arrival" class="hero" aria-labelledby="hero-name" data-scene-hero>
-    <div class="hero-copy" data-scene-intro>
-      <div class="hero-greeting">
-        <img class="hero-avatar" data-scene-guide-foreground src="/images/characters/cello-hiker-v2.webp" alt="" aria-hidden="true" width="384" height="576" fetchpriority="high" />
-        <div class="hero-bubbles copy-scrim">
-          <h1 class="hero-name message-row" id="hero-name" data-intro-message><span class="message-copy">Hi, I’m Cello.</span><span class="message-visual" aria-hidden="true"></span></h1>
-          <div class="message-deck">
-          <p class="hero-bubble message-row" data-intro-message><span class="message-copy">Welcome to Mt. Hood. I come here a lot, so I thought I’d bring you along this time.</span><span class="message-visual" aria-hidden="true"></span></p>
-          <p class="hero-bubble message-row" data-intro-message><span class="message-copy">I’m a product designer and design engineer. I turn ideas into useful products, connecting the interface, the system behind it, and the details that make it work.</span><span class="message-visual" aria-hidden="true"></span></p>
+  <ChapterRail />
+  <script>
+    import { queuePaintedMotion } from "@/lib/scene/painted-motion-loader.js";
+    import { queueHeroReel } from "@/lib/scene/hero-reel.js";
+    queuePaintedMotion();
+    queueHeroReel();
+  </script>
+  <section id="arrival" class="hero painted-stop" aria-labelledby="hero-name" data-scene-hero>
+    <PaintedPlace {...hero} eager />
+    <div class="hero-copy">
+      <div class="hero-words">
+        <div class="hero-greeting">
+          <div class="hero-bubbles">
+            <h1 class="hero-name" id="hero-name">Hi, I’m Cello.</h1>
+            <p class="hero-bubble hero-line">{homeDescription}</p>
           </div>
         </div>
+        <div class="hero-actions">
+          <Button href="/resume" data-cta="resume-open" data-cta-source="home-hero">Open my résumé</Button>
+          <nav class="hero-quiet" aria-label="More">
+            <a href={`mailto:${basics.email}`} data-cta="email">Email me</a>
+            <a href="#work">See the work <span aria-hidden="true">↓</span></a>
+            <a href="/studio" data-cta="studio-open">Hiring for a project? See the studio</a>
+          </nav>
+        </div>
       </div>
-      <div class="intro-controls"><button type="button" data-intro-control hidden>Skip intro</button></div>
-      <nav class="hero-routes copy-scrim" aria-label="Start exploring">
-        <a href="#work"><strong>Here for the work? <span aria-hidden="true">↓</span></strong><span>Scroll down, or choose a project logo on the rail to jump straight to it.</span></a>
-        <a href="/blog/"><strong>See what I’m learning <span aria-hidden="true">↗</span></strong><span>I document my work and share what I learn in Writing.</span></a>
-        <a href="/about/"><strong>A little more about me <span aria-hidden="true">↗</span></strong><span>I’m taken, but you can still read my About page.</span></a>
-      </nav>
+      <figure class="hero-reel" data-hero-reel>
+        <div class="reel-bezel">
+          <video width="720" height="450" muted playsinline preload="none" aria-hidden="true" data-reel-video></video>
+          <noscript><img src="/images/reel/ghosted.webp" width="720" height="450" loading="lazy" alt="" /></noscript>
+        </div>
+        <figcaption class="reel-caption">
+          <a href="/projects/ghosted/" data-cta="reel-case" data-cta-source="home-hero">Ghosted · Case study →</a>
+          <Button variant="secondary" size="sm" data-cta="reel-pause" aria-label="Play reel" hidden>Play</Button>
+        </figcaption>
+      </figure>
+      <picture class="hero-guide" aria-hidden="true"><img class="hero-avatar" data-guide-src="/images/characters/cello-hiker-sitting-v1.webp" width="320" height="530" alt="" loading="lazy" decoding="async" /></picture>
     </div>
-
-    <script is:inline>
-      // Before first paint, put the greeting in the state the module below will start from, so it
-      // never paints both messages stacked and then collapses (links jumping, messages crossfading).
-      (() => {
-        const intro = document.querySelector("[data-scene-intro]");
-        if (!intro || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        let seen = false;
-        try { seen = sessionStorage.getItem("cello-hello-seen") === "yes"; } catch { /* storage optional */ }
-        const rows = [...intro.querySelectorAll("[data-intro-message]")];
-        const settle = () => {
-          intro.classList.remove("intro-playing");
-          rows.forEach((row, i) => {
-            row.classList.toggle("message-active", i === rows.length - 1);
-            row.classList.toggle("message-past", i > 0 && i < rows.length - 1);
-          });
-        };
-        intro.classList.add("intro-focused");
-        if (!seen && scrollY < innerHeight / 2 && !location.hash) {
-          intro.classList.add("intro-playing");
-          // if the greeting module never arrives, show the words rather than an empty bubble
-          setTimeout(() => {
-            if ("introBound" in intro.dataset) return;
-            settle();
-            try { sessionStorage.setItem("cello-hello-seen", "yes"); } catch { /* a late module then finishes instead of replaying */ }
-          }, 3000);
-        } else settle();
-      })();
-    </script>
   </section>
-
-  <!-- CDEV-82: /now's entries under the hero; the reading starts here, so the scene focuses as it comes in -->
-  <NowStrip data-scene-focus />
-
   <Section
-    class="work"
+    class="work painted-stop"
     contained={false}
     id="work"
     title="Selected Case Studies"
     titleId="work-title"
     stop="Selected Case Studies"
-    intro="Client work and products of my own: a family of brands, a site its editors run, and an AI tool where you approve every change. Each one says the problem, the call I made, and what works now."
+    intro="Work for clients and a product of my own. Each case study starts with the problem and ends with what works now."
     data-scene-focus
   >
+      <PaintedPlace slot="background" {...homePlace("work")} />
       <ol class="work-list">
         {
           featuredProjects.map((project, i) => (
@@ -115,106 +102,60 @@ const homeDescription =
               role={projectEyebrow(project.data)}
               slug={project.id}
               index={i}
-              place={sceneForProject(project.id)}
             />
           ))
         }
       </ol>
-      <div class="container view-all-row"><ArrowLink href="/projects" class="view-all">All Case Studies</ArrowLink><ArrowLink href="/now" class="view-all">What I’m building now</ArrowLink></div>
+      <div class="container view-all-row"><ArrowLink href="/projects" class="view-all">All case studies</ArrowLink></div>
+      <Section id="parts" class="parts-strip container" title="Parts" titleId="home-parts-title" intro={homePartsIntro}>
+        <div class="home-parts-grid">
+          <PartCard part={parts[0]} source="home-parts" compact />
+          <PartTile part={parts[1]} source="home-parts" />
+          <PartTile part={parts.find(part => part.slug === "proposal-card")!} source="home-parts" />
+        </div>
+        <div class="parts-all"><ArrowLink href="/parts/">All parts</ArrowLink></div>
+      </Section>
+  </Section>
+
+  <Section class="now painted-stop painted-chapter" contained={false} id="now" title="What I’m building now" titleId="now-heading" data-scene-stop="What I’m building now">
+    <PaintedPlace slot="background" {...homePlace("now")} />
+    <div class="container chapter-content">
+      <NowLog limit={3} newestPerProject />
+      <div class="chapter-link"><ArrowLink href="/now">Everything I’m building</ArrowLink></div>
+    </div>
+  </Section>
+
+  <Section class="writing painted-stop painted-chapter" contained={false} id="writing" title="Writing and videos" titleId="writing-heading" data-scene-stop="Writing and videos">
+    <PaintedPlace slot="background" {...homePlace("writing")} />
+    <div class="container chapter-content">
+      {posts.length ? <ol class="writing-list">
+        {posts.map(post => <Panel as="li" class="writing-entry">
+          <h3><a href={`/blog/${post.id}`}>{post.data.title}</a></h3>
+          <time datetime={post.data.publishDate.toISOString().slice(0, 10)}>{post.data.publishDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</time>
+          <p>{post.data.description}</p>
+          {post.data.video && <YouTubeFacade {...post.data.video} />}
+        </Panel>)}
+      </ol> : <Panel><p>No posts yet. Check back soon!</p></Panel>}
+      <div class="chapter-link"><ArrowLink href="/blog">All writing</ArrowLink></div>
+    </div>
   </Section>
 
   <Section
-    class="contact"
+    class="contact painted-stop"
     id="contact"
-    title="Let’s Talk"
+    title="Let’s talk"
     titleId="contact-heading"
-    intro={workWithMe.intro}
-    data-scene-stop="Let’s Talk"
-    data-scene-backdrop={sections.contact}
+    intro="I’m looking for a full-time design engineer role, and I’m glad to talk about it."
+    data-scene-stop="Let’s talk"
   >
-      <WorkWithMe source="home" extra={{ href: "/resume", label: "View résumé" }} />
+      <PaintedPlace slot="background" {...homePlace("contact")} />
+      <div class="contact-actions">
+        <Button href={`mailto:${basics.email}`} data-cta="email" data-cta-source="home-contact">Email me</Button>
+        <ArrowLink href="/resume" data-cta="resume-open" data-cta-source="home-contact">Open my résumé</ArrowLink>
+      </div>
+      <p class="contact-studio"><a class="quiet-link" href="/studio" data-cta="studio-open">Hiring for a project? See the studio</a></p>
   </Section>
-  <noscript><p class="container"><a href="/about/">About and How I Build →</a></p></noscript>
-  <script>
-    const intro = document.querySelector<HTMLElement>("[data-scene-intro]");
-    if (intro) {
-      intro.dataset.introBound = "";
-      const rows = [...intro.querySelectorAll<HTMLElement>("[data-intro-message]")];
-      const control = intro.querySelector<HTMLButtonElement>("[data-intro-control]")!;
-      const motion = matchMedia("(prefers-reduced-motion: reduce)");
-      const css = getComputedStyle(document.documentElement);
-      const duration = (name: string) => { const value = css.getPropertyValue(name).trim(); return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000); };
-      const letterTime = duration("--motion-stagger-dense");
-      const hold = duration("--motion-entry") * 2;
-      let frame = 0;
-      let playing = false;
-      let seen = false;
-      try { seen = sessionStorage.getItem("cello-hello-seen") === "yes"; } catch { /* Greeting works without storage. */ }
-      const guide = document.querySelector<HTMLElement>("[data-scene-guide-foreground]");
-      const hello = () => { if (!guide) return; guide.classList.remove("guide-hello"); void guide.offsetWidth; guide.classList.add("guide-hello"); };
-      guide?.addEventListener("animationend", event => { if (event.animationName === "guide-hello") guide.classList.remove("guide-hello"); });
-      const remember = () => { try { sessionStorage.setItem("cello-hello-seen", "yes"); } catch { /* Optional session preference. */ } };
-      const finish = () => {
-        cancelAnimationFrame(frame);
-        playing = false;
-        intro.classList.remove("intro-playing");
-        intro.classList.toggle("intro-focused", !motion.matches);
-        rows.forEach((row, i) => {
-          row.classList.remove("message-revealed");
-          row.classList.toggle("message-active", i === rows.length - 1);
-          row.classList.toggle("message-past", i > 0 && i < rows.length - 1);
-        });
-        control.textContent = "Replay hello";
-        control.hidden = motion.matches;
-        remember();
-      };
-      const play = () => {
-        if (motion.matches || document.hidden) { finish(); return; }
-        cancelAnimationFrame(frame);
-        playing = true;
-        control.hidden = false;
-        control.textContent = "Skip intro";
-        intro.classList.add("intro-playing", "intro-focused");
-        rows.forEach(row => { row.classList.remove("message-revealed", "message-active", "message-past"); row.querySelector(".message-visual")!.textContent = ""; });
-        let index = 0;
-        let start = performance.now() + duration("--motion-entry");
-        let lastCount = -1;
-        const tick = (now: number) => {
-          if (!playing) return;
-          if (now >= start) {
-            const row = rows[index];
-            if (!row.classList.contains("message-revealed")) hello();
-            row.classList.add("message-revealed");
-            if (index > 0) rows.forEach((item, i) => {
-              item.classList.toggle("message-active", i === index);
-              item.classList.toggle("message-past", i > 0 && i < index);
-            });
-            const text = Array.from(row.querySelector(".message-copy")!.textContent || "");
-            const count = Math.min(text.length, Math.floor((now - start) / letterTime));
-            if (count !== lastCount) { row.querySelector(".message-visual")!.textContent = text.slice(0, count).join(""); lastCount = count; }
-            if (count === text.length) {
-              index++;
-              if (index === rows.length) { finish(); return; }
-              start = now + hold;
-              lastCount = -1;
-            }
-          }
-          frame = requestAnimationFrame(tick);
-        };
-        frame = requestAnimationFrame(tick);
-      };
-      control.addEventListener("click", () => playing ? finish() : play());
-      motion.addEventListener("change", () => { if (motion.matches) finish(); else control.hidden = false; });
-      document.addEventListener("visibilitychange", () => { if (document.hidden && playing) finish(); });
-      // Leaving the greeting or choosing a route should never leave unfinished text on return.
-      intro.querySelector(".hero-routes")?.addEventListener("click", finish);
-      const observer = new IntersectionObserver(entries => { if (!entries[0].isIntersecting && playing) finish(); });
-      observer.observe(intro);
-      addEventListener("pagehide", () => { finish(); observer.disconnect(); }, { once: true });
-      if (!seen && !motion.matches && scrollY < innerHeight / 2 && !location.hash) play();
-      else finish();
-    }
-  </script>
+  <noscript><p class="container home-fallback"><a href="/about/">About and How I Build →</a></p></noscript>
   <script is:inline>
     // URL fragments never reach the server. Keep historical section links usable.
     if (location.hash === "#about" || location.hash === "#how") location.replace("/about/" + location.hash);
@@ -227,179 +168,80 @@ const homeDescription =
 
 
 <style>
-  /* ---------- arrival: identity, role and the route to work, over the scene at once ---------- */
-  .hero {
-    position: relative;
-    overflow-x: clip; /* the copy scrim must not widen the page */
-    display: grid;
-    align-items: end;
-    justify-items: center;
-    min-height: calc(100svh - var(--scene-bar));
-    padding: var(--space-96) var(--space-96) var(--scene-copy-bottom);
+  .hero { display: grid; align-items: end; justify-items: center; min-height: calc(100svh - var(--scene-bar)); padding: var(--space-96) var(--layout-gutter) var(--space-64); }
+  .hero-guide { display: none; }
+  @media (min-width: 900px) {
+    .hero-copy { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-32); align-items: end; }
+    .hero-guide { display: block; position: absolute; top: 0; right: var(--space-48); width: calc(var(--space-96) + var(--space-64)); transform: translateY(-61.3%); pointer-events: none; }
+    .hero-guide::before { content: ""; position: absolute; top: 61.3%; left: 0; width: 100%; border-top: var(--stroke-control) solid var(--accent-ground); opacity: .5; }
+    .hero-avatar { width: 100%; transform-origin: 50% 61.3%; }
+    .hero-reel { margin-top: calc(var(--space-40)*2); }
   }
-
-  /* Greeting on the left, the guide standing on his own to its right with his feet level with the
-     first route; the two smaller routes share a row underneath. */
-  .hero-copy {
-    display: grid;
-    grid-template-columns: minmax(0, 30rem) calc(var(--space-96) * 2 + var(--space-64));
-    grid-template-rows: auto auto auto auto;
-    column-gap: var(--space-96);
-    color: var(--text-on-art);
-  }
-
-  /* the shade's solid core reaches up past the name (its feathered top edge would sit on the name otherwise) */
-  .hero-bubbles::before { inset: -45% -10% -40%; }
-  /* The left feather would otherwise fall on the first route. The top stops in the gap above the
-     routes: the routes paint above the greeting, so a taller shade dimmed the last line of the
-     second bubble (screen audit 2026-11-13). The greeting's own shade already reaches down
-     behind the first route. */
-  .hero-routes::before { inset: -4% -8% -12% -25%; }
-  /* the controls and routes paint above the greeting's extended shade */
-  .hero-routes { position: relative; z-index: 3; }
-  .intro-controls { position: relative; z-index: 4; } /* above the routes' shade, which reaches up behind it */
-  /* Let the mountains breathe: on arrival the screen-wide ink is lighter and fades out toward the
-     top of the hero. The copy keeps its own local shade. */
-  :global(html:has(.chapter-rail):not(.scene-reading) .scene-atmos-arrive) { opacity: var(--hero-atmos, .4); -webkit-mask-image: linear-gradient(to top, black 20%, transparent 50%); mask-image: linear-gradient(to top, black 20%, transparent 50%); }
-  /* A tight ink halo also hugs each letter over snow and sky. */
-  .hero { --hero-halo: 0 0 var(--space-4) var(--bg-canvas), 0 0 var(--space-12) var(--bg-canvas), 0 0 var(--space-24) var(--bg-canvas); }
-  .hero-routes a { text-shadow: var(--hero-halo); }
-  /* thin text: only the soft outer halo, or the tight layer eats its strokes and it reads grey */
-  .intro-controls button { text-shadow: 0 0 var(--space-12) var(--bg-canvas), 0 0 var(--space-24) var(--bg-canvas); }
-  .hero-greeting { display: contents; }
-  /* The guide stands beside what he says: feet level with the bottom of the chat.
-     The negative top margin lets him rise above a short greeting without stretching its row. */
-  .hero-avatar { grid-column: 2; grid-row: 1 / 4; align-self: end; justify-self: end; margin-top: calc(var(--space-96) * -3); width: calc(var(--space-64) * 5); max-width: none; height: auto; /* wider than his column: he grows leftward into the gap, over the space above the pair */ position: relative; z-index: 2; pointer-events: none; transform-origin: 50% 100%; filter: drop-shadow(0 0 var(--space-8) var(--bg-muted)) drop-shadow(0 0 var(--space-24) var(--border-muted)); /* a soft light lifts his hair off the dark trees */ }
-  /* He stays planted while the scenery takes the cursor: a slow breath, and a small sway as each message starts. */
-  /* he walks in from the right, then breathes, and waves hello every ~8s (a sway from his feet) */
-  .hero-avatar { --enter-distance: var(--space-48); animation: enter-from-right calc(var(--motion-entry) * 2) var(--ease-out) both, guide-idle calc(var(--motion-entry) * 7) var(--ease-out) infinite alternate, guide-wave calc(var(--motion-entry) * 14) var(--ease-out) calc(var(--motion-entry) * 4) infinite; }
-  .hero-avatar.guide-hello { animation: enter-from-right calc(var(--motion-entry) * 2) var(--ease-out) both, guide-idle calc(var(--motion-entry) * 7) var(--ease-out) infinite alternate, guide-wave calc(var(--motion-entry) * 14) var(--ease-out) calc(var(--motion-entry) * 4) infinite, guide-hello calc(var(--motion-entry) * 2) var(--ease-out); }
-  /* the routes rise in one after another, quickly: they never wait on the greeting */
-  .hero-routes a { animation: enter-rise var(--motion-entry) var(--ease-out) both; --enter-distance: var(--space-16); }
-  .hero-routes a:nth-child(2) { animation-delay: calc(var(--motion-stagger) * 2); }
-  .hero-routes a:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 4); }
-  .hero-bubbles { grid-column: 1; grid-row: 1; min-width: 0; }
-  .hero-bubble { max-width: 48ch; margin: 0 0 var(--space-8); padding: var(--space-12) var(--space-16); background: var(--bg-plate); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: var(--space-12); font-size: var(--type-ui); line-height: var(--leading-read); }
-  .message-row { display: grid; }
-  .message-copy, .message-visual { grid-area: 1 / 1; min-width: 0; }
-  .message-visual { display: none; }
-  .intro-focused .message-deck { display: grid; }
-  .intro-focused .message-deck .message-row { grid-area: 1 / 1; opacity: 0; transform: translateY(var(--space-8)); transition: opacity var(--motion-ui) var(--ease-out), transform var(--motion-ui) var(--ease-out); }
-  .intro-focused .message-deck .message-past { transform: translateY(calc(var(--space-12) * -1)); }
-  .intro-focused .message-deck .message-active { opacity: 1; transform: none; }
-  .intro-playing .hero-name { opacity: 0; transform: translateY(var(--space-8)); transition: opacity var(--motion-ui) var(--ease-out), transform var(--motion-ui) var(--ease-out); }
-  .intro-playing .hero-name.message-revealed { opacity: 1; transform: none; }
-  .intro-playing .message-copy { opacity: 0; }
-  .intro-playing .message-visual { display: block; }
-  .intro-controls { grid-column: 1; grid-row: 2; margin: var(--space-8) 0 var(--space-24); min-height: var(--space-24); }
-  .intro-controls:has(button[hidden]) { display: none; }
-  .intro-controls button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--type-small); text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
-  @media (prefers-reduced-motion: reduce) {
-    .intro-focused .message-deck { display: block; }
-    .intro-focused .message-deck .message-row, .intro-playing .hero-name, .intro-playing .message-copy { opacity: 1; transform: none; }
-    .intro-playing .message-visual { display: none; }
-    .hero-avatar, .hero-avatar.guide-hello, .hero-routes a { animation: none; }
-  }
-  .hero-routes { grid-column: 1 / -1; grid-row: 3 / 5; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; column-gap: var(--space-96); row-gap: 0; margin: var(--space-8) 0 var(--space-24); }
-  .hero-routes a { position: relative; display: grid; align-content: start; gap: var(--space-4); color: inherit; text-decoration: none; }
-  .hero-routes a::before { content: ""; position: absolute; inset: min(0px, calc(50% - var(--touch-target) / 2)); } /* a 44px tap area, same look */
-  .hero-routes a:first-child { grid-column: 1; }
-  /* spaced with a top margin rather than the subgrid's row spacing, which would be split onto the first route's row and lift it off the guide's feet */
-  .hero-routes a:nth-child(n + 2) { margin-top: var(--space-32); }
-  .hero-routes a:nth-child(2) { grid-area: 2 / 1; }
-  .hero-routes a:nth-child(3) { grid-area: 2 / 2; }
-  .hero-routes strong { text-decoration: underline; text-underline-offset: .25em; font-size: var(--type-ui); }
-  .hero-routes a:hover strong { color: var(--text-accent); }
-  .hero-routes a > span { font-size: var(--type-small); line-height: var(--leading-read); max-width: 48ch; }
-  /* the secondary pair: smaller, side by side */
-  .hero-routes a:not(:first-child) strong { font-size: var(--type-small); }
-  .hero-routes a:not(:first-child) > span { font-size: var(--type-label); }
-  /* The work heading, its slots and the links under them share the one scene frame and one left edge. */
-  .hero-name {
-    margin: 0 0 var(--space-12);
-    font-family: var(--font-title);
-    text-shadow: var(--hero-halo);
-    font-size: var(--type-page-title);
-    font-weight: var(--weight-semibold);
-    line-height: var(--leading-display);
-    letter-spacing: var(--track-tight);
-  }
-
-  .contact-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-12) var(--space-24);
-  }
-
-  /* ---------- reading: the content over the focused scene ---------- */
-  .work {
-    padding-block: var(--space-96) var(--space-64);
-  }
-
-  .work-list {
-    width: min(100% - 2 * var(--layout-frame-gutter), var(--layout-frame));
-    margin: var(--space-32) auto 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .view-all {
-    margin-top: var(--space-32);
-  }
-
-  .view-all-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-16) var(--space-32);
-  }
-
-  /* The chapter rail is fixed at the left from 900px up; every column here starts clear of it
-     (it covered the first letters of the work rows and Let’s Talk at 1024–1440; screen audit
-     2026-11-13). The clearance is the rail's inset, its stops at their 1.15 scale and one gap. */
-  @media (width >= 900px) {
-    .work, .contact { --rail-clearance: max(var(--layout-frame-gutter), calc(var(--space-16) * 2 + var(--touch-target) * 1.15)); }
-    .work :global(.container), .work-list, .contact :global(.container) { width: min(100% - 2 * var(--rail-clearance), var(--layout-frame)); }
-  }
-
-  .contact {
-    padding-block: var(--space-64);
-  }
-
-  .contact {
-    padding-bottom: var(--space-96);
-  }
-
-  .contact-actions {
-    margin-top: var(--space-24);
-  }
-
-  /* ---------- phones: the guide stands on the right, behind the greeting; the rail is in the top row ---------- */
+  .hero-avatar:not([src]) { visibility: hidden; }
+  :global(html.motion-guide) .hero-avatar { --enter-distance: calc(var(--space-16) * -1); animation: enter-rise calc(var(--motion-entry) * 2) var(--ease-out) both, guide-idle calc(var(--motion-entry) * 7) var(--ease-out) infinite alternate, guide-wave calc(var(--motion-entry) * 14) var(--ease-out) calc(var(--motion-entry) * 4) infinite; }
+  :global(html.motion-guide) .hero-quiet a { animation: enter-rise var(--motion-entry) var(--ease-out) both; --enter-distance: var(--space-16); }
+  :global(html.motion-guide) .hero-quiet a:nth-child(2) { animation-delay: calc(var(--motion-stagger) * 2); }
+  :global(html.motion-guide) .hero-quiet a:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 4); }
+  :global(html.motion-guide-paused) .hero-avatar { animation-play-state: paused; }
+  .hero-copy { --bg-sign: var(--text-on-art); --text-sign: var(--text-inverse); position: relative; width: min(100%, 60rem); padding: var(--space-32); background: var(--bg-sign); color: var(--text-sign); border: var(--stroke-frame) solid var(--text-sign); border-radius: var(--space-4); transform: rotate(-1deg); }
+  .hero-copy::after { content: ""; position: absolute; z-index: -1; top: 100%; left: 16%; width: var(--space-12); height: var(--space-64); background: var(--accent-ground); border: var(--stroke-control) solid var(--text-sign); box-shadow: 22rem 0 0 var(--accent-ground); }
+  .hero-words { min-width: 0; }
+  .hero-reel { min-width: 0; margin-inline: 0; margin-bottom: 0; }
+  .reel-bezel { position: relative; padding: var(--space-8); border: var(--stroke-frame) solid var(--text-sign); border-radius: var(--space-4); background: var(--accent-ground); box-shadow: var(--stroke-control) var(--stroke-bar) 0 var(--text-sign); }
+  .reel-bezel video, .reel-bezel img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--bg-plate) center / cover no-repeat; }
+  .reel-bezel:has(noscript img) video { display: none; }
+  /* the button keeps its own column, so a longer project name never moves it to a new line and the sign keeps one height through every clip (CDEV-145 walk) */
+  .reel-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-8) var(--space-16); margin-top: var(--space-12); color: var(--text-sign); font-size: var(--type-small); line-height: var(--leading-ui); }
+  .reel-caption a { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; text-underline-offset: .25em; }
+  .reel-caption a:hover, .reel-caption a:focus-visible { text-decoration-thickness: var(--stroke-control); }
+  .reel-caption a:active { transform: translateY(var(--stroke-control)); }
+  .reel-caption :global(button) { flex: none; }
+  .hero-name { margin: 0 0 var(--space-12); font: var(--weight-semibold) var(--type-page-title) / var(--leading-display) var(--font-title); letter-spacing: var(--track-tight); }
+  .hero-line { max-width: 46ch; margin: 0; line-height: var(--leading-read); }
+  .hero-actions { display: grid; justify-items: start; gap: var(--space-12); margin-top: var(--space-24); }
+  .hero-quiet { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-24); }
+  .hero-quiet a { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; text-underline-offset: .25em; }
+  .hero-quiet a:hover, .hero-quiet a:focus-visible { text-decoration-thickness: var(--stroke-control); }
+  .hero-quiet a:active { transform: translateY(var(--stroke-control)); }
+  .painted-chapter { min-height: 100svh; padding-block: var(--space-96); }
+  /* one board per chapter: its heading, entries and link share one plate, and the painting shows around it (CDEV-145 walk: too many boxes over the art) */
+  .painted-chapter { --board-width: min(100% - 2 * var(--layout-frame-gutter), var(--layout-measure) + 2 * var(--space-32)); --board-edge: max(var(--layout-frame-gutter), calc((100% - var(--layout-frame)) / 2)); }
+  .painted-chapter :global(.section-head), .chapter-content { width: var(--board-width); margin-inline: var(--board-edge) auto; background: var(--bg-plate); color: var(--text-primary); }
+  .painted-chapter :global(.section-head) { padding: var(--space-32) var(--space-32) 0; }
+  .chapter-content { display: grid; gap: var(--space-24); margin-top: 0; padding: var(--space-24) var(--space-32) var(--space-32); }
+  .chapter-content :global(.now-log), .writing-list { width: 100%; max-width: var(--layout-measure); }
+  .chapter-content :global(.log-entry), .chapter-content :global(.writing-entry) { padding: var(--space-24) 0 0; border: 0; border-top: var(--stroke-rule) solid var(--border-muted); background: none; }
+  .chapter-link { width: fit-content; max-width: 100%; }
+  .writing-list { display: grid; gap: var(--space-24); margin: 0; padding: 0; list-style: none; }
+  .writing-entry h3 { margin: 0 0 var(--space-12); font: var(--weight-bold) var(--type-heading) / var(--leading-tight) var(--font-title); }
+  .writing-entry h3 a { color: inherit; text-decoration: underline; text-underline-offset: .25em; }
+  .writing-entry h3 a:hover, .writing-entry h3 a:focus-visible, .quiet-link:hover, .quiet-link:focus-visible { color: var(--text-accent); }
+  .writing-entry time { color: var(--text-muted); font-size: var(--type-small); }
+  .writing-entry p { max-width: var(--layout-measure); margin: var(--space-16) 0 0; font-size: var(--type-body); line-height: var(--leading-read); }
+  .writing-entry :global(.video-facade) { margin-top: var(--space-24); }
+  .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-24); margin-top: var(--space-24); }
+  .contact-studio { margin: var(--space-16) 0 0; }
+  .quiet-link { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; text-underline-offset: .25em; }
+  .writing-entry a:active, .quiet-link:active, .chapter-link :global(a:active), .contact-actions :global(.arrow-link:active), .view-all-row :global(a:active) { color: var(--text-muted); }
+  .work { padding: 0; }
+  .work :global(.section-head), .view-all-row, .contact :global(.container), .home-fallback { position: relative; padding: var(--space-32); background: var(--bg-plate); color: var(--text-primary); }
+  .work > :global(.section-head) { padding-block: var(--space-48); }
+  .work-list { margin: 0; padding: 0; list-style: none; }
+  .view-all-row { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-32); padding-block: var(--space-32); }
+  .contact { min-height: 100svh; display: grid; align-items: center; padding-block: var(--space-96); }
   @media (width < 900px) {
-    /* the place caption would sit on the routes when the greeting runs long; the scene speaks for itself here */
-    :global(body:has(.chapter-rail) .place-label) { display: none; }
-    .hero {
-      justify-items: stretch;
-      padding: var(--space-96) var(--layout-gutter) var(--space-64);
-    }
-    /* clear the fixed top row, with room for the guide to rise above the name */
-    .hero-copy { grid-template-columns: minmax(0, 1fr) calc(var(--space-96) + var(--space-64)); column-gap: 0; margin-top: var(--space-48); }
-    .hero-bubbles { grid-column: 1 / -1; max-width: calc(100% - var(--space-96) - var(--space-40)); z-index: 2; }
-    /* he stands beside the whole greeting, feet on the first route's line, like desktop */
-    .hero-avatar { grid-row: 1 / 4; justify-self: end; z-index: 3; /* in front of the chat's corner, so his wave reads */ width: 100%; margin-top: calc(var(--space-96) * -2); }
-    /* titles only: the phone reads short */
-    .hero-routes a > span { display: none; }
-    /* a lighter, tighter shade (the letter halo carries more of the contrast here) */
-    .hero .copy-scrim::before { opacity: .7; }
-    .hero-bubbles::before { inset: -30% -6% -20%; }
-    .hero-routes::before { inset: -25% -6% -12% -12%; }
-    .intro-controls { grid-column: 1 / -1; }
-    /* one left-aligned column: the primary route, then the two smaller ones stacked */
-    .hero-routes { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: var(--space-16); margin: var(--space-32) 0 0; }
-    .hero-routes a:first-child { grid-column: 1 / -1; }
-    .hero-routes a:nth-child(n + 2) { grid-area: auto; margin-top: 0; }
+    .hero { padding-top: calc(var(--space-96)*1.75); padding-bottom: var(--space-48); }
+    .hero-guide { display: block; position: absolute; top: 0; right: var(--space-8); width: var(--space-64); transform: translateY(-61.3%); pointer-events: none; }
+    .hero-avatar { width: 100%; }
+    .hero-name { max-width: calc(100% - var(--space-64)); }
+    .hero-copy { width: min(100%, 36rem); padding: var(--space-24); }
+    .hero-reel { margin-top: var(--space-24); }
+    .reel-bezel { padding: var(--space-4); }
     .hero-name { font-size: var(--type-section-title); }
-    .hero-bubble { padding: var(--space-8) var(--space-12); font-size: var(--type-small); line-height: var(--leading-ui); }
-    .intro-controls { margin-bottom: 0; }
+    .hero-copy::after { left: 12%; box-shadow: 14rem 0 0 var(--accent-ground); }
+    .work :global(.section-head), .contact :global(.container) { padding: var(--space-24); }
+    .painted-chapter :global(.section-head) { padding: var(--space-24) var(--space-24) 0; }
+    .chapter-content { padding: var(--space-16) var(--space-24) var(--space-24); }
+    .reel-caption a { min-height: max(var(--touch-target), 2lh); }
   }
 </style>

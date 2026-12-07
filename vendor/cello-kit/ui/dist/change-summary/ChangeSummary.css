@@ -1,0 +1,56 @@
+/* Roles only. AffectUI's free Change Summary ("change-summary"): a tray with a heading, a raised card with one row
+   per change, a trend mark in a tinted square, rows fading up one after another. */
+.kit-changes {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 480px;
+  container-type: inline-size;
+  padding: 6px;
+  border-radius: calc(var(--kit-radius-card, 0px) * 1.35);
+  background: var(--kit-surface-sunken);
+  color: var(--kit-text-primary);
+  font-family: var(--kit-font-ui, inherit);
+}
+.kit-changes *, .kit-changes *::before, .kit-changes *::after { box-sizing: border-box; }
+.kit-changes__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px 8px; font-size: 13px; line-height: 20px; }
+.kit-changes__title { display: inline-flex; align-items: center; gap: 8px; min-inline-size: 0; margin: 0; font-size: inherit; font-weight: 600; color: var(--kit-text-primary); }
+.kit-changes__icon { display: grid; place-items: center; flex: none; inline-size: 16px; block-size: 16px; overflow: hidden; color: var(--kit-text-muted); }
+.kit-changes__icon > :is(img, svg) { display: block; inline-size: 16px; block-size: 16px; }
+.kit-changes__title-text { min-inline-size: 0; overflow-wrap: anywhere; }
+.kit-changes__period { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 50%; overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; color: var(--kit-text-muted); }
+.kit-changes__card {
+  /* A host's own dl rule (a grid, say) never reaches it. */
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--kit-radius-card, 0px);
+  background: var(--kit-surface-canvas);
+  box-shadow: 0 0 0 1px var(--kit-border-default), 0 1px 2px rgb(0 0 0 / 0.06);
+}
+.kit-changes__row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 16px;
+  min-block-size: 44px;
+  padding: 0 16px;
+  animation: kit-changes-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.kit-changes__row + .kit-changes__row { border-block-start: 1px solid var(--kit-border-default); }
+.kit-changes__label { margin: 0; color: var(--kit-text-primary); overflow: hidden; font-size: 13px; font-weight: 600; line-height: 20px; white-space: nowrap; text-overflow: ellipsis; }
+.kit-changes__change { display: flex; align-items: center; gap: 8px; min-inline-size: 0; margin: 0; font-size: 13px; line-height: 20px; color: var(--kit-text-muted); }
+.kit-changes__text { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+/* Narrow: each label stacks above its change, so the text wraps instead of being cut off. Two columns hold down to
+   about 240 px in the kit's mono face (AffectUI stacks at 400 px with its proportional face). */
+@container (max-width: 240px) {
+  .kit-changes__row { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 12px; }
+  .kit-changes__label { white-space: normal; }
+}
+.kit-changes__trend { display: grid; place-items: center; flex: none; inline-size: 20px; block-size: 20px; border-radius: calc(var(--kit-radius-control, 0px) * 0.6); }
+.kit-changes__trend[data-tone="good"] { background: var(--kit-status-ok-bg); color: var(--kit-status-ok-text); }
+.kit-changes__trend[data-tone="bad"] { background: var(--kit-status-danger-bg); color: var(--kit-status-danger-text); }
+.kit-changes__trend[data-tone="neutral"] { background: var(--kit-surface-sunken); color: var(--kit-text-muted); }
+@keyframes kit-changes-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .kit-changes__row { animation: none; }
+}

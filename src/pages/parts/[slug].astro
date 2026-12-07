@@ -1,0 +1,31 @@
+---
+import SceneLayout from '@/layouts/SceneLayout.astro';
+import PaintedPlace from '@/components/scene/PaintedPlace.astro';
+import PartTile from '@/components/parts/PartTile.astro';
+import Specimen from '@/components/parts/Specimen.astro';
+import { parts, partsPlace } from '@/data/parts';
+export function getStaticPaths() { return parts.map(part => ({ params: { slug: part.slug }, props: { part } })); }
+const { part } = Astro.props;
+// TODO CDEV-139 lead: record each SSR still at 1200×630, ≤200 KB with Playwright.
+// Browser startup is sandbox-blocked. Use the site's existing share image until then.
+---
+<SceneLayout title={`${part.title} · Parts`} description={part.description} canonicalPath={`/parts/${part.slug}`} place={partsPlace.place} painted>
+  <section class="parts-page painted-stop" aria-labelledby="part-title" data-scene-stop={part.title}>
+    <PaintedPlace {...partsPlace} eager />
+    <div class="container">
+      <article class="part-detail">
+        <div class="parts-detail-label">
+          <a href="/parts/">All parts</a>
+          <p class="part-source">{part.source}</p>
+          <h1 id="part-title">{part.title}</h1>
+          <p>{part.description}</p><p>{part.craft}</p>
+          <p class="part-dates">Shipped <time datetime={part.shipped}>{part.shipped}</time><br />Changed <time datetime={part.changed}>{part.changed}</time></p>
+          <p>{part.accessibility}</p>
+          {part.caseStudy && <a href={part.caseStudy}>Read the {part.source} case study</a>}
+        </div>
+        <Specimen slug={part.slug} />
+      </article>
+      <nav class="parts-more" aria-labelledby="more-parts"><h2 id="more-parts">More parts</h2><div class="parts-more-grid">{parts.filter(p => p.slug !== part.slug).map(part => <PartTile {part} />)}</div></nav>
+    </div>
+  </section>
+</SceneLayout>

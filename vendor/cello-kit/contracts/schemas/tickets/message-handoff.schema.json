@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/message-handoff.schema.json",
+  "x-schemaVersion": 1,
+  "title": "MessageHandoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "message",
+    "to"
+  ],
+  "properties": {
+    "message": {
+      "type": "string",
+      "pattern": "^evt-[1-9][0-9]*$"
+    },
+    "to": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$"
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  }
+}

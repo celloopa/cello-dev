@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "featured": [
+    {
+      "id": "proposal-proposalcard--pending",
+      "export": "ProposalCard",
+      "fixture": "proposalCardDefault"
+    },
+    {
+      "id": "data-display-changesummary--default",
+      "export": "ChangeSummary",
+      "fixture": "changeSummaryDefault"
+    },
+    {
+      "id": "ai-clarifyprompt--open-question",
+      "export": "ClarifyPrompt",
+      "fixture": "clarifyPromptDefault"
+    },
+    {
+      "id": "ai-aistatus--working",
+      "export": "AIStatus",
+      "fixture": "aiStatusDefault"
+    },
+    {
+      "id": "primitives-statustiles--drawn",
+      "export": "statusTilesHtml",
+      "fixture": "statusTilesDefault"
+    },
+    {
+      "id": "data-display-sparkline--default",
+      "export": "Sparkline",
+      "fixture": "sparklineDefault"
+    },
+    {
+      "id": "motion-numberticker--count-in",
+      "export": "NumberTicker",
+      "fixture": "numberTickerDefault"
+    },
+    {
+      "id": "primitives-progress--default",
+      "export": "Progress",
+      "fixture": "progressDefault"
+    }
+  ]
+}

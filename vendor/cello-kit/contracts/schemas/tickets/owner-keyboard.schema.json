@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-keyboard.schema.json",
+  "title": "OwnerKeyboardProps",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

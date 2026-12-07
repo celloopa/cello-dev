@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/brain/snapshot.schema.json",
+  "title": "BrainSnapshot",
+  "description": "POST /v1/brain/snapshot: the project record from Cello's Brain, as Markdown text, one full replace. One doc per project note under projects/, plus the shipped record under output/ that a project links to, plus each note directly under registry/ (KIT-160). Nothing under private/ is ever sent, and never attachments or images.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "docs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "skipped": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "How many project notes the sender held back (not active, or not yet checked for client or unreleased work). A count only, never their names."
+    },
+    "docs": {
+      "type": "array",
+      "maxItems": 400,
+      "items": {
+        "title": "BrainDoc",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "kind",
+          "updatedAt",
+          "text"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 240,
+            "pattern": "^(?:(?:projects|output)/(?!.*(?:^|/)\\.)[A-Za-z0-9][A-Za-z0-9 ._/-]*|registry/[A-Za-z0-9][A-Za-z0-9 ._-]*)\\.md$",
+            "description": "The note's path inside Brain, with forward slashes: projects/<slug>.md, output/<name>.md or registry/<name>.md (directly under registry/, no sub-folder). Never absolute, no dot segments."
+          },
+          "kind": {
+            "enum": [
+              "project",
+              "record",
+              "registry"
+            ],
+            "description": "project: a project's state note. record: the shipped record a project links to. registry: a note directly under registry/ (how Cello's work runs: the method, the machines, the standing sessions), sent whatever its status. A registry path is always kind registry, and kind registry is always a registry path."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "project": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 80,
+            "description": "The project's slug, from the note's front matter."
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40,
+            "description": "The note's own status word (active, shipped, paused, \u2026), from its front matter."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 400000
+          }
+        }
+      }
+    }
+  }
+}

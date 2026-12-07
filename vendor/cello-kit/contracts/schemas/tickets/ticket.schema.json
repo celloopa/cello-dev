@@ -28,6 +28,10 @@
       "delivering": "active",
       "complete": "closed",
       "canceled": "closed"
+    },
+    "memo": {
+      "open": "open",
+      "filed": "closed"
     }
   },
   "x-requesterLabels": {
@@ -100,6 +104,9 @@
         },
         {
           "$ref": "#/$defs/workRequestStatus"
+        },
+        {
+          "$ref": "#/$defs/memoStatus"
         }
       ],
       "description": "One of the type's own statuses (enforced per type below)."
@@ -170,12 +177,32 @@
       "format": "date",
       "description": "The accepted due date, set by whoever accepts the work. Kept apart from requestedAt."
     },
+    "start": {
+      "type": "string",
+      "format": "date",
+      "description": "When the work is planned to start (KIT-65), in due's format. A start after due is allowed (the answer that sets it says so). Absent, not null, when unset."
+    },
+    "waitsOn": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,6}-[1-9][0-9]*$"
+      },
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "x-tsType": "string[]",
+      "description": "The keys of the tickets this one waits on (KIT-65): each an existing ticket in a space the writer can read, never this one, and never one that already waits on this one. A field, not a link kind, so an older decoder of a tagged version ignores it (decision 5). A reader who can't read a key's space doesn't see that key; the read says how many were left out. Absent, not null, when unset."
+    },
     "routes": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/route"
       },
       "description": "work_request only: capabilities attached to one request, never copies of it."
+    },
+    "question": {
+      "$ref": "#/$defs/question"
     },
     "version": {
       "type": "integer",
@@ -189,6 +216,37 @@
     "updatedAt": {
       "type": "string",
       "format": "date-time"
+    },
+    "closed": {
+      "type": "object",
+      "required": [
+        "by",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who closed the thread, as the event log names an actor."
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "The thread is closed: who closed it and when. Derived on read from the log (the newest of thread_closed, thread_reopened and comment is a thread_closed), never stored, so a write never sets it. A comment after the close opens the thread again; a status move doesn't, and closing never moves the status. Absent, not null, when the thread is open, so a ticket never closed reads exactly as before."
+    },
+    "grillOf": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,6}-[1-9][0-9]*$"
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "grill": {
+      "$ref": "#/$defs/grill"
     }
   },
   "additionalProperties": false,
@@ -232,6 +290,36 @@
     },
     {
       "if": {
+        "properties": {
+          "type": {
+            "const": "memo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "$ref": "#/$defs/memoStatus"
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "routes"
+              ]
+            },
+            {
+              "required": [
+                "requesterNote"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
         "required": [
           "duplicateOf"
         ]
@@ -253,7 +341,8 @@
       "title": "TicketType",
       "enum": [
         "app_issue",
-        "work_request"
+        "work_request",
+        "memo"
       ]
     },
     "statusCategory": {
@@ -297,6 +386,14 @@
         "canceled"
       ]
     },
+    "memoStatus": {
+      "title": "MemoStatus",
+      "enum": [
+        "open",
+        "filed"
+      ],
+      "description": "open: nobody has dealt with it yet. filed: a lead or the owner moved what mattered into a ticket or a note and closed it."
+    },
     "source": {
       "title": "TicketSource",
       "type": "object",
@@ -335,11 +432,14 @@
         "kind": {
           "enum": [
             "asana",
+            "slack",
             "commit",
             "pr",
             "release",
             "meeting",
             "ticket",
+            "parent",
+            "part-of",
             "daybreak-task",
             "automation-run",
             "url"
@@ -387,6 +487,333 @@
         "note": {
           "type": "string",
           "maxLength": 500
+        }
+      },
+      "additionalProperties": false
+    },
+    "question": {
+      "title": "TicketQuestion",
+      "description": "A question for Cello as data (KIT-41), so a page can show its parts apart: what it unblocks, the question, each option with its letter, the lead's pick and why, and what to look at. Option ids are unique, and pick names one of them; the tickets module refuses a ticket that breaks either rule (JSON Schema can't say it).",
+      "type": "object",
+      "required": [
+        "question",
+        "options"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "title": "TicketQuestionOption",
+            "type": "object",
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Z]$",
+                "description": "One capital letter, unique in the question."
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "unblocks": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "What his answer lets go ahead."
+        },
+        "pick": {
+          "type": "string",
+          "pattern": "^[A-Z]$",
+          "description": "The lead's pick: one option's id."
+        },
+        "pickWhy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "lookAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "What to look at before answering."
+        },
+        "walkthrough": {
+          "title": "TicketQuestionWalkthrough",
+          "description": "A walkthrough's app, device and minutes.",
+          "type": "object",
+          "properties": {
+            "app": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[^<>&\"`\\u0000-\\u001f\\u007f\\p{Cf}]+$",
+              "description": "Plain words, no markup."
+            },
+            "device": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "desk",
+                "mac",
+                "pc",
+                "any"
+              ]
+            },
+            "minutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 240,
+              "description": "About how long."
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "description": "A steps card: the walkthrough's steps as data, each with its own state (tickets/step-event). Step ids are unique in the question; the tickets module refuses a ticket that repeats one (JSON Schema can't say it). Step text doesn't count toward the question's own text. Without steps a walkthrough is the plain text card.",
+              "items": {
+                "title": "TicketWalkthroughStep",
+                "type": "object",
+                "required": [
+                  "id",
+                  "text",
+                  "kind"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,23}$",
+                    "description": "A short slug, unique in the question (s1, s2, ...)."
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "pattern": "^[^<>\\u0000-\\u001f\\u007f\\p{Cf}]+$",
+                    "description": "Plain words, no markup."
+                  },
+                  "kind": {
+                    "enum": [
+                      "observable",
+                      "eyes",
+                      "lead"
+                    ],
+                    "description": "observable: a lead can read a trace that it happened, and only a lead's seen ends it. eyes: only the owner can judge it, and only the owner's said ends it."
+                  },
+                  "guards": {
+                    "type": "boolean",
+                    "description": "A later action that can't be undone depends on this step. Display data only: nothing enforces it."
+                  },
+                  "reason": {
+                    "enum": [
+                      "sign-in",
+                      "2fa",
+                      "secret",
+                      "payment",
+                      "judgement"
+                    ]
+                  },
+                  "slots": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "service",
+                        "app",
+                        "environment",
+                        "name"
+                      ],
+                      "properties": {
+                        "service": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+                        },
+                        "app": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+                        },
+                        "environment": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
+                          "description": "Which copy of the setting the value goes in, e.g. production or preview. The card shows it, and the lead's after-check reads that exact copy."
+                        },
+                        "name": {
+                          "type": "string",
+                          "pattern": "^[A-Z][A-Z0-9_]{1,63}$"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "kind": {
+                          "const": "lead"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "reason"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "slots"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "reason"
+                      ],
+                      "properties": {
+                        "reason": {
+                          "const": "secret"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "editedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this card was last edited."
+        }
+      },
+      "additionalProperties": false
+    },
+    "grill": {
+      "title": "TicketGrill",
+      "type": "object",
+      "required": [
+        "lead",
+        "state",
+        "covers",
+        "rounds"
+      ],
+      "properties": {
+        "lead": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "state": {
+          "enum": [
+            "open",
+            "closed"
+          ]
+        },
+        "closedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "covers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ticket",
+              "changed"
+            ],
+            "properties": {
+              "ticket": {
+                "type": "string",
+                "pattern": "^[A-Z]{2,6}-[1-9][0-9]*$"
+              },
+              "changed": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 140
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "rounds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "at",
+              "questions"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "because": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "question",
+                    "note"
+                  ],
+                  "properties": {
+                    "question": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2,6}-[1-9][0-9]*$"
+                    },
+                    "note": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "questions": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 5,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2,6}-[1-9][0-9]*$"
+                },
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": false

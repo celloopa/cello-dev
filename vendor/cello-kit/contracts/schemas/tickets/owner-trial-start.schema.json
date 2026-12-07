@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-trial-start.schema.json",
+  "title": "OwnerTrialStartProps",
+  "description": "KIT-316 prototype, behind ?kit316=state (and the lanes view's fall-through, ?kit316=lanes): the one start-here. The first waiting question with its answer buttons on the existing answer route, else the top walkthrough, else his oldest task with Done on the existing Done already route.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "eyebrow", "title", "key", "href"],
+  "properties": {
+    "kind": { "enum": ["question", "walkthrough", "task"] },
+    "eyebrow": { "type": "string" },
+    "title": { "type": "string" },
+    "meta": { "type": "string" },
+    "count": { "type": "integer", "minimum": 0, "description": "How many of this kind wait on him, shown on the one decision-yellow Badge." },
+    "countLabel": { "type": "string", "description": "The count in words, for a screen reader." },
+    "key": { "type": "string", "pattern": "^[A-Z]{2,6}-[1-9][0-9]{0,6}$" },
+    "href": { "type": "string", "pattern": "^/app/" },
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "ret", "version", "event", "buttons"],
+      "properties": {
+        "action": { "type": "string", "pattern": "^/web/tickets/[A-Z]{2,6}-[1-9][0-9]{0,6}/(answer|done)$" },
+        "ret": { "type": "string", "pattern": "^/app/inbox\\?kit316=(state|lanes)" },
+        "version": { "type": "integer", "minimum": 0 },
+        "event": { "type": "integer", "minimum": 0 },
+        "buttons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "primary"],
+            "properties": {
+              "name": { "const": "option" },
+              "value": { "type": "string" },
+              "label": { "type": "string" },
+              "primary": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "href"],
+      "properties": { "label": { "type": "string" }, "href": { "type": "string", "pattern": "^/app/" } }
+    }
+  }
+}

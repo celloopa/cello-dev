@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-inbox-focus.schema.json",
+  "x-schemaVersion": 1,
+  "title": "OwnerInboxFocus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "target",
+    "title",
+    "html",
+    "revision",
+    "href",
+    "note"
+  ],
+  "properties": {
+    "answerNowHref": {
+      "type": "string",
+      "pattern": "^/app/inbox\\?burst=",
+      "description": "When the target is already waiting in Answer now, link to its burst and card instead of repeating the answer form."
+    },
+    "target": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "html": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "href": {
+      "type": "string",
+      "pattern": "^/app/(?:t/|c/)"
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}

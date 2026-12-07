@@ -31,6 +31,7 @@ const Inner = contained ? "div" : Fragment;
 ---
 
 <section class:list={["section", className]} aria-labelledby={title ? titleId : undefined} {...rest}>
+  <slot name="background" />
   <Inner {...(contained ? { class: "container" } : {})}>
     {
       title && (
@@ -56,6 +57,9 @@ const Inner = contained ? "div" : Fragment;
     line-height: var(--leading-tight);
     letter-spacing: var(--track-caps);
     text-transform: uppercase;
+    /* long words wrap at 200% text on a phone instead of running off the screen (rubric item 25) */
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   .section-intro {

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "$id": "https://contracts.cello-kit.invalid/usage/latest.schema.json",
+  "title": "UsageLatest",
+  "required": [
+    "schemaVersion",
+    "sources"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "windows",
+          "reportedAt",
+          "stale"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "report.schema.json#/properties/source"
+          },
+          "windows": {
+            "$ref": "report.schema.json#/properties/windows"
+          },
+          "reportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "True when the last report is older than 90 minutes."
+          }
+        }
+      }
+    }
+  }
+}

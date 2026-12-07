@@ -1,0 +1,64 @@
+/* The kit's motion tokens: each named motion is a duration and an easing, so every scene reuses the same five.
+   Host pages load this once (@cello-kit/ui/motion.css); the helpers in motion.ts read the same variables.
+   Motion never carries meaning on its own: each one only moves between two states that are both correct at rest, so
+   with every duration at 0 the end state shows at once. Transform and opacity only. No loop lives here. */
+:root {
+  /* Travel and open: a fast start that eases out long. */
+  --kit-motion-ease-travel: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Settle: one spring, overshooting once and coming to rest. */
+  --kit-motion-ease-settle: linear(0, 0.2 6%, 0.62 15%, 0.94 24%, 1.1 32%, 1.14 38%, 1.1 46%, 1.02 56%, 0.98 66%, 0.995 80%, 1);
+
+  /* arrive: the eye appears (scale and opacity). */
+  --kit-motion-arrive-duration: 320ms;
+  --kit-motion-arrive-easing: var(--kit-motion-ease-travel);
+  /* carry: one element travels between slots. */
+  --kit-motion-carry-duration: 420ms;
+  --kit-motion-carry-easing: var(--kit-motion-ease-travel);
+  /* settle: the element lands and springs into its resting state. */
+  --kit-motion-settle-duration: 380ms;
+  --kit-motion-settle-easing: var(--kit-motion-ease-settle);
+  /* return: the element goes back to the slot it came from. */
+  --kit-motion-return-duration: 400ms;
+  --kit-motion-return-easing: var(--kit-motion-ease-travel);
+  /* shift: an avatar changes state. */
+  --kit-motion-shift-duration: 260ms;
+  --kit-motion-shift-easing: var(--kit-motion-ease-travel);
+
+  /* Read by motion.ts: the View Transition rules below are loaded, so a carry may use one. */
+  --kit-motion-vt-ready: 1;
+}
+
+/* Stop motion: reduced motion from the system, or the page's own switch (<html data-motion="off">). Every duration is
+   0, so every end state applies at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --kit-motion-arrive-duration: 0ms;
+    --kit-motion-carry-duration: 0ms;
+    --kit-motion-settle-duration: 0ms;
+    --kit-motion-return-duration: 0ms;
+    --kit-motion-shift-duration: 0ms;
+  }
+}
+:root[data-motion="off"] {
+  --kit-motion-arrive-duration: 0ms;
+  --kit-motion-carry-duration: 0ms;
+  --kit-motion-settle-duration: 0ms;
+  --kit-motion-return-duration: 0ms;
+  --kit-motion-shift-duration: 0ms;
+}
+
+/* A carry through a View Transition (motion.ts sets data-motion-carrying on <html> while it runs). The page itself
+   isn't captured: it stays live, already in its end state, and only the carried element's picture travels, on the
+   carry or return token. Chromium sends every tap to <html> while a View Transition runs, so motion.ts never lets one
+   run longer than its input-hold limit (300 ms). */
+:root[data-motion-carrying] {
+  view-transition-name: none;
+}
+:root[data-motion-carrying="carry"]::view-transition-group(*) {
+  animation-duration: var(--kit-motion-carry-duration);
+  animation-timing-function: var(--kit-motion-carry-easing);
+}
+:root[data-motion-carrying="return"]::view-transition-group(*) {
+  animation-duration: var(--kit-motion-return-duration);
+  animation-timing-function: var(--kit-motion-return-easing);
+}

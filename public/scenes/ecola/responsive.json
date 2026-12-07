@@ -1,0 +1,100 @@
+{
+  "/scenes/ecola/sky-v2.webp": {
+    "src": "/scenes/ecola/sky-v2-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/ecola/sky-v2-small.webp 1280w, /scenes/ecola/sky-v2-large.webp 1536w",
+    "small": {
+      "src": "/scenes/ecola/sky-v2-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/ecola/far.webp": {
+    "src": "/scenes/ecola/far-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/ecola/far-small.webp 1280w, /scenes/ecola/far-large.webp 1536w",
+    "small": {
+      "src": "/scenes/ecola/far-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/ecola/mid.webp": {
+    "src": "/scenes/ecola/mid-large.webp",
+    "width": 682,
+    "height": 455,
+    "srcset": "/scenes/ecola/mid-small.webp 786w, /scenes/ecola/mid-large.webp 682w",
+    "small": {
+      "src": "/scenes/ecola/mid-small.webp",
+      "width": 786,
+      "height": 524
+    }
+  },
+  "/scenes/ecola/near.webp": {
+    "src": "/scenes/ecola/near-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/ecola/near-small.webp 1280w, /scenes/ecola/near-large.webp 1536w",
+    "small": {
+      "src": "/scenes/ecola/near-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/ecola/still.webp": {
+    "src": "/scenes/ecola/still-large.webp",
+    "width": 1110,
+    "height": 740,
+    "srcset": "/scenes/ecola/still-small.webp 768w, /scenes/ecola/still-large.webp 1110w",
+    "small": {
+      "src": "/scenes/ecola/still-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/ecola/still-phone.webp",
+      "width": 900,
+      "height": 900
+    }
+  },
+  "/scenes/ecola/read.webp": {
+    "src": "/scenes/ecola/read-large.webp",
+    "width": 768,
+    "height": 512,
+    "srcset": "/scenes/ecola/read-large.webp 768w",
+    "small": {
+      "src": "/scenes/ecola/read-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/ecola/read-phone.webp",
+      "width": 512,
+      "height": 512
+    }
+  },
+  "/scenes/ecola/flat.webp": {
+    "src": "/scenes/ecola/flat-large.webp",
+    "width": 1110,
+    "height": 740,
+    "srcset": "/scenes/ecola/flat-small.webp 768w, /scenes/ecola/flat-large.webp 1110w",
+    "small": {
+      "src": "/scenes/ecola/flat-small.webp",
+      "width": 768,
+      "height": 512
+    }
+  },
+  "/scenes/ecola/flat-tall.webp": {
+    "src": "/scenes/ecola/flat-tall-large.webp",
+    "width": 576,
+    "height": 1024,
+    "srcset": "/scenes/ecola/flat-tall-large.webp 576w",
+    "small": {
+      "src": "/scenes/ecola/flat-tall-small.webp",
+      "width": 576,
+      "height": 1024
+    }
+  }
+}

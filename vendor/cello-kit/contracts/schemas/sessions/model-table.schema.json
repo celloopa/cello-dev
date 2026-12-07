@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/sessions/model-table.schema.json",
+  "title": "ModelTable",
+  "description": "The model table, version 1 (KIT-30, the Kit lead's comment of 2026-11-20 06:15 UTC; built in KIT-66): which model and effort each kind of work runs on. One document on the service, read by any key (sessions.models) and changed by the owner only, one row at a time (sessions.models.set), logged as his. Seven rows, one per kind, seeded from the method page. A changed row applies to sessions started from then on; nobody applies it to a running session.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "rows"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "rows": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "description": "One row per kind, in this order: standing-lead, lead, shipper, design, worker, research, read-only. JSON Schema can't say each kind appears once; the service never stores a table where one doesn't.",
+      "items": { "$ref": "#/$defs/row" }
+    }
+  },
+  "$defs": {
+    "row": {
+      "title": "ModelTableRow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "model", "effort"],
+      "properties": {
+        "kind": { "$ref": "session.schema.json#/$defs/kind" },
+        "model": { "$ref": "session.schema.json#/$defs/model" },
+        "effort": { "$ref": "session.schema.json#/$defs/setEffort" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set by the service when the owner last changed the row; absent on a seeded row." },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Set by the service: who changed the row, as the event log names an actor ('web via owner' from his page)." }
+      }
+    }
+  }
+}

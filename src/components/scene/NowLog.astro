@@ -1,0 +1,25 @@
+---
+import Panel from "@/components/ui/Panel.astro";
+import { latestNowLog, formatLogDate } from "@/data/now-log";
+interface Props { limit?: number; newestPerProject?: boolean; }
+const { limit, newestPerProject = false } = Astro.props;
+const latest = newestPerProject ? latestNowLog.filter((entry, index, all) => all.findIndex(other => other.project === entry.project) === index) : latestNowLog;
+const entries = limit === undefined ? latest : latest.slice(0, limit);
+---
+{entries.length ? <ol class="now-log">
+  {entries.map(entry => <Panel as="li" class="log-entry">
+    <div class="log-meta"><time datetime={entry.date}>{formatLogDate(entry.date)}</time><strong>{entry.href ? <a href={entry.href}>{entry.project}</a> : entry.project}</strong></div>
+    <p>{entry.text}</p>
+  </Panel>)}
+</ol> : <Panel><p class="empty">No updates yet.</p></Panel>}
+<style>
+  .now-log { display: grid; gap: var(--space-24); margin: 0; padding: 0; list-style: none; }
+  .log-entry { padding: var(--space-24); }
+  .log-meta { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-24); align-items: baseline; }
+  time { color: var(--text-muted); font-size: var(--type-small); font-variant-numeric: tabular-nums; }
+  p { max-width: var(--layout-measure); margin: var(--space-12) 0 0; font-size: var(--type-body); }
+  .empty { margin: 0; }
+  a { text-decoration: underline; text-underline-offset: .25em; }
+  a:hover, a:focus-visible { color: var(--text-accent); }
+  a:active { color: var(--text-muted); }
+</style>

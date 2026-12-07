@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/sessions/settle-request.schema.json",
+  "title": "SettleRequest",
+  "x-schemaVersion": 1,
+  "description": "A request to consider sessions for archive after a thread is settled. This record never archives a session.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ticket", "sessions", "requestedAt"],
+  "properties": {
+    "ticket": { "$ref": "session.schema.json#/$defs/ticket" },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["machine", "id"],
+        "properties": { "machine": { "$ref": "session.schema.json#/$defs/machine" }, "id": { "$ref": "session.schema.json#/$defs/id" } }
+      }
+    },
+    "requestedAt": { "type": "string", "format": "date-time" },
+    "withdrawnAt": { "type": "string", "format": "date-time" }
+  }
+}

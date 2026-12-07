@@ -1,0 +1,100 @@
+{
+  "/scenes/meadows/sky-depth-clean.webp": {
+    "src": "/scenes/meadows/sky-depth-clean-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/meadows/sky-depth-clean-small.webp 1280w, /scenes/meadows/sky-depth-clean-large.webp 1536w",
+    "small": {
+      "src": "/scenes/meadows/sky-depth-clean-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/meadows/far-depth-trees-v2.webp": {
+    "src": "/scenes/meadows/far-depth-trees-v2-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/meadows/far-depth-trees-v2-small.webp 1280w, /scenes/meadows/far-depth-trees-v2-large.webp 1536w",
+    "small": {
+      "src": "/scenes/meadows/far-depth-trees-v2-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/meadows/mid-depth-trees-v2.webp": {
+    "src": "/scenes/meadows/mid-depth-trees-v2-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/meadows/mid-depth-trees-v2-small.webp 1280w, /scenes/meadows/mid-depth-trees-v2-large.webp 1536w",
+    "small": {
+      "src": "/scenes/meadows/mid-depth-trees-v2-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/meadows/near-depth-clean.webp": {
+    "src": "/scenes/meadows/near-depth-clean-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/meadows/near-depth-clean-small.webp 1280w, /scenes/meadows/near-depth-clean-large.webp 1536w",
+    "small": {
+      "src": "/scenes/meadows/near-depth-clean-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/meadows/still.webp": {
+    "src": "/scenes/meadows/still-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/meadows/still-small.webp 768w, /scenes/meadows/still-large.webp 1536w",
+    "small": {
+      "src": "/scenes/meadows/still-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/meadows/still-phone.webp",
+      "width": 900,
+      "height": 900
+    }
+  },
+  "/scenes/meadows/read.webp": {
+    "src": "/scenes/meadows/read-large.webp",
+    "width": 768,
+    "height": 512,
+    "srcset": "/scenes/meadows/read-large.webp 768w",
+    "small": {
+      "src": "/scenes/meadows/read-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/meadows/read-phone.webp",
+      "width": 512,
+      "height": 512
+    }
+  },
+  "/scenes/meadows/flat.webp": {
+    "src": "/scenes/meadows/flat-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/meadows/flat-small.webp 768w, /scenes/meadows/flat-large.webp 1536w",
+    "small": {
+      "src": "/scenes/meadows/flat-small.webp",
+      "width": 768,
+      "height": 512
+    }
+  },
+  "/scenes/meadows/flat-tall.webp": {
+    "src": "/scenes/meadows/flat-tall-large.webp",
+    "width": 576,
+    "height": 1024,
+    "srcset": "/scenes/meadows/flat-tall-large.webp 576w",
+    "small": {
+      "src": "/scenes/meadows/flat-tall-small.webp",
+      "width": 576,
+      "height": 1024
+    }
+  }
+}

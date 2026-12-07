@@ -1,0 +1,62 @@
+/* Painted places also stand alone without JavaScript or WebGL. */
+.painted-stop { position: relative; isolation: isolate; view-timeline-name: --painted-stop; view-timeline-axis: block; }
+.painted-place { position: absolute; z-index: -1; inset: 0; overflow: clip; pointer-events: none; background: var(--bg-canvas); }
+.painted-window { position: sticky; top: 0; height: 100svh; max-height: 100%; overflow: hidden; container-type: size; }
+.painted-art { position: absolute; left: 50%; top: 50%; width: max(100cqw, calc(100cqh * var(--art-ratio))); aspect-ratio: var(--art-ratio); transform: translate(-50%, -50%) scale(1.06); }
+.painted-plane { position: absolute; inset: 0; filter: brightness(var(--light-mid)) saturate(var(--light-saturation)); }
+.painted-plane img { width: 100%; height: 100%; max-width: none; }
+.painted-plane[data-plane="sky"] { filter: brightness(var(--light-sky)) saturate(var(--light-saturation)); }
+.painted-plane[data-plane="far"] { filter: brightness(var(--light-far)) saturate(var(--light-saturation)); }
+.painted-plane[data-plane="near"] { filter: brightness(var(--light-near)) saturate(var(--light-saturation)); }
+.painted-window::after { content: ""; position: absolute; inset: 0; background: var(--hour-overlay); opacity: var(--hour-overlay-opacity); mix-blend-mode: var(--hour-blend, normal); }
+/* One restrained grade per hour, preserving the painting's existing hues. */
+[data-hour="dawn"] { --light-sky: 1.02; --light-far: .98; --light-mid: .9; --light-near: .8; --light-saturation: .92; --hour-overlay: linear-gradient(175deg, var(--earth-400), var(--paper-50) 45%, transparent 85%); --hour-overlay-opacity: .5; --hour-blend: soft-light; }
+[data-hour="morning"] { --light-sky: 1.08; --light-far: 1.04; --light-mid: 1; --light-near: .94; --light-saturation: .98; --hour-overlay: linear-gradient(155deg, var(--text-on-art), transparent 75%); --hour-overlay-opacity: .09; }
+[data-hour="midday"] { --light-sky: 1.06; --light-far: 1.03; --light-mid: 1; --light-near: .98; --light-saturation: 1; --hour-overlay: linear-gradient(to top, var(--bg-canvas), transparent 75%); --hour-overlay-opacity: .06; }
+[data-hour="afternoon"] { --light-sky: 1; --light-far: .98; --light-mid: .9; --light-near: .8; --light-saturation: .94; --hour-overlay: linear-gradient(135deg, var(--accent-ground), transparent 75%); --hour-overlay-opacity: .14; }
+[data-hour="dusk"] { --light-sky: .96; --light-far: .82; --light-mid: .64; --light-near: .44; --light-saturation: .85; --hour-overlay: linear-gradient(175deg, var(--earth-400) 0%, var(--art-september-far) 45%, var(--ink-950) 100%); --hour-overlay-opacity: .6; --hour-blend: multiply; }
+[data-hour="night"] { --light-sky: .78; --light-far: .62; --light-mid: .46; --light-near: .3; --light-saturation: .6; --hour-overlay: linear-gradient(180deg, var(--art-june-far), var(--art-september-far) 60%, var(--ink-950)); --hour-overlay-opacity: .78; --hour-blend: multiply; }
+@media (max-width: 768px) {
+  .painted-art { --art-ratio: 0.462085 !important; }
+  .painted-plane { --travel-x: var(--phone-travel-x); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .painted-plane { animation: painted-separate linear both; animation-duration: auto; animation-timeline: --painted-stop; }
+    .painted-window { animation: painted-handoff linear both; animation-duration: auto; animation-timeline: --painted-stop; }
+    [data-eager] .painted-window { animation-name: painted-arrival; }
+  }
+}
+html.painted-home .site-footer { min-height: 80svh; display: grid; align-items: center; background: none; }
+html.painted-home .footer-inner { position: relative; padding: var(--space-32); background: var(--bg-plate); }
+
+/* Master-style backdrop handoff, shared by a single native WebGL canvas. The original
+   painted places remain complete HTML fallbacks; only art is replaced, never surfaces. */
+.painted-motion-stage { position: fixed; inset: var(--scene-bar) 0 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg-canvas); }
+.painted-motion-stage .painted-motion-backdrop { position: absolute; inset: 0; z-index: 1; opacity: 0; visibility: visible; transition: opacity var(--motion-scene-fade) var(--ease-out); }
+.painted-motion-stage .painted-motion-backdrop.is-on { opacity: 1; }
+.painted-motion-stage .painted-window { position: absolute; inset: 0; height: 100%; max-height: none; animation: none; }
+.painted-motion-stage .painted-plane { animation: none; }
+html.painted-motion-on main .painted-place, html.painted-motion-on footer .painted-place { visibility: hidden; }
+/* Fallback art has a fixed focus filter; only the WebGL uniforms interpolate focus. */
+html.scene-reading .painted-motion-stage .painted-art { filter: var(--focus-filter); }
+@media (max-width: 768px) { html.scene-reading .painted-motion-stage .painted-art { filter: var(--focus-filter-mobile); } }
+/* Fade the already-graded live frame as one layer, so the hour wash is never
+   applied twice to the still beneath it. */
+.painted-motion-live { position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity var(--motion-handoff) var(--ease-out); }
+.painted-motion-live:has(.painted-motion-canvas.is-on) { opacity: 1; }
+.painted-motion-canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity var(--motion-handoff) var(--ease-out); }
+.painted-motion-live::after { content: ""; position: absolute; inset: 0; background: var(--hour-overlay); opacity: var(--hour-overlay-opacity); mix-blend-mode: var(--hour-blend, normal); }
+@media (prefers-reduced-motion: reduce) {
+  .painted-motion-stage { display: none; }
+  html.painted-motion-on main .painted-place, html.painted-motion-on footer .painted-place { visibility: visible; }
+}
+
+.painted-poster { position: absolute; inset: 0; filter: brightness(var(--light-mid)) saturate(var(--light-saturation)); }
+.painted-poster img { width: 100%; height: 100%; max-width: none; }
+.painted-failure-poster { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; filter: brightness(var(--light-mid)) saturate(var(--light-saturation)); }
+
+html[data-scene-motion="idle"] main [data-eager] .painted-plane { visibility: hidden; }
+
+/* The still contract never depends on CSS scroll-animation support. */
+html[data-scene-motion="idle"] .painted-plane, html[data-scene-motion="idle"] .painted-window { animation: none; }

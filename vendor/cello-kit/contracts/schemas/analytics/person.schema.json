@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/analytics/person.schema.json",
+  "title": "AnalyticsPerson",
+  "description": "Person properties an app may set when it identifies a signed-in account (PostHog $set). Codes only: never names, emails or codes. Demo accounts are not identified or tracked at all.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "required": [],
+  "properties": {
+    "account_kind": {
+      "type": "string",
+      "enum": [
+        "tester",
+        "admin"
+      ],
+      "description": "Who the account belongs to, so the owner's own use can be filtered out of (or into) tester funnels."
+    }
+  },
+  "additionalProperties": false
+}

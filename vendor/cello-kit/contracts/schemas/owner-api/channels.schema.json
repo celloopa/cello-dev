@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/owner-api/channels.schema.json",
+  "title": "OwnerAPIChannels",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/identity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avatar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "needsOwner": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "summary": {
+            "type": "string"
+          },
+          "statusLine": {
+            "type": "string",
+            "description": "The project's visible status line, as the web's closed status shows it."
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "project",
+          "lead",
+          "avatar",
+          "unread",
+          "needsOwner",
+          "summary",
+          "statusLine"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "channels"
+  ],
+  "additionalProperties": false
+}

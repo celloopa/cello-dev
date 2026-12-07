@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-inbox-operator.schema.json",
+  "x-schemaVersion": 1,
+  "title": "OwnerInboxOperatorView",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "view",
+    "props"
+  ],
+  "properties": {
+    "view": {
+      "const": "inbox-operator"
+    },
+    "props": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "focus"
+      ],
+      "properties": {
+        "focus": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "owner-inbox-focus.schema.json"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

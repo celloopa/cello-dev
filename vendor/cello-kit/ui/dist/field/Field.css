@@ -1,0 +1,47 @@
+/* Roles only: every value comes from var(--kit-…), set per app under [data-kit-mode].
+   Field (design/briefs/button-and-field.md): Figma set 2:80. Every state keeps the same box (76 px single line), so the
+   helper line is always there, empty or not. */
+.kit-field {
+  display: grid;
+  gap: var(--kit-space-4);
+  min-inline-size: 0;
+}
+.kit-field__label { font-size: 0.875rem; line-height: 1rem; }
+.kit-field__required { margin-inline-start: var(--kit-space-8); color: var(--kit-text-muted); font-size: 0.75rem; }
+.kit-field__input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 2.25rem;
+  padding: 0 var(--kit-space-8);
+  border: 1px solid var(--kit-border-strong);
+  border-radius: var(--kit-radius-field);
+  background: var(--kit-surface-canvas);
+  color: inherit;
+  font: inherit;
+}
+textarea.kit-field__input { min-block-size: 5rem; padding-block: var(--kit-space-8); resize: vertical; }
+.kit-field__input:focus-visible { outline: 2px solid var(--kit-focus-ring); outline-offset: 1px; }
+.kit-field__input[aria-invalid="true"] { border-color: var(--kit-status-danger-text); }
+.kit-field__input:disabled { opacity: 0.6; cursor: not-allowed; }
+/* Native checkboxes keep browser keyboard and form behavior, with the same Field label and helper. */
+.kit-field:has(> .kit-field__input[type="checkbox"]) {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--kit-space-8);
+  min-block-size: 2.75rem;
+}
+.kit-field:has(> .kit-field__input[type="checkbox"]) > .kit-field__label { grid-column: 2; grid-row: 1; }
+.kit-field__input[type="checkbox"] {
+  grid-column: 1;
+  grid-row: 1;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--kit-action-primary);
+}
+.kit-field:has(> .kit-field__input[type="checkbox"]) > .kit-field__help { grid-column: 1 / -1; }
+.kit-field:has(> .kit-field__input[type="checkbox"]) > .kit-field__help:empty { display: none; }
+.kit-field__help { min-block-size: 1rem; margin: 0; color: var(--kit-text-muted); font-size: 0.75rem; line-height: 1rem; }
+.kit-field__help[data-error] { color: var(--kit-status-danger-text); }

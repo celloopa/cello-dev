@@ -41,13 +41,13 @@ import MediaTwo from '@/components/media/MediaTwo.astro';
 
 VegAvengers helps people find vegan festivals, animal sanctuaries and advocacy groups. Its editors now keep the festival list current from an admin of their own, and nothing goes live until one of them approves it.
 
-## Every fix waited on a developer: me
+## Every fix waited on me, the only developer
 
 Only a developer could edit the festival list, and that was me.
 
 <MediaTwo items={[
-  { src: "/images/projects/vegavengers-2026/mode-switch.webm", alt: "The public VegAvengers site switching from festival search to sanctuary search and back", caption: "Festivals and sanctuaries: two modes of one search." },
-  { src: "/images/projects/vegavengers-2026/search-england.webm", alt: "Typing England into the festival search brings up festivals across the UK", caption: "Search that works when you half remember: type England and the UK's festivals come up." }
+  { src: "/images/projects/vegavengers-2026/mode-switch.webm", alt: "The public VegAvengers site switching from festival search to sanctuary search and back", caption: "One search covers both festivals and sanctuaries, and you switch between them." },
+  { src: "/images/projects/vegavengers-2026/search-england.webm", alt: "Typing England into the festival search brings up festivals across the UK", caption: "If you type England, the UK's festivals come up, so a half-remembered name still finds them." }
 ]} />
 
 The first version was a fast, searchable site, and it worked. The festival list behind it kept going out of date. Festival dates changed. Festival websites went dark.
@@ -81,7 +81,7 @@ The record keeps them exactly as the festival wrote them. Festivals announce dat
 <MediaFull
   src="/images/projects/cms/cms-festivals.webm"
   alt="The festival list in the admin, showing one festival's 2025 and 2026 editions as separate records"
-  caption="One festival, two years. Last year's edition is confirmed and published. This year's is still to be announced, with a suggested update waiting as a draft."
+  caption="The same festival in two different years. Last year's edition is confirmed and published. This year's is still to be announced, with a suggested update waiting as a draft."
 />
 
 Where the date is clear enough, the record also stores it as a calendar date. Visitors see what the festival said, and search can still sort by date.
@@ -144,4 +144,4 @@ Then I ran it against the live site. A festival with a dead link got its draft, 
 
 The editors do. When one of them publishes, the site rebuilds itself. If the CMS is ever down, the public site and its search use a saved copy of the content. An outage can make the site less fresh, but it can't take it down.
 
-The festival list has owners, and each fact has a record of where it came from.
+The festival list has owners, and each fact has a record of where it came from. As of December 2026 it lists 168 festivals across 66 states and regions.

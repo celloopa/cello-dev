@@ -492,3 +492,11 @@
 	from { opacity: 0; }
 	to { opacity: 1; }
 }
+
+/* The painted home walk: only transforms and opacity vary with scroll. */
+@keyframes painted-separate {
+  from { transform: translate(calc(-1 * var(--travel-x)), var(--travel-y)) scale(1); }
+  to { transform: translate(var(--travel-x), calc(-1 * var(--travel-y))) scale(var(--plane-scale)); }
+}
+@keyframes painted-handoff { 0%, 100% { opacity: 0; } 18%, 82% { opacity: 1; } }
+@keyframes painted-arrival { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }

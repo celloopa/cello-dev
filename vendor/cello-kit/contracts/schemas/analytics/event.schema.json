@@ -64,6 +64,18 @@
     },
     {
       "$ref": "#/$defs/feature_used"
+    },
+    {
+      "$ref": "#/$defs/screen_time"
+    },
+    {
+      "$ref": "#/$defs/flow_abandoned"
+    },
+    {
+      "$ref": "#/$defs/error_shown"
+    },
+    {
+      "$ref": "#/$defs/rage_click"
     }
   ],
   "$defs": {
@@ -336,6 +348,7 @@
                 "interview",
                 "json",
                 "several",
+                "screenshots",
                 "blank"
               ]
             }
@@ -571,6 +584,137 @@
                 "find_jobs",
                 "thank_you_notes"
               ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "screen_time": {
+      "title": "ScreenTime",
+      "description": "How long one screen stayed in view, sent when it is left or the page is hidden. Visits under a second are not sent.",
+      "type": "object",
+      "required": [
+        "event",
+        "properties"
+      ],
+      "properties": {
+        "event": {
+          "const": "screen_time"
+        },
+        "properties": {
+          "type": "object",
+          "required": [
+            "screen",
+            "seconds"
+          ],
+          "properties": {
+            "screen": {
+              "$ref": "#/$defs/slug"
+            },
+            "seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "flow_abandoned": {
+      "title": "FlowAbandoned",
+      "description": "A flow was started and left unfinished (a resume with nothing completed, a tailoring with no download, an invite form not sent, a sign-in not finished). `step` is where it was left; `seconds` is time since the flow started.",
+      "type": "object",
+      "required": [
+        "event",
+        "properties"
+      ],
+      "properties": {
+        "event": {
+          "const": "flow_abandoned"
+        },
+        "properties": {
+          "type": "object",
+          "required": [
+            "flow",
+            "seconds"
+          ],
+          "properties": {
+            "flow": {
+              "$ref": "#/$defs/slug"
+            },
+            "step": {
+              "$ref": "#/$defs/slug"
+            },
+            "seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "error_shown": {
+      "title": "ErrorShown",
+      "description": "An error message was shown to the person. `area` is where (\"tailor\", \"upload\"); `code` is a stable reason, never the message text.",
+      "type": "object",
+      "required": [
+        "event",
+        "properties"
+      ],
+      "properties": {
+        "event": {
+          "const": "error_shown"
+        },
+        "properties": {
+          "type": "object",
+          "required": [
+            "area"
+          ],
+          "properties": {
+            "area": {
+              "$ref": "#/$defs/slug"
+            },
+            "code": {
+              "$ref": "#/$defs/slug"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "rage_click": {
+      "title": "RageClick",
+      "description": "Three or more clicks within about a second and 30 px of each other. `target` is the nearest data-kit-track value, else \"button\", \"link\" or \"other\"; never the element text.",
+      "type": "object",
+      "required": [
+        "event",
+        "properties"
+      ],
+      "properties": {
+        "event": {
+          "const": "rage_click"
+        },
+        "properties": {
+          "type": "object",
+          "required": [
+            "target"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/slug"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/",
+              "maxLength": 200
             }
           },
           "additionalProperties": false

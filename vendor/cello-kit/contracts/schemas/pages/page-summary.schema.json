@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/pages/page-summary.schema.json",
+  "title": "PageSummary",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "url",
+    "type",
+    "title",
+    "answer",
+    "provider",
+    "version",
+    "publishedAt",
+    "updatedAt",
+    "visibility"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://[^\\s]+$"
+    },
+    "type": {
+      "$ref": "common.schema.json#/$defs/type"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/title"
+    },
+    "answer": {
+      "$ref": "common.schema.json#/$defs/answer"
+    },
+    "provider": {
+      "$ref": "common.schema.json#/$defs/provider"
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/provider",
+        "title": "PageProvider"
+      },
+      "x-tsType": "PageProvider[]",
+      "description": "Filled by the shelf for a comparison (the page's provider, then each option's provider, in order, no repeats); other page types leave it out."
+    },
+    "ticket": {
+      "$ref": "common.schema.json#/$defs/ticket"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "republishedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "publishedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "visibility": {
+      "type": "string",
+      "enum": [
+        "private",
+        "shared"
+      ]
+    }
+  },
+  "description": "Store-owned list entry. Workers send only WorkerPage; the store supplies id, url, version, publishedAt, updatedAt, visibility and optional republishedAt and providers."
+}

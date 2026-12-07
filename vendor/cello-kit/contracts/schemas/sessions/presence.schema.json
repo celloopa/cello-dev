@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/sessions/presence.schema.json",
+  "title": "SessionPresence",
+  "x-schemaVersion": 1,
+  "description": "Last contact with an agent, measured in milliseconds. An unseen handle has no time or age.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["state", "seenAt", "ageMs"],
+  "properties": {
+    "state": { "enum": ["awake", "asleep", "gone"] },
+    "seenAt": { "type": ["string", "null"], "format": "date-time" },
+    "ageMs": { "type": ["integer", "null"], "minimum": 0 }
+  }
+}

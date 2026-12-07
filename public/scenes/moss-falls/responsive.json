@@ -1,0 +1,67 @@
+{
+  "/scenes/moss-falls/sky.webp": {
+    "src": "/scenes/moss-falls/sky-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/moss-falls/sky-small.webp 1280w, /scenes/moss-falls/sky-large.webp 1536w",
+    "small": {
+      "src": "/scenes/moss-falls/sky-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/moss-falls/mid.webp": {
+    "src": "/scenes/moss-falls/mid-large.webp",
+    "width": 1110,
+    "height": 740,
+    "srcset": "/scenes/moss-falls/mid-small.webp 1088w, /scenes/moss-falls/mid-large.webp 1110w",
+    "small": {
+      "src": "/scenes/moss-falls/mid-small.webp",
+      "width": 1088,
+      "height": 725
+    }
+  },
+  "/scenes/moss-falls/near.webp": {
+    "src": "/scenes/moss-falls/near-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/moss-falls/near-small.webp 1280w, /scenes/moss-falls/near-large.webp 1536w",
+    "small": {
+      "src": "/scenes/moss-falls/near-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/moss-falls/still.webp": {
+    "src": "/scenes/moss-falls/still-large.webp",
+    "width": 1110,
+    "height": 740,
+    "srcset": "/scenes/moss-falls/still-small.webp 768w, /scenes/moss-falls/still-large.webp 1110w",
+    "small": {
+      "src": "/scenes/moss-falls/still-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/moss-falls/still-phone.webp",
+      "width": 900,
+      "height": 900
+    }
+  },
+  "/scenes/moss-falls/read.webp": {
+    "src": "/scenes/moss-falls/read-large.webp",
+    "width": 768,
+    "height": 512,
+    "srcset": "/scenes/moss-falls/read-large.webp 768w",
+    "small": {
+      "src": "/scenes/moss-falls/read-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/moss-falls/read-phone.webp",
+      "width": 512,
+      "height": 512
+    }
+  }
+}

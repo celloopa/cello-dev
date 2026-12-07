@@ -1,0 +1,99 @@
+/* Roles only: every value comes from var(--kit-…). The look of AffectUI's free Card ("card"): a raised card on a
+   tray, a header (icon · title and quiet line · action), content, and a footer on the tray. */
+.kit-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 4px;
+  /* The tray's corner follows the card's: a square mode stays square. */
+  border-radius: calc(var(--kit-radius-card, 0px) * 1.25);
+  background: var(--kit-surface-sunken);
+  color: var(--kit-text-primary);
+  font-family: var(--kit-font-ui, inherit);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: start;
+  list-style: none;
+  transition: background-color 160ms ease;
+}
+.kit-card *, .kit-card *::before, .kit-card *::after { box-sizing: border-box; }
+
+.kit-card__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kit-space-12, 12px);
+  min-inline-size: 0;
+  padding: var(--kit-space-16, 16px);
+  border-radius: var(--kit-radius-card, 0px);
+  background: var(--kit-surface-canvas);
+  box-shadow: 0 0 0 1px var(--kit-border-default), 0 1px 2px rgb(0 0 0 / 0.04);
+  transition: box-shadow 160ms ease;
+}
+
+.kit-card__head { display: flex; align-items: flex-start; gap: var(--kit-space-12, 12px); min-inline-size: 0; }
+.kit-card__icon { display: flex; flex: none; align-items: center; justify-content: center; min-inline-size: 20px; min-block-size: 20px; color: var(--kit-text-muted); }
+.kit-card__icon > svg { display: block; inline-size: 16px; block-size: 16px; }
+.kit-card__titles { display: grid; flex: 1; gap: 2px; min-inline-size: 0; }
+.kit-card__title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--kit-text-primary); overflow-wrap: anywhere; }
+.kit-card__desc { margin: 0; font-size: 13px; line-height: 20px; color: var(--kit-text-muted); overflow-wrap: anywhere; }
+/* The action sits on the title's line. */
+.kit-card__action { display: flex; flex: none; align-items: center; gap: 4px; min-block-size: 20px; }
+
+.kit-card__body { min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* The footer on the tray: its text lines up with the card's text. */
+.kit-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kit-space-8, 8px);
+  min-inline-size: 0;
+  min-block-size: 40px;
+  padding-block: 4px 0;
+  padding-inline: var(--kit-space-16, 16px) 2px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--kit-text-muted);
+}
+.kit-card__foot:first-child { padding-block: 0; }
+
+/* Interactive: the title's link or button reads as the title and stretches over the whole card. */
+.kit-card[data-interactive] { cursor: pointer; }
+@media (hover: hover) {
+  .kit-card[data-interactive]:hover .kit-card__card { box-shadow: 0 0 0 1px var(--kit-border-strong), 0 2px 6px -1px rgb(0 0 0 / 0.08); }
+}
+.kit-card[data-interactive] .kit-card__title :is(a, button) {
+  margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: inherit; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.kit-card[data-interactive] .kit-card__title :is(a, button)::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; }
+/* Other controls stay clickable above the stretched title. */
+.kit-card[data-interactive] :is(a, button, input, select, textarea, label, summary, [tabindex]):not(.kit-card__title *) { position: relative; z-index: 1; }
+.kit-card[data-interactive] .kit-card__title :is(a, button):focus-visible { outline: none; }
+.kit-card[data-interactive] .kit-card__title :is(a, button):focus-visible::after { outline: 2px solid var(--kit-focus-ring); outline-offset: 2px; }
+
+/* Selected: a darker tray and a firmer edge, no coloured ring. */
+.kit-card[data-selected] { background: var(--kit-surface-selected); }
+.kit-card[data-selected] .kit-card__card { box-shadow: 0 0 0 1px var(--kit-border-strong), 0 1px 2px rgb(0 0 0 / 0.04); }
+
+/* Muted (kit's own): a dashed edge, no tray, the card sunk into the page, the text muted. */
+.kit-card[data-muted] { background: transparent; }
+.kit-card[data-muted] .kit-card__card { background: transparent; box-shadow: none; outline: 1px dashed var(--kit-border-default); outline-offset: -1px; }
+.kit-card[data-muted] :is(.kit-card__title, .kit-card__body) { color: var(--kit-text-muted); }
+.kit-card[data-muted] .kit-card__title { font-weight: 500; }
+/* A muted card stays quiet under the pointer: the interactive hover ring (border/strong) outranked the muted rule and
+   drew a dark edge round a cold card once the pointer rested on it (after Pick it up). Its dashes go solid. */
+@media (hover: hover) {
+  .kit-card[data-muted][data-interactive]:hover .kit-card__card { box-shadow: none; outline-style: solid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-card, .kit-card__card { transition: none; }
+}
+@media (forced-colors: active) {
+  .kit-card__card { border: 1px solid CanvasText; }
+  .kit-card[data-selected] { outline: 2px solid Highlight; }
+}

@@ -1,0 +1,33 @@
+---
+import Stage from './Stage.astro';
+import Proposal from './hive/Proposal.jsx';
+import Clarify from './hive/Clarify.jsx';
+import Ticker from './hive/Ticker.jsx';
+// Direct component entry points avoid importing the kit's entire browser barrel.
+import { ChangeSummary } from '../../../vendor/cello-kit/ui/dist/change-summary/ChangeSummary.js';
+import { AIStatus } from '../../../vendor/cello-kit/ui/dist/ai-status/AIStatus.js';
+import { Sparkline } from '../../../vendor/cello-kit/ui/dist/sparkline/Sparkline.js';
+import { Progress } from '@cello-kit/ui/progress';
+import {
+  hiveTokens, hiveCss, hiveStills, statusHtml, publicProposal, proposalCapabilities,
+  changeSummaryDefault, clarifyPromptDefault, aiStatusDefault,
+  sparklineDefault, numberTickerDefault, progressDefault,
+} from './hive/server';
+import type { HiveSlug } from '@/data/parts';
+interface Props { slug: HiveSlug; still?: boolean; }
+const { slug, still = false } = Astro.props;
+---
+<Stage hive {still}>
+  <style is:inline set:html={hiveTokens + hiveCss[slug]} />
+  {still ? <div class="hive-still" data-hive-part={slug} aria-hidden="true" inert set:html={hiveStills[slug]()} /> : <div class="hive-specimen">
+    {slug === 'proposal-card' && <Proposal proposal={publicProposal} capabilities={proposalCapabilities} client:visible />}
+    {slug === 'change-summary' && <ChangeSummary {...changeSummaryDefault} client:visible />}
+    {slug === 'clarify-prompt' && <Clarify {...clarifyPromptDefault} client:visible />}
+    {slug === 'ai-status' && <AIStatus {...aiStatusDefault} client:visible />}
+    {slug === 'status-tiles' && <Fragment set:html={statusHtml} />}
+    {slug === 'sparkline' && <Sparkline {...sparklineDefault} client:visible />}
+    {slug === 'number-ticker' && <Ticker {...numberTickerDefault} client:visible />}
+    {slug === 'progress' && <Progress {...progressDefault} fillIn={false} client:visible />}
+    {slug !== 'status-tiles' && <noscript><p class="specimen-hint">Still demo. Enable JavaScript to try it.</p></noscript>}
+  </div>}
+</Stage>

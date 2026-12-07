@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-new-form.schema.json",
+  "title": "OwnerNewFormProps",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "title",
+    "body",
+    "to",
+    "judges",
+    "recipientList",
+    "judgeList"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "request",
+        "council",
+        "ticket"
+      ],
+      "description": "What is filed: a request to the chosen recipients or a council question to the chosen judges (both as the owner's memo), or a ticket in the chosen project. Each posts its own way back (/app/new, /app/new?kind=council or /app/new?kind=ticket)."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "The title as the form shows it: empty, or the owner's words kept from a refused form."
+    },
+    "body": {
+      "type": "string",
+      "maxLength": 5000,
+      "description": "The memo's words as the form shows them: empty, or kept from a refused form."
+    },
+    "to": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+      },
+      "description": "The recipients ticked, each a value from recipientList."
+    },
+    "judges": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+      },
+      "description": "The judges ticked, each a value from judgeList."
+    },
+    "recipientList": {
+      "type": "array",
+      "description": "Who a request can go to: the server's fixed list, never text from a form. The service files each one's label.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "name",
+          "note"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "The line beside a recipient whose words leave the service; empty otherwise."
+          }
+        }
+      }
+    },
+    "judgeList": {
+      "type": "array",
+      "description": "Which judges a council question can ask: the server's fixed list.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "name",
+          "note"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "space": {
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9-]{1,31})?$",
+      "description": "The project a ticket goes to, a value from projectList, or empty for none chosen yet."
+    },
+    "projectList": {
+      "type": "array",
+      "maxItems": 64,
+      "description": "The projects a ticket can be filed in: the spaces the owner's pages show (the Projects filter's list) without the memo space. Never a hidden or private space.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "paused"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,31}$"
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Paused today: listed and fileable; its lead starts no new work there until it's unpaused."
+          }
+        }
+      }
+    },
+    "mentions": {
+      "type": "array",
+      "description": "The agents the body's @mention completion offers, as the composer's: canonical identities and presence only.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "handle",
+          "name",
+          "initials",
+          "tone",
+          "state",
+          "age"
+        ],
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "initials": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "awake",
+              "idle",
+              "asleep",
+              "gone",
+              "refreshing"
+            ]
+          },
+          "age": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

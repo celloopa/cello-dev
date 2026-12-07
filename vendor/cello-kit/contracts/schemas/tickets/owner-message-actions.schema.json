@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-message-actions.schema.json",
+  "x-schemaVersion": 1,
+  "title": "OwnerMessageActionsProps",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "message",
+    "ticket",
+    "back",
+    "handles",
+    "title"
+  ],
+  "properties": {
+    "message": {
+      "type": "string",
+      "pattern": "^evt-[1-9][0-9]*$"
+    },
+    "ticket": {
+      "type": "string"
+    },
+    "back": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "handles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/plate/snapshot.schema.json",
+  "title": "PlateSnapshot",
+  "description": "POST /v1/plate/snapshot: workouts and meals from Plate on Cello's phone for a window of days, planned against done, and his sleep when Plate has it. Workouts are his own. Meal plans are household plans and say so (shared); his own food log rows are shared: false. Never recipes, stock, groceries, photos, body measurements or heart data.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "timeZone",
+    "window",
+    "days"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "timeZone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "The IANA zone the days are in, such as America/Los_Angeles."
+    },
+    "window": {
+      "title": "PlateWindow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "description": "The days this snapshot speaks for, both ends included, at most 62. The server replaces every day inside it with the days sent (a day left out is removed) and keeps days outside it.",
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "days": {
+      "type": "array",
+      "maxItems": 62,
+      "items": {
+        "title": "PlateDay",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "day",
+          "workouts",
+          "meals"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "workouts": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "title": "PlateWorkout",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "title",
+                "planned",
+                "status"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "The plan's id, the Plate session's id, or the Health workout's UUID."
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 60,
+                  "description": "Such as strength, circuit, run or mobility."
+                },
+                "planned": {
+                  "type": "boolean",
+                  "description": "False for a session or Health workout with no plan behind it."
+                },
+                "status": {
+                  "enum": [
+                    "pending",
+                    "done",
+                    "moved"
+                  ],
+                  "description": "pending: planned and not done; on a past day that means it didn't happen (Plate has no skip: removing a plan deletes it). done: Plate matched it to a session or Health workout that day, or it's an unplanned one. moved: put on another day (movedTo); that day carries its own row."
+                },
+                "movedTo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "description": "Moves are recorded from the Plate build that added this push, not before."
+                },
+                "movedFrom": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "doneAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "minutes": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 1440
+                },
+                "source": {
+                  "enum": [
+                    "plate",
+                    "watch",
+                    "alltrails",
+                    "other",
+                    null
+                  ],
+                  "description": "Where a done workout was recorded. Null for a plan that isn't done."
+                }
+              }
+            }
+          },
+          "meals": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "title": "PlateMeal",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "slot",
+                "planned",
+                "logged",
+                "shared"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "slot": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "breakfast, lunch, dinner, snack, or Plate's own word."
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 200
+                },
+                "planned": {
+                  "type": "boolean"
+                },
+                "logged": {
+                  "type": "boolean",
+                  "description": "A plan marked Made it, or a food log row. A plan marked Didn't make it stays here as planned: true, logged: false."
+                },
+                "loggedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "shared": {
+                  "type": "boolean",
+                  "description": "True for a household meal plan, which may be for someone else in the home. False for a row from Cello's own food log."
+                }
+              }
+            }
+          },
+          "sleep": {
+            "title": "PlateSleep",
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "hours"
+            ],
+            "description": "The night that ended on this day. Leave the field out, or null, when Plate has no sleep data (it has none as of 2026-11-16).",
+            "properties": {
+              "hours": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "bedtime": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "wake": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

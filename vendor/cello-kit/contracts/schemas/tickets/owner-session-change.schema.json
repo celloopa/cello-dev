@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-session-change.schema.json",
+  "title": "OwnerSessionChangeProps",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "field", "value", "models", "efforts", "model", "effort", "label", "back"],
+  "properties": {
+    "action": { "type": "string", "enum": ["/web/sessions/request", "/web/sessions/models"], "description": "The route the change posts to: a request on one open session, or a row of the model table." },
+    "field": { "type": "string", "enum": ["s", "kind"], "description": "What the change acts on: s names one open session by the service's own number, kind one row of the table." },
+    "value": { "type": "string", "pattern": "^(?:[1-9][0-9]{0,9}|standing-lead|lead|shipper|design|worker|research|read-only)$", "description": "The session's number or the row's kind: exactly the one the page shows." },
+    "models": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 100 }, "description": "The models the table names, in its order." },
+    "efforts": { "type": "array", "items": { "type": "string", "enum": ["low", "medium", "high", "xhigh", "max"] }, "description": "The efforts a change may pick." },
+    "model": { "type": "string", "maxLength": 100, "description": "The model picked first: the kind's row of the table; empty when the table has none." },
+    "effort": { "type": "string", "maxLength": 20, "description": "The effort picked first; empty when there is none." },
+    "label": { "type": "string", "minLength": 1, "maxLength": 60, "description": "The submit button's words." },
+    "back": { "type": "string", "enum": ["/app/sessions"], "description": "Where the change lands: the app's Sessions page." }
+  }
+}

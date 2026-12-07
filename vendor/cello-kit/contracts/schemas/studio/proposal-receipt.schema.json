@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/studio/proposal-receipt.schema.json",
+  "title": "StudioProposalReceipt",
+  "description": "POST /v1/studio/inbox/receipts from the Studio: what became of a proposal it pulled (KIT-113). waiting: stored on the Studio's Proposals page; kept or rejected: Cello's decision there; stale: it no longer applies (its project is gone, or the Studio dropped it); refused: the Studio would not store it, with a reason code. A state, a code and a time only: never Cello's words, which Grok must not see.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "proposalId",
+    "state",
+    "at"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "proposalId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "state": {
+      "enum": [
+        "waiting",
+        "kept",
+        "rejected",
+        "stale",
+        "refused"
+      ]
+    },
+    "reasonCode": {
+      "description": "Why the Studio refused it, as a short code such as kept-off-grok, unknown-project or too-many-ops.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "refused"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "reasonCode"
+        ]
+      }
+    }
+  ]
+}

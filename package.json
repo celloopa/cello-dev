@@ -11,7 +11,8 @@
     "start": "astro dev",
     "tokens": "node scripts/tokens.mjs",
     "check": "node scripts/tokens.mjs --check && astro check",
-    "build": "node scripts/tokens.mjs --check && astro check && astro build",
+    "build": "node scripts/tokens.mjs --check && astro check && astro build && node scripts/page-image-derivatives.mjs && node scripts/page-budget.mjs",
+    "test:budget": "node --test --test-isolation=none scripts/page-budget.test.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "ui:shots": "node scripts/ui-shots.mjs",
@@ -26,18 +27,24 @@
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/mdx": "^8.1.1",
+    "@astrojs/react": "^7.1.9",
     "@astrojs/svelte": "^9.1.1",
     "@cello-kit/analytics": "workspace:*",
     "@cello-kit/contracts": "workspace:*",
+    "@cello-kit/tokens": "workspace:*",
+    "@cello-kit/ui": "workspace:*",
     "@fontsource-variable/geist": "5.3.0",
     "@fontsource-variable/national-park": "5.3.0",
     "@fontsource/geist-mono": "5.0.3",
     "astro": "^7.4.2",
     "posthog-js": "^1.447.3",
     "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "svelte": "^5.57.2",
-    "three": "^0.186.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13"
   },
   "devDependencies": {
     "@astrojs/ts-plugin": "^1.10.12",
@@ -46,6 +53,8 @@
     "playwright-core": "1.64.1",
     "pngjs": "7.0.0",
     "prettier": "^3.9.10",
-    "prettier-plugin-astro": "^1.1.1"
+    "prettier-plugin-astro": "^1.1.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
   }
 }

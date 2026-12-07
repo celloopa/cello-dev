@@ -7,7 +7,7 @@
  * the color of fully transparent texels, so keyed edges get no dark fringe. Shaders un-premultiply,
  * decode to linear, grade (Dusk), encode, and premultiply again (blending is ONE, 1 − srcα).
  */
-import { Color, SRGBColorSpace } from "three";
+import { Color, SRGBColorSpace } from "./webgl.js";
 
 export const DUSK = new Color("#001a11"); // I3: Dusk = color-mix(in oklab, ink 40%, #001a11), snow 55%
 

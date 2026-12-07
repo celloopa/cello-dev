@@ -1,0 +1,102 @@
+{
+  "name": "@cello-kit/ui",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared React UI on semantic tokens: ProposalCard, AIStatus and ClarifyPrompt, each with a framework-neutral state core. Built from src/ into dist/ by scripts/build-ai.ts --pkg ui.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./proposal/state": {
+      "types": "./dist/proposal/state.d.ts",
+      "default": "./dist/proposal/state.js"
+    },
+    "./proposal.css": "./dist/proposal/ProposalCard.css",
+    "./ai-status/state": {
+      "types": "./dist/ai-status/state.d.ts",
+      "default": "./dist/ai-status/state.js"
+    },
+    "./clarify/state": {
+      "types": "./dist/clarify/state.d.ts",
+      "default": "./dist/clarify/state.js"
+    },
+    "./ai-status.css": "./dist/ai-status/AIStatus.css",
+    "./clarify.css": "./dist/clarify/ClarifyPrompt.css",
+    "./button.css": "./dist/button/Button.css",
+    "./field.css": "./dist/field/Field.css",
+    "./progress": {
+      "types": "./dist/progress/Progress.d.ts",
+      "default": "./dist/progress/Progress.js"
+    },
+    "./card.css": "./dist/card/Card.css",
+    "./badge.css": "./dist/badge/Badge.css",
+    "./number-ticker.css": "./dist/number-ticker/NumberTicker.css",
+    "./progress.css": "./dist/progress/Progress.css",
+    "./change-summary.css": "./dist/change-summary/ChangeSummary.css",
+    "./sparkline.css": "./dist/sparkline/Sparkline.css",
+    "./steps": {
+      "types": "./dist/steps/index.d.ts",
+      "default": "./dist/steps/index.js"
+    },
+    "./steps/state": {
+      "types": "./dist/steps/state.d.ts",
+      "default": "./dist/steps/state.js"
+    },
+    "./steps.css": "./dist/steps/StepsList.css",
+    "./sdk": {
+      "types": "./dist/sdk/index.d.ts",
+      "default": "./dist/sdk/index.js"
+    },
+    "./sdk.css": "./dist/sdk/sdk.css",
+    "./sdk/roles.json": "./dist/sdk/roles.json",
+    "./eye.css": "./dist/eye/Eye.css",
+    "./project-status.css": "./dist/project-status/ProjectStatus.css",
+    "./project-status": {
+      "types": "./dist/project-status/project-status.d.ts",
+      "default": "./dist/project-status/project-status.js"
+    },
+    "./eye": {
+      "types": "./dist/eye/eye-mark.d.ts",
+      "default": "./dist/eye/eye-mark.js"
+    },
+    "./motion": {
+      "types": "./dist/motion/motion.d.ts",
+      "default": "./dist/motion/motion.js"
+    },
+    "./motion.css": "./dist/motion/motion.css",
+    "./package.json": "./package.json",
+    "./prototype-frame": {
+      "types": "./dist/prototype/PrototypeFrame.d.ts",
+      "default": "./dist/prototype/PrototypeFrame.js"
+    },
+    "./prototype-frame.css": "./dist/prototype/PrototypeFrame.css",
+    "./status-tiles": {
+      "types": "./dist/status-tiles/status-tiles.d.ts",
+      "default": "./dist/status-tiles/status-tiles.js"
+    },
+    "./status-tiles.css": "./dist/status-tiles/StatusTiles.css",
+    "./fixtures": {
+      "types": "./dist/fixtures.d.ts",
+      "default": "./dist/fixtures.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "featured.json"
+  ],
+  "peerDependencies": {
+    "@cello-kit/contracts": "workspace:*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13"
+  },
+  "peerDependenciesMeta": {
+    "@cello-kit/contracts": {
+      "optional": true
+    }
+  }
+}

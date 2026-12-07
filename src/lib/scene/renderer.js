@@ -1,7 +1,7 @@
 /*
- * Scene renderer (three.js; loaded after paint by a dynamic import). The DOM half is scenery.js.
+ * Scene renderer (native WebGL adapter; loaded after paint by a dynamic import). The home DOM half is painted-motion.js.
  * Ported from the rewrite prototype (docs/rewrite/prototypes/directions/landscape.js on
- * claude/rewrite-exploration, verified there); behavior unchanged. What changed in the port:
+ * claude/rewrite-exploration, verified there). What changed in the port:
  * the focus recipe, the focus duration, the arrival stagger and the nearest layer's overshoot come
  * from the A3 tokens (src/tokens/tokens.json → tokens.css, read at runtime by scenery.js and
  * passed in as `tokens`), and the motion caps come from each scene's manifest.
@@ -11,7 +11,7 @@
  * movement below. Texture handling, the Dusk grade and the micro-motion are in art-shader.js.
  *
  * - Handoff: a complete frame matches the DOM still, then eases into the motion framing and
- *   grade after the canvas fade. The arrival recipe remains seekable for review only.
+ *   grade after the canvas fade. The hero reuses the seekable arrival drops after the first complete frame.
  * - Depth: desktop pointer, mobile native scroll. Each layer follows its target with a damped
  *   spring and its offset is clamped to the scene's tested travel ("caps", source px → screen px
  *   through the cover-fit scale), so no hidden fill beyond what was inspected is ever shown.
@@ -22,17 +22,17 @@
  *   Gaussian at half CSS resolution, cross-faded over the sharp frame. Travel goes to 0 and the
  *   micro-motion quiets. The ink atmosphere is DOM (shared with the still).
  * - Loop: renders only while something moves; ambient micro-motion runs at ≤ 30 fps and only for
- *   a while after the last input (then eases to rest and the loop stops). Stops in hidden tabs.
+ *   a while after the last input (then eases to rest and the loop stops). Stops covered or hidden.
  *   DPR ≤ 2 desktop, ≤ 1.5 mobile. Context loss → onLost (the still takes over).
  */
 import {
   WebGLRenderer, Scene, OrthographicCamera, Group, Mesh, PlaneGeometry, ShaderMaterial, Texture,
   WebGLRenderTarget, LinearFilter, Color, NormalBlending,
-} from "three";
+} from "./webgl.js";
 import { DUSK, artVert, colorGLSL, motionGLSL, motionDefines, prepareLayerTexture, MOTION_MAX_UV } from "./art-shader.js";
 
-import { readingDrift, DEPTH_SPRINGS as SPRING } from "./reading-drift.js";
-import { PLANE_SPRING } from "./planes";
+const SPRING = [{ zeta: 1, omega: 6 }, { zeta: .9, omega: 6 }, { zeta: .75, omega: 6.5 }, { zeta: .62, omega: 7 }];
+import { PLANE_SPRING } from "./planes.ts";
 const AMBIENT_IDLE = 15000;   // ms of ambient micro-motion after the last input
 const AMBIENT_FPS = 30;
 const POINTER_TRAVEL = 1;     // × caps at the pointer extremes
@@ -68,7 +68,7 @@ function tuning(tokens) {
 
 
 const artFrag = /* glsl */ `
-  uniform sampler2D uMap; uniform float uTime, uFade, uDusk, uShore, uMotion, uBright, uSat; uniform vec3 uDuskInk;
+  uniform sampler2D uMap; uniform float uTime, uFade, uDusk, uShore, uMotion, uBright, uSat, uHourBright, uHourSat; uniform vec3 uDuskInk;
   varying vec2 vUv;
   ${colorGLSL}
   ${motionGLSL}
@@ -77,15 +77,15 @@ const artFrag = /* glsl */ `
     if (t.a < 0.002) discard;
     vec3 e = toSRGB(duskGrade(toLinear(t.rgb / t.a)));
     // CSS brightness() then saturate() (filter-effects matrices), on encoded values
-    e *= uBright;
-    e = mix(vec3(dot(e, vec3(0.213, 0.715, 0.072))), e, uSat);
+    e *= uBright * uHourBright;
+    e = mix(vec3(dot(e, vec3(0.213, 0.715, 0.072))), e, uSat * uHourSat);
     float a = t.a * uFade;
     gl_FragColor = vec4(e * a, a); // canvas/target hold premultiplied sRGB bytes
   }`;
 
 const quadVert = /* glsl */ `
   varying vec2 vUv;
-  void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+  void main() { vUv = uv; gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }`;
 const TAPS = 8;
 const blurFrag = /* glsl */ `
   uniform sampler2D tSrc; uniform vec2 uStep; uniform float uOff[${TAPS}], uW[${TAPS}];
@@ -128,8 +128,8 @@ function springResidual(t, zeta, omega) {
 const overshoot = (zeta) => (zeta >= 1 ? 0 : Math.exp((-zeta * Math.PI) / Math.sqrt(1 - zeta * zeta)));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dark = false, reading = false, onLost, onFirstFrame }) {
-  // Upload from detached copies: three.js sizes a texture from an <img>'s *displayed* width, and the
+export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dark = false, reading = false, arrival = false, onLost, onFirstFrame }) {
+  // Upload from detached copies: the source renderer sized a texture from an <img>'s *displayed* width, and the
   // layers are stretched to cover the screen, so past ~2048px wide it asked for more mip levels than
   // a 1536px image has and WebGL rejected every layer (a black scene on large displays). A detached
   // image reports its own size. Cached, so no second download.
@@ -178,7 +178,7 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
     const uFade = { value: 0 };
     const mat = new ShaderMaterial({
       vertexShader: artVert, fragmentShader: artFrag,
-      uniforms: { ...shared, uMap: { value: tex }, uFade, uShore: { value: l.shore ?? 0.75 } },
+      uniforms: { ...shared, uHourBright: { value: l.hourBright ?? 1 }, uHourSat: { value: l.hourSat ?? 1 }, uMap: { value: tex }, uFade, uShore: { value: l.shore ?? 0.75 } },
       defines: motionDefines(l.motion),
       transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false,
     });
@@ -222,7 +222,7 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
   let H = 0, fit = null;
   const stillEl = canvas.previousElementSibling;
   const readStill = stillEl?.hasAttribute("data-read-still");
-  const compositeStill = stillEl?.hasAttribute("data-composite-still") && !stillEl.hasAttribute("data-cut-fallback");
+  const compositeStill = false;
   const handoffValue = getComputedStyle(canvas).transitionDuration.split(",")[0].trim();
   const handoffSeconds = parseFloat(handoffValue) * (handoffValue.endsWith("ms") ? .001 : 1) || 0;
   function layout() {
@@ -242,7 +242,7 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
     blurMat.uniforms.uW.value = kernel.wt;
 
     const [iw, ih] = layers[0].size;
-    const srcToWeb = iw / scene.grid[0];
+    const srcToWeb = ih / scene.grid[1];
     const dropScale = isMobile ? 0.5 : 1;
     for (const p of layers) p.drop = p.arrive.drop * h * dropScale;
     // overscan must hold the largest move at every edge: travel caps, micro-motion, and the arrival
@@ -279,7 +279,7 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
         const domAx = isMobile && readStill && scene.read ? scene.read.mobileX
           : isMobile && compositeStill ? scene.still.mobileX : ax;
         p.domBase = [(domW - w) * (.5 - domAx), -(domH - h) * (.5 - ay)];
-        p.domSize = [domW, domH];
+        p.domSize = [domW * 1.06, domH * 1.06];
         if (isMobile && compositeStill && scene.still.mobile) {
           // Reconstruct the phone poster's registered source crops at ANY viewport ratio.
           // The first canvas frame therefore matches it even on a short or wide phone.
@@ -299,11 +299,10 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
   // a reading page starts (and stays) fully focused: no focus transition on arrival
   const target = { reading: reading ? 1 : 0, scroll: 0 };
   let focus = target.reading, ambient = 0;
-  let covered = false, restTimer = 0;
+  let covered = false;
   // Reading keeps cursor depth; mobile scroll travel still settles while reading.
-  const settledReading = () => target.reading === 1 && focus === 1;
-  // The still already showed a complete landscape. Never replay its assembly on upgrade.
-  // Keep the first canvas frame identical in crop/filter; acquire overscan only once visible.
+  // Keep the first canvas frame complete; optional hero assembly starts after handoff.
+  // Acquire overscan only once visible.
   let arrivalT = 99, arrivalHeld = null, handoffT = 0, handoffMix = 0;
   const pointer = { x: 0, y: 0 };
   let lastInput = performance.now(), last = performance.now(), lastDraw = 0, time = 0, raf = 0, lost = false, running = false, frames = 0, handedOff = false;
@@ -323,7 +322,7 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
     shared.uTime.value = time;
 
     const ref = isMobile ? REF.mobile : REF.desktop;
-    const domBright = .8 + (ref.bright - .8) * focus;
+    const domBright = 1 + (ref.bright - 1) * focus;
     const glBright = 1 + (ref.bright - 1) * focus;
     shared.uBright.value = domBright + (glBright - domBright) * handoffMix;
     shared.uSat.value = 1 + (ref.sat - 1) * focus;
@@ -338,8 +337,9 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
     for (const p of layers) {
       // depth targets: pointer (desktop) or scroll (mobile); pointer right → near layers slide left
       let tx = 0, ty = 0;
-      if (isMobile) ty = target.scroll * p.cap[1] * travel;
-      else { tx = -pointer.x * p.cap[0] * POINTER_TRAVEL; ty = -pointer.y * p.cap[1] * POINTER_TRAVEL; }
+      tx = target.scroll * p.cap[0] * .35 * travel;
+      ty = target.scroll * p.cap[1] * travel;
+      if (!isMobile) { tx -= pointer.x * p.cap[0] * .65 * POINTER_TRAVEL; ty -= pointer.y * p.cap[1] * POINTER_TRAVEL; }
       // damped spring (semi-implicit Euler, fixed substeps)
       const { zeta, omega } = p.spring;
       for (let n = Math.max(1, Math.ceil(dt * 240)), h = dt / n, i = 0; i < n; i++) {
@@ -349,7 +349,7 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
       if (Math.abs(p.x - tx) + Math.abs(p.y - ty) + Math.abs(p.vx) + Math.abs(p.vy) < 0.01) { p.x = tx; p.y = ty; p.vx = p.vy = 0; }
       else moving = true;
       // never past the tested travel, even on a spring's overshoot
-      const drift = readingDrift(now,p.cap);
+      const drift = { x: 0, y: 0 };
       const ox = clamp(p.x + drift.x * focus, -p.cap[0], p.cap[0]);
       const oy = clamp(p.y + drift.y * focus, -p.cap[1], p.cap[1]);
       // arrival
@@ -357,7 +357,7 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
       const fade = clamp(t / p.arrive.fade, 0, 1);
       const res = springResidual(t, p.arrive.zeta, p.arrive.omega);
       const drop = p.drop * (Math.abs(res) < 0.0005 && t > 0 ? 0 : res);
-      p.uFade.value = fade * fade * (3 - 2 * fade) * (p.l.sprite ? 1 - focus : 1);
+      p.uFade.value = handedOff ? 1 : fade * fade * (3 - 2 * fade);
       p.out = [ox * handoffMix, oy * handoffMix - drop];
       if (p.foreground) {
         p.foreground.style.setProperty("--guide-shift-x", `${ox}px`);
@@ -375,9 +375,7 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
     }
     const arriving = layers.some((p) => at - p.arrive.start < 2.2);
     const transitioning = focus !== target.reading;
-    const reading = readingDrift(now,[0,0]);
-    const ambientOn = (ambient > 0.001 && focus < 1) || (focus > 0 && reading.active);
-    if (focus > 0 && !reading.active && !restTimer && !covered) restTimer = setTimeout(() => { restTimer=0; request(); },reading.rest);
+    const ambientOn = ambient > 0.001 && focus < 1;
     return { busy: handoffMix < 1 || moving || (arriving && arrivalHeld === null) || transitioning || ambient !== wantAmbient, ambientOn };
   }
 
@@ -417,7 +415,7 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
 
   function frame(now) {
     raf = 0;
-    if (lost || !running) return;
+    if (lost || !running || covered || document.hidden) return;
     // A RAF timestamp can precede start() after synchronous texture/shader work.
     const dt = clamp((now - last) / 1000, 0, 1 / 20);
     const st = update(dt, now);
@@ -429,47 +427,50 @@ export async function createLandscape({ canvas, scene, imgs, tokens, mobile, dar
     try { checkedDraw(); }
     catch (error) {
       console.warn('[scene] keeping the still after a render failure', error);
-      lost = true; running = false; clearTimeout(restTimer); onLost?.(); return;
+      lost = true; running = false;  onLost?.(); return;
     }
     frames++;
     // Only a complete landscape earns the handoff, never the sky alone.
-    if (!handedOff && layers.every((p) => p.l.sprite || p.uFade.value >= .99)) { handedOff = true; onFirstFrame?.(); }
+    if (!handedOff && layers.every((p) => p.l.sprite || p.uFade.value >= .99)) { handedOff = true; if (arrival && !reading) arrivalT = 0; onFirstFrame?.(); }
     if (st.busy || st.ambientOn) request();
   }
-  function request() { if (!raf && running && !lost && (!covered || !handedOff) && !document.hidden) raf = requestAnimationFrame(frame); }
+  function request() { if (!raf && running && !lost && !covered && !document.hidden) raf = requestAnimationFrame(frame); }
   const wake = () => { lastInput = performance.now(); request(); };
 
+  const cleanup = [];
+  const listen = (target, event, fn, options) => { target.addEventListener(event, fn, options); cleanup.push(() => target.removeEventListener(event, fn, options)); };
   /* ---- input ---- */
   const fine = matchMedia("(pointer: fine)");
-  addEventListener("pointermove", (e) => {
+  listen(window, "pointermove", (e) => {
     if (!fine.matches || isMobile || e.pointerType === "touch") return;
     pointer.x = clamp((e.clientX / innerWidth) * 2 - 1, -1, 1);
     pointer.y = clamp(-(((e.clientY - canvas.getBoundingClientRect().top) / H) * 2 - 1), -1, 1);
     wake();
   }, { passive: true });
   // pointer leaves the window → spring back to rest
-  document.documentElement.addEventListener("pointerleave", () => { pointer.x = 0; pointer.y = 0; wake(); });
-  addEventListener("blur", () => { pointer.x = 0; pointer.y = 0; wake(); });
-  addEventListener("resize", () => { if (layout()) wake(); });
-  new ResizeObserver(() => { if (layout()) wake(); }).observe(canvas);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { last = performance.now(); wake(); } });
-  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); onLost?.(); });
+  listen(document.documentElement, "pointerleave", () => { pointer.x = 0; pointer.y = 0; wake(); });
+  listen(window, "blur", () => { pointer.x = 0; pointer.y = 0; wake(); });
+  listen(window, "resize", () => { if (layout()) wake(); });
+  const observer = new ResizeObserver(() => { if (layout()) wake(); });
+  observer.observe(canvas); cleanup.push(() => observer.disconnect());
+  listen(document, "visibilitychange", () => { if (!document.hidden) { last = performance.now(); wake(); } });
+  listen(canvas, "webglcontextlost", (e) => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); onLost?.(); });
 
   layout();
   last = performance.now();
   update(0, last);
-  checkedDraw(); // validate initialization; the still stays until the sky is visible
+  // First visible frame validates the pipeline before handing off.
 
   return {
     start() { running = true; last = performance.now(); wake(); },
     setState({ reading }) { target.reading = reading ? 1 : 0; wake(); },
-    setCovered(on) { covered=on; clearTimeout(restTimer);restTimer=0;if (on) {cancelAnimationFrame(raf);raf=0;} else request(); },
-    setScroll(p) { if (Math.abs(p - target.scroll) > 1e-4) { target.scroll = p; if (isMobile && !settledReading()) wake(); } },
+    setCovered(on) { covered=on; if (on) {cancelAnimationFrame(raf);raf=0;} else request(); },
+    setScroll(p) { if (Math.abs(p - target.scroll) > 1e-4) { target.scroll = p; wake(); } },
     setDark(d) { dark = d; wake(); },
-    stop() { running = false; lost = true; cancelAnimationFrame(raf); clearTimeout(restTimer); },
+    stop() { running = false; lost = true; cancelAnimationFrame(raf); cleanup.forEach(fn => fn()); renderer.dispose(); },
     /** Review hooks: hold the arrival at t seconds (null resumes), and report plane offsets. */
     seekArrival(t) { arrivalHeld = t; wake(); },
-    /** The still has been on screen: arrive already settled (no assembly from a full picture). */
+    /** A hidden arrival can be skipped instead of replaying it on visibility. */
     skipArrival() { if (frames === 0) arrivalT = 99; },
     info: () => ({
       fit, focus, ambient, handoffMix, covered, mobile: isMobile, frames, calls: renderer.info.render.calls,

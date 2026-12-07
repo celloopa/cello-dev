@@ -132,7 +132,7 @@ const all = { href: "/projects", label: "All work" };
 
       {summary && <details class="read-details"><summary>Project details and tools</summary><CaseMeta items={summary} /></details>}
 
-      <WorkWithMe variant="short" source={`case-${project.id}`} />
+      <WorkWithMe variant="short" source={`case-${project.id}`} extra={{ href: "/resume", label: "Open my résumé" }} />
 
       <StoryEnd next={next} previous={previous} all={all} />
     </div>

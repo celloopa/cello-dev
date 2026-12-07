@@ -1,0 +1,161 @@
+/* ProjectStatus (KIT-392). Roles only: every colour comes from var(--kit-…). The steps card's two faces (KIT-372:
+   National Park for titles, Martian Mono for labels and body) through the component's own variables, over the mode's
+   font. The marks are the steps card's, coloured by StepsList.css's data-state rules; --kit-steps-faint is set here
+   too, so the rings still to start read as faint without a steps card around them. Targets are 44 px. The only
+   motion is the fold's body fading in (opacity alone, none under reduced motion), so opening it costs one layout. */
+.kit-pstatus {
+  --kit-pstatus-font-title: "National Park", var(--kit-font-ui, system-ui), sans-serif;
+  --kit-pstatus-font-body: "Martian Mono", var(--kit-font-data, ui-monospace), monospace;
+  --kit-steps-faint: color-mix(in srgb, var(--kit-text-primary) 64%, var(--kit-surface-canvas));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-inline-size: 0;
+  padding: 16px;
+  border: 1px solid var(--kit-border-default);
+  border-radius: var(--kit-radius-card, 0px);
+  /* The raised role is translucent: laid over the canvas, so the status is opaque wherever it opens. */
+  background: linear-gradient(var(--kit-surface-raised), var(--kit-surface-raised)), var(--kit-surface-canvas);
+  color: var(--kit-text-primary);
+  font-family: var(--kit-pstatus-font-body);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: start;
+  contain: layout paint;
+}
+.kit-pstatus *, .kit-pstatus *::before, .kit-pstatus *::after { box-sizing: border-box; }
+.kit-pstatus :is(h2, h3, h4, p, ul, dl, dd) { margin: 0; }
+
+.kit-pstatus__head { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
+.kit-pstatus__avatar { flex: none; display: inline-flex; line-height: 0; }
+.kit-pstatus__who { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.kit-pstatus__name { font-family: var(--kit-pstatus-font-title); font-weight: 700; font-size: 22px; line-height: 1.15; letter-spacing: -0.005em; overflow-wrap: anywhere; }
+.kit-pstatus__lead, .kit-pstatus__quiet, .kit-pstatus__meta { color: var(--kit-text-muted); font-size: 11px; }
+.kit-pstatus__label { font-size: 10px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--kit-text-muted); }
+
+/* The strip: marks only, wrapping; never controls. */
+.kit-pstatus__strip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-inline-size: 0; }
+.kit-pstatus__strip > svg, .kit-pstatus svg { flex: none; pointer-events: none; }
+.kit-pstatus__empty { color: var(--kit-text-muted); font-size: 11px; }
+.kit-pstatus .kit-eye { color: var(--kit-text-primary); }
+.kit-pstatus__loop { color: var(--kit-text-primary); }
+/* The steps card's mark colours, restated here so the status needs no steps card's sheet: rings faint, half discs in
+   the info role, clocks in the text colour, full discs in the ok role. Shape still says it all. */
+.kit-pstatus .kit-steps__mark { display: block; overflow: visible; color: var(--kit-steps-faint); }
+.kit-pstatus .kit-steps__mark[data-state="checking"] { color: var(--kit-status-info-text); }
+.kit-pstatus .kit-steps__mark[data-state="waiting"] { color: var(--kit-text-primary); }
+.kit-pstatus .kit-steps__mark[data-state="seen"] { color: var(--kit-status-ok-text); }
+
+.kit-pstatus__group { display: flex; flex-direction: column; gap: 4px; }
+.kit-pstatus__rows { list-style: none; padding: 0; display: flex; flex-direction: column; }
+.kit-pstatus__row { display: flex; align-items: center; gap: 10px; min-block-size: 44px; padding-block: 6px; color: inherit; text-decoration: none; border-radius: var(--kit-radius-control, 0px); }
+.kit-pstatus__row:focus-visible, .kit-pstatus__summary:focus-visible { outline: 2px solid var(--kit-focus-ring); outline-offset: 2px; }
+.kit-pstatus__title { flex: 1 1 auto; min-inline-size: 0; font-size: 12px; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--kit-border-default); text-underline-offset: 0.25em; }
+.kit-pstatus [data-group="waits"] .kit-pstatus__title { font-weight: 600; }
+.kit-pstatus__meta { flex: none; max-inline-size: 45%; text-align: end; overflow-wrap: anywhere; }
+@media (hover: hover) { .kit-pstatus__row:hover { background: var(--kit-surface-hover); } }
+
+/* Reserve the full count width; the label wraps when a host gives the card a narrow column. */
+.kit-pstatus__counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 10px 16px; }
+.kit-pstatus__counts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-inline-size: 0; }
+.kit-pstatus__counts dt { flex: 1 1 0; min-inline-size: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--kit-text-muted); font-size: 11px; }
+.kit-pstatus__counts dt svg { align-self: center; }
+.kit-pstatus__counts dd { flex: none; white-space: nowrap; font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.kit-pstatus__next { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-block-start: 12px; border-block-start: 1px solid var(--kit-border-default); }
+.kit-pstatus__next .kit-pstatus__line { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+
+/* The strip size: the collapsed form anywhere, one line. */
+.kit-pstatus[data-size="strip"] { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; }
+.kit-pstatus[data-size="strip"] .kit-pstatus__name { font-size: 15px; }
+
+/* Docked on a page's side: the full component, as wide as its column. */
+.kit-pstatus[data-size="docked"] { inline-size: 100%; }
+
+/* The fold: the strip and the Next line, the rest on tap. */
+.kit-pstatus[data-size="fold"] { padding: 0; gap: 0; }
+.kit-pstatus__summary { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-block-size: 44px; padding: 12px 14px; cursor: pointer; list-style: none; color: var(--kit-text-primary); text-align: start; }
+.kit-pstatus__summary::-webkit-details-marker { display: none; }
+.kit-pstatus__peek { display: flex; flex-direction: column; gap: 6px; min-inline-size: 0; }
+.kit-pstatus__peek > * { min-inline-size: 0; max-inline-size: 100%; }
+.kit-pstatus__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.kit-pstatus__summary .kit-pstatus__name { font-size: 15px; }
+.kit-pstatus__summary .kit-pstatus__line { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-pstatus__more, .kit-pstatus__less { align-self: flex-start; color: var(--kit-action-text); font-size: 11px; text-decoration: underline; text-underline-offset: 0.2em; }
+.kit-pstatus__less { display: none; }
+.kit-pstatus[data-size="fold"][open] .kit-pstatus__peek { display: none; }
+.kit-pstatus[data-size="fold"][open] .kit-pstatus__less { display: inline; }
+.kit-pstatus[data-size="fold"][open] > .kit-pstatus__summary { justify-content: center; padding-block: 0; }
+.kit-pstatus__body { display: flex; flex-direction: column; gap: 14px; padding: 4px 14px 14px; }
+.kit-pstatus__body > .kit-pstatus__head .kit-pstatus__name { font-size: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .kit-pstatus[data-size="fold"][open] > .kit-pstatus__body { animation: kit-pstatus-in 160ms ease-out both; }
+}
+@keyframes kit-pstatus-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* PRIM-5 Follow-up 2: 'built, waiting' says who it waits on. */
+.kit-pstatus__waiting-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  padding-block: 6px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--kit-radius-control, 0px);
+}
+.kit-pstatus__waiting-row:focus-visible {
+  outline: 2px solid var(--kit-focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .kit-pstatus__waiting-row:hover { background: var(--kit-surface-hover); }
+}
+.kit-pstatus__waiting-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--kit-border-default);
+  text-underline-offset: 0.25em;
+}
+.kit-pstatus__waiting-row[data-waits-on="owner"] .kit-pstatus__waiting-label {
+  font-weight: 600;
+}
+.kit-pstatus__waiting-why {
+  color: var(--kit-text-muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.kit-pstatus__waiting-count {
+  flex: none;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--kit-text-primary);
+}
+
+/* KIT-430: closed words + Next at both host slots. Phone has a deliberate second line. */
+.kit-pstatus[data-size="strip"], .kit-pstatus__peek {
+  display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: var(--kit-space-12);
+}
+.kit-pstatus[data-size="strip"] { min-block-size: 44px; padding: var(--kit-space-8) var(--kit-space-12); }
+.kit-pstatus__words { flex: 0 1 auto; min-inline-size: 0; overflow-wrap: anywhere; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.kit-pstatus__sep { flex: none; inline-size: 1px; block-size: 14px; background: var(--kit-border-default); }
+.kit-pstatus__next-inline { flex: 1 1 0; min-inline-size: 0; font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
+.kit-pstatus__next-prefix { color: var(--kit-text-muted); font-weight: 600; }
+@media (max-width: 599px) {
+  .kit-pstatus[data-size="strip"], .kit-pstatus__peek { flex-direction: column; align-items: stretch; gap: var(--kit-space-4); }
+  .kit-pstatus__sep { display: none; }
+  .kit-pstatus__next-inline { flex: none; }
+}
+
+/* Keep every waiter in the open card; on a phone, name the first and say how many more. */
+.kit-pstatus__words-compact { display: none; }
+@media (max-width: 599px) {
+  .kit-pstatus__words-full { display: none; }
+  .kit-pstatus__words-compact { display: inline; }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-file-preview.schema.json",
+  "title": "OwnerFilePreviewProps",
+  "x-schemaVersion": 1,
+  "description": "The preview panel's watcher (KIT-267): every 25 seconds while the tab is visible it asks check whether the file changed, then swaps in the server's re-rendered HTML or reloads the sandboxed frame.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["check", "version", "frame"],
+  "properties": {
+    "check": { "type": "string", "pattern": "^/app/files/check\\?" },
+    "version": { "type": "string", "pattern": "^[0-9a-f]{1,64}$" },
+    "frame": { "type": "boolean", "description": "true: the preview is a sandboxed frame, reloaded on a change." }
+  }
+}

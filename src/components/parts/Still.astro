@@ -1,0 +1,25 @@
+---
+import Stage from './Stage.astro';
+import HiveSpecimen from './HiveSpecimen.astro';
+import { hiveParts } from '@/data/parts';
+import type { HiveSlug } from '@/data/parts';
+import { JOB, PERSON } from '@/lib/parts/demo';
+import type { PartSlug } from '@/data/parts';
+interface Props { slug: PartSlug; }
+const { slug } = Astro.props;
+---
+{hiveParts.some(part => part.slug === slug) ? <HiveSpecimen slug={slug as HiveSlug} still /> : <Stage still>
+  <div class="part-still" aria-hidden="true">
+    {slug === 'review-dock' && <div class="still-review">
+      <div class="still-section"><strong>Opening</strong><span class="still-kept"><span class="still-kept-full">Changes kept.</span><span class="still-kept-compact">Keep</span></span></div>
+      <div class="still-section"><strong>Why Fernwood</strong><span class="still-kept"><span class="still-kept-full">Changes kept.</span><span class="still-kept-compact">Keep</span></span></div>
+      <div class="still-dock"><span>Changes kept.</span><span class="still-kept">Keep</span></div>
+    </div>}
+    {slug === 'drop-zone' && <div class="dropzone-target still-drop">
+      <span class="dropzone-art"><span class="dropzone-sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="dropzone-sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="dropzone-sheet"><i></i><i></i><i></i><i></i><i></i></span></span>
+      <span class="still-drop-copy"><span class="dropzone-title">Drop your resume here</span></span>
+    </div>}
+    {slug === 'keep-reject' && <div class="still-paper"><small>Made-up résumé</small><strong>{PERSON.name}</strong><mark>Design engineer</mark></div>}
+    {slug === 'ai-callout' && <div class="still-callout"><mark>AI version</mark><strong>Tailor my resume</strong><span>{JOB.company}</span></div>}
+  </div>
+</Stage>}

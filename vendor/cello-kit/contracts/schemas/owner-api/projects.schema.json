@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/owner-api/projects.schema.json",
+  "title": "OwnerAPIProjects",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/project"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "projects"
+  ],
+  "additionalProperties": false
+}

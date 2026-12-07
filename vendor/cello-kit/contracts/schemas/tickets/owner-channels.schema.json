@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-channels.schema.json",
+  "x-schemaVersion": 1,
+  "title": "OwnerChannelsProps",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "back",
+    "channels"
+  ],
+  "properties": {
+    "back": {
+      "type": "string",
+      "pattern": "^/app(?:/|$)"
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "href",
+          "label",
+          "count"
+        ],
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string",
+            "pattern": "^/app/(?:c/[a-z][a-z0-9-]{1,31}(?:\\?message=evt-[1-9][0-9]*&open=unread)?|t/[A-Z]{2,6}-[1-9][0-9]*#message-evt-[1-9][0-9]*)$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "lead": {
+            "type": "object",
+            "description": "The channel's lead, shown on its row as the Direct rows show theirs: the open lead or standing-lead session reported in the space (SuperLead for Core), the most recent report first. Left out when the space has none.",
+            "additionalProperties": false,
+            "required": [
+              "handle",
+              "name",
+              "initials",
+              "tone"
+            ],
+            "properties": {
+              "handle": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "initials": {
+                "type": "string"
+              },
+              "tone": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "avatar": {
+                "type": "string",
+                "description": "Server-drawn avatar markup, named with the lead and its state, live on the page's avatar island. Only on the owner's pages for a lead with a drawing; without it the initials show."
+              },
+              "more": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "How many other leads the space has open, shown as a small +N."
+              }
+            }
+          },
+          "replied": {
+            "type": "boolean",
+            "description": "A lead or agent replied to the owner in this channel after he last opened that thread: the row shows a plain unread dot."
+          },
+          "needs": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many things need the owner in this channel: waiting questions and walkthrough cards (owner-needs.ts; tags of the owner are never counted in). The row shows the hollow eye and this number only above zero, and nothing at zero. Left out, the row shows none."
+          }
+        }
+      }
+    }
+  }
+}

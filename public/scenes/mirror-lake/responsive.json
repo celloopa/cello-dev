@@ -1,0 +1,78 @@
+{
+  "/scenes/mirror-lake/sky.webp": {
+    "src": "/scenes/mirror-lake/sky-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/mirror-lake/sky-small.webp 1280w, /scenes/mirror-lake/sky-large.webp 1536w",
+    "small": {
+      "src": "/scenes/mirror-lake/sky-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/mirror-lake/far.webp": {
+    "src": "/scenes/mirror-lake/far-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/mirror-lake/far-small.webp 1280w, /scenes/mirror-lake/far-large.webp 1536w",
+    "small": {
+      "src": "/scenes/mirror-lake/far-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/mirror-lake/mid.webp": {
+    "src": "/scenes/mirror-lake/mid-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/mirror-lake/mid-small.webp 1280w, /scenes/mirror-lake/mid-large.webp 1536w",
+    "small": {
+      "src": "/scenes/mirror-lake/mid-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/mirror-lake/near.webp": {
+    "src": "/scenes/mirror-lake/near-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/mirror-lake/near-small.webp 1280w, /scenes/mirror-lake/near-large.webp 1536w",
+    "small": {
+      "src": "/scenes/mirror-lake/near-small.webp",
+      "width": 1280,
+      "height": 853
+    }
+  },
+  "/scenes/mirror-lake/still.webp": {
+    "src": "/scenes/mirror-lake/still-large.webp",
+    "width": 1536,
+    "height": 1024,
+    "srcset": "/scenes/mirror-lake/still-small.webp 768w, /scenes/mirror-lake/still-large.webp 1536w",
+    "small": {
+      "src": "/scenes/mirror-lake/still-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/mirror-lake/still-mobile-phone.webp",
+      "width": 473,
+      "height": 1024
+    }
+  },
+  "/scenes/mirror-lake/read.webp": {
+    "src": "/scenes/mirror-lake/read-large.webp",
+    "width": 768,
+    "height": 512,
+    "srcset": "/scenes/mirror-lake/read-large.webp 768w",
+    "small": {
+      "src": "/scenes/mirror-lake/read-small.webp",
+      "width": 768,
+      "height": 512
+    },
+    "mobile": {
+      "src": "/scenes/mirror-lake/read-phone.webp",
+      "width": 512,
+      "height": 512
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-agent-profile.schema.json",
+  "x-schemaVersion": 1,
+  "title": "OwnerAgentProfileProps",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "handle",
+    "name",
+    "initials",
+    "tone",
+    "href",
+    "state",
+    "age",
+    "seenAt",
+    "working"
+  ],
+  "properties": {
+    "handle": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "initials": {
+      "type": "string"
+    },
+    "tone": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "href": {
+      "type": "string",
+      "pattern": "^/app/d/"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "awake",
+        "idle",
+        "asleep",
+        "gone",
+        "refreshing"
+      ]
+    },
+    "age": {
+      "type": "string"
+    },
+    "words": {
+      "type": "string",
+      "description": "Complete presence words for idle, a planned refresh, failure or return."
+    },
+    "seenAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "working": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "title",
+        "href"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^/app/t/"
+        }
+      }
+    },
+    "avatar": {
+      "type": "string",
+      "description": "Server-drawn avatar markup at 96 px, present only behind the owner avatar prototype flag; without it the initials show."
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "words"
+      ],
+      "description": "What the evidence says the agent is doing, on the owner's pages when the agent has an avatar.",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "idle",
+            "working",
+            "waiting",
+            "blocked",
+            "unknown",
+            "thinking",
+            "coding",
+            "messaging",
+            "shipping"
+          ]
+        },
+        "words": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string",
+          "description": "The ticket the activity names: the work ticket when working, the question when waiting."
+        },
+        "title": {
+          "type": "string",
+          "description": "That ticket's title, when the read has it."
+        }
+      }
+    }
+  }
+}

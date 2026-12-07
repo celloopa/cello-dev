@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-app-view.schema.json",
+  "title": "OwnerAppView",
+  "x-schemaVersion": 1,
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["view", "props"],
+      "properties": {
+        "view": { "const": "thread-panel" },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "back", "html"],
+          "properties": {
+            "key": { "type": "string", "pattern": "^[A-Z]{2,6}-[1-9][0-9]*$" },
+            "back": { "type": "string", "pattern": "^/app(?:/|$)" },
+            "html": { "type": "string", "description": "Escaped HTML from the owner thread renderer. Never model output or file content." }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["view", "props"],
+      "properties": {
+        "view": { "const": "file-preview" },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "source", "path", "kind", "back", "html"],
+          "properties": {
+            "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "source": { "enum": ["repo", "brain", "branch", "none"], "description": "repo: the running image's source tree at its commit. brain: a Brain note through brain.doc. branch: GitHub with KIT_GITHUB_READ_TOKEN. none: nothing could be read." },
+            "path": { "type": "string", "maxLength": 240, "description": "The repo-relative or Brain path; empty when nothing could be read." },
+            "kind": { "enum": ["markdown", "code", "text", "html", "pdf", "unavailable"] },
+            "back": { "type": "string", "pattern": "^/app(?:/|$)" },
+            "html": { "type": "string", "description": "Escaped HTML from the server's own Markdown or code renderer, or a notice. Raw file bytes never appear here; HTML and PDF files load only in a sandboxed frame." },
+            "frame": { "type": "string", "pattern": "^/app/files/raw\\?", "description": "The sandboxed frame's address, for html and pdf." },
+            "note": { "type": "string", "maxLength": 300, "description": "Where the file came from, in a line." },
+            "check": { "type": "string", "pattern": "^/app/files/check\\?", "description": "Where the panel asks whether the file changed." },
+            "version": { "type": "string", "pattern": "^[0-9a-f]{1,64}$" }
+          }
+        }
+      }
+    }
+  ],
+  "description": "A named server-rendered view slot. Preview views never run file content in the owner origin: text is escaped by the server's renderers, and HTML and PDF load in a sandboxed frame."
+}

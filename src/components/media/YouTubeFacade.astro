@@ -1,0 +1,62 @@
+---
+interface Props { youtubeId: string; title: string; }
+const { youtubeId, title } = Astro.props;
+const watch = `https://www.youtube.com/watch?v=${youtubeId}`;
+---
+<div class="video-facade" data-youtube-id={youtubeId} data-video-title={title}>
+  <div class="video-stage">
+    <img src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`} alt="" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+    <button class="video-play" type="button" aria-label={`Play ${title}`} data-cta="video-play" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4v16l13-8Z" fill="currentColor" /></svg>
+      <span>Play</span>
+    </button>
+    <span class="video-status" role="status"></span>
+  </div>
+  <a class="video-watch" href={watch}>Watch on YouTube<span class="video-name">: {title}</span></a>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>(".video-facade").forEach(facade => {
+    const stage = facade.querySelector<HTMLElement>(".video-stage")!;
+    const button = facade.querySelector<HTMLButtonElement>("button")!;
+    const status = facade.querySelector<HTMLElement>(".video-status")!;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      stage.setAttribute("aria-busy", "true");
+      status.textContent = "Loading video…";
+      facade.dataset.loading = "true";
+      const iframe = document.createElement("iframe");
+      iframe.title = facade.dataset.videoTitle!;
+      iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.src = `https://www.youtube-nocookie.com/embed/${facade.dataset.youtubeId}?autoplay=1`;
+      iframe.addEventListener("load", () => {
+        stage.removeAttribute("aria-busy");
+        delete facade.dataset.loading;
+        button.remove();
+        status.textContent = "";
+        iframe.focus();
+      }, { once: true });
+      stage.append(iframe);
+    }, { once: true });
+  });
+</script>
+<style>
+  .video-facade { background: var(--bg-plate); color: var(--text-primary); }
+  .video-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+  img, .video-stage :global(iframe) { width: 100%; height: 100%; object-fit: cover; }
+  .video-stage :global(iframe) { position: absolute; inset: 0; border: 0; }
+  .video-play { position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; gap: var(--space-8); width: fit-content; height: fit-content; min-height: var(--touch-target); margin: auto; padding: var(--space-12) var(--space-24); background: var(--action-primary); color: var(--text-inverse); border: var(--stroke-control) solid var(--action-primary); font-size: var(--type-ui); font-weight: var(--weight-bold); cursor: pointer; }
+  .video-play[hidden] { display: none; }
+  .video-play svg { width: var(--space-24); height: var(--space-24); }
+  .video-play:hover, .video-play:focus-visible { background: var(--bg-plate); color: var(--text-accent); }
+  .video-play:active { transform: translateY(var(--stroke-control)); }
+  .video-play:disabled { cursor: wait; background: var(--bg-plate); color: var(--text-muted); }
+  [data-loading] .video-play svg { visibility: hidden; }
+  .video-status:not(:empty) { position: absolute; z-index: 1; bottom: 0; inset-inline: 0; padding: var(--space-8) var(--space-16); background: var(--bg-plate); font-size: var(--type-small); }
+  .video-watch { display: inline-flex; align-items: center; min-height: var(--touch-target); padding: var(--space-8) var(--space-16); text-decoration: underline; text-underline-offset: .25em; font-size: var(--type-small); }
+  .video-watch:hover, .video-watch:focus-visible { color: var(--text-accent); }
+  .video-watch:active { color: var(--text-muted); }
+  .video-name { display: none; }
+</style>

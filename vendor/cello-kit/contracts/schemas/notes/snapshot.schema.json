@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/notes/snapshot.schema.json",
+  "title": "NotesSnapshot",
+  "description": "POST /v1/notes/snapshot: the Cello Brain notes Cello chose to share, as Markdown text, one full replace. Only the paths on his share list are sent; nothing under private/ ever is. Never attachments or images.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "notes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "array",
+      "maxItems": 300,
+      "items": {
+        "title": "SharedNote",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "updatedAt",
+          "text"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 240,
+            "pattern": "^(?!private/)(?!.*(?:^|/)\\.)[A-Za-z0-9][A-Za-z0-9 ._/-]*\\.md$",
+            "description": "The note's path inside Brain, with forward slashes, such as projects/sample.md. Never absolute, never under private/, no dot segments."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 400000
+          }
+        }
+      }
+    }
+  }
+}

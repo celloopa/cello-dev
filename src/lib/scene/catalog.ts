@@ -19,10 +19,17 @@ import { planeSlot, PLANE_DEPTH, type PlaneSlot } from "./planes";
 
 export type MotionKind = "drift" | "shimmer" | "sway";
 
+export interface SceneDelivery {
+  src: string; width: number; height: number; srcset: string;
+  small: { src: string; width: number; height: number };
+  mobile?: { src: string; width: number; height: number };
+}
+
 export interface SceneLayer {
   name: string;
   slot?: PlaneSlot | null;
   src: string;
+  delivery?: SceneDelivery;
   width: number;
   height: number;
   depth: number;
@@ -49,10 +56,10 @@ export interface SceneData {
   grid: [number, number];
   layers: SceneLayer[];
   /** Complete, sharp initial image. A phone variant preserves independently anchored cuts. */
-  still: { src: string; width: number; height: number; mobileX: number;
+  still: { src: string; width: number; height: number; mobileX: number; delivery: SceneDelivery;
     mobile: { src: string; width: number; height: number; crops: Record<string, number> } | null };
   /** Half-size flattened reading still, only shown through the focus blur. */
-  read: { src: string; width: number; height: number; mobileX: number } | null;
+  read: { src: string; width: number; height: number; mobileX: number; delivery: SceneDelivery } | null;
 }
 
 interface Settings {
@@ -108,6 +115,9 @@ export function loadScene(id: string): SceneData {
   if (!entry) throw new Error(`[scene] no scene "${id}" in src/data/scene-library.json`);
   const file = path.join(process.cwd(), "public", "scenes", id, "scene.json");
   const man = JSON.parse(fs.readFileSync(file, "utf8")) as Manifest;
+  const deliveryFile = path.join(process.cwd(), "public", "scenes", id, "responsive.json");
+  if (!fs.existsSync(deliveryFile)) throw new Error(`[scene] ${id} needs pnpm scenes:derive --responsive-only`);
+  const delivery = JSON.parse(fs.readFileSync(deliveryFile, "utf8")) as Record<string, SceneDelivery>;
   const cfg = SETTINGS[id] ?? {};
   const grid = man.sourceSize ?? [1536, 1024];
   const [webW, webH] = man.webSize ?? grid;
@@ -123,7 +133,8 @@ export function loadScene(id: string): SceneData {
     return {
       name: l.name,
       slot,
-      src: l.src,
+      src: delivery[l.src].src,
+      delivery: delivery[l.src],
       width: webW,
       height: webH,
       depth: man.independentPlanes && slot ? PLANE_DEPTH[slot] : l.depth ?? 0.5,
@@ -138,13 +149,13 @@ export function loadScene(id: string): SceneData {
   });
   const readFile = path.join(process.cwd(), "public", "scenes", id, "read.webp");
   const read = fs.existsSync(readFile)
-    ? { src: `/scenes/${id}/read.webp`, width: 768, height: Math.round((768 * webH) / webW), mobileX }
+    ? { src: delivery[`/scenes/${id}/read.webp`].src, delivery: delivery[`/scenes/${id}/read.webp`], width: 768, height: Math.round((768 * webH) / webW), mobileX }
     : null;
   const stillPath = path.join(process.cwd(), "public", "scenes", id, "still.webp");
   if (!fs.existsSync(stillPath)) throw new Error(`[scene] ${id} has no still.webp: run pnpm scenes:derive`);
   const mobilePath = path.join(process.cwd(), "public", "scenes", id, "still-mobile.json");
   const mobile = fs.existsSync(mobilePath) ? JSON.parse(fs.readFileSync(mobilePath, "utf8")) : null;
-  const composite = { src: `/scenes/${id}/still.webp`, width: webW, height: webH, mobileX, mobile };
+  const composite = { src: delivery[`/scenes/${id}/still.webp`].src, delivery: delivery[`/scenes/${id}/still.webp`], width: webW, height: webH, mobileX, mobile };
   return { id, place: entry.place ?? man.place ?? id, month: entry.month ?? man.month ?? "", grid, layers, read, still: composite };
 }
 
@@ -171,13 +182,14 @@ export function sceneArt(id: string): SceneArt {
   const scene = loadScene(id);
   const has = (f: string) => fs.existsSync(path.join(process.cwd(), "public", "scenes", id, f));
   if (!has("swatch.webp")) throw new Error(`[scene] ${id} has no swatch.webp: run pnpm scenes:derive`);
+  const delivery = JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", "scenes", id, "responsive.json"), "utf8")) as Record<string, SceneDelivery>;
   return {
     id,
     place: scene.place,
     month: scene.month,
     swatch: `/scenes/${id}/swatch.webp`,
-    flat: has("flat.webp") ? `/scenes/${id}/flat.webp` : null,
-    flatTall: has("flat-tall.webp") ? `/scenes/${id}/flat-tall.webp` : null,
+    flat: has("flat.webp") ? delivery[`/scenes/${id}/flat.webp`].src : null,
+    flatTall: has("flat-tall.webp") ? delivery[`/scenes/${id}/flat-tall.webp`].src : null,
     anchor: SETTINGS[id]?.anchor ?? [0.5, 0.5],
   };
 }
@@ -191,6 +203,7 @@ export interface SceneBackdrop {
   /** object-position, desktop and phone (as the Scene's own reading still). */
   position: string;
   scene: SceneData;
+  delivery: SceneDelivery;
 }
 
 /**
@@ -207,8 +220,14 @@ export function sceneBackdrop(id: string): SceneBackdrop {
     id,
     scene,
     src: scene.read.src,
+    delivery: scene.read.delivery,
     width: scene.read.width,
     height: scene.read.height,
     position: `--ax:${pct(ax)};--ay:${pct(ay)};--mx:${pct(scene.read.mobileX)};--my:50%`,
   };
+}
+
+/** Focused pages keep the established reading still; a zero-travel scene needs no WebGL. */
+export function sceneMoves(scene: SceneData, focused = false): boolean {
+  return !focused && scene.layers.some(l => !l.sprite && (l.motion || l.cap.some(v => v !== 0)));
 }

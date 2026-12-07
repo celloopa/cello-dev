@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/delivery.schema.json",
+  "x-schemaVersion": 1,
+  "title": "RoleDelivery",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "envelopeId",
+    "handle",
+    "kind",
+    "ticket",
+    "eventId",
+    "sentAt",
+    "receivedAt",
+    "ackedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "envelopeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "handle": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticket": {
+      "type": "string",
+      "minLength": 1
+    },
+    "eventId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "mention",
+        "answer",
+        "kept",
+        "step",
+        "change",
+        "message"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[^\\r\\n]*$",
+      "description": "One line; omitted for private or client spaces."
+    },
+    "sentAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "receivedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "ackedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  }
+}

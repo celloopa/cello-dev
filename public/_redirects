@@ -5,3 +5,11 @@
 
 # Booking link for intro calls (2026-11-16). 302 so the target can change later.
 /book  https://cal.com/cellodesign/intro  302
+
+# Content audit: consolidated writing and retired pages. Force over retained static files.
+/blog/programmatic-resumes-you-can-chat-with   /projects/ghosted  301!
+/blog/programmatic-resumes-you-can-chat-with/  /projects/ghosted  301!
+/watchlist   /  301!
+/watchlist/  /  301!
+/card        /  301!
+/card/       /  301!

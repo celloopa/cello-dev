@@ -1,0 +1,17 @@
+{
+  "sky": {
+    "desktop": "/scenes/moss-falls/painted-sky-desktop.webp",
+    "phone": "/scenes/moss-falls/painted-sky-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "mid": {
+    "desktop": "/scenes/moss-falls/painted-mid-desktop.webp",
+    "phone": "/scenes/moss-falls/painted-mid-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  },
+  "near": {
+    "desktop": "/scenes/moss-falls/painted-near-desktop.webp",
+    "phone": "/scenes/moss-falls/painted-near-phone.webp",
+    "phoneCropRatio": 0.3079427083333333
+  }
+}

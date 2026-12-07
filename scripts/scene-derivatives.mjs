@@ -32,6 +32,7 @@ const pub = (p) => path.join(root, "public", p);
 const library = JSON.parse(fs.readFileSync(path.join(root, "src/data/scene-library.json"), "utf8"));
 const pairings = JSON.parse(fs.readFileSync(path.join(root, "src/data/scene-pairings.json"), "utf8"));
 const framing = JSON.parse(fs.readFileSync(path.join(root, "src/data/scene-framing.json"), "utf8"));
+const responsiveOnly = process.argv.includes("--responsive-only");
 const stillsOnly = process.argv.includes("--stills-only");
 const paired = new Set(Object.values(pairings.projects));
 const kb = (f) => `${(fs.statSync(f).size / 1024).toFixed(1)} KB`;
@@ -57,6 +58,7 @@ async function flatten(id) {
 
 for (const entry of library.scenes) {
   const { id } = entry;
+  if (responsiveOnly) { await responsive(entry); continue; }
   const { buf, width, height } = await flatten(id);
   // A single complete image cannot expose sky through a still-downloading lake plane.
   const still = pub(`scenes/${id}/still.webp`);
@@ -80,6 +82,7 @@ for (const entry of library.scenes) {
       src: `/scenes/${id}/still-mobile.webp`, width: cropW, height, crops,
     }, null, 2) + "\n");
   }
+  if (stillsOnly) await responsive(entry);
   if (stillsOnly) { console.log(`${id}: still ${kb(still)}`); continue; }
   const swatch = pub(`scenes/${id}/swatch.webp`);
   await sharp(buf).resize(480, 320, { fit: "cover" }).webp({ quality: 72 }).toFile(swatch);
@@ -98,10 +101,11 @@ for (const entry of library.scenes) {
     await sharp(buf).extract({ left, top: 0, width: w, height }).webp({ quality: 64 }).toFile(tall);
     line += `, flat ${kb(flat)}, flat-tall ${kb(tall)}`;
   }
+  await responsive(entry);
   console.log(line);
 }
 
-if (!stillsOnly) {
+if (!stillsOnly && !responsiveOnly) {
   fs.mkdirSync(pub("images/card"), { recursive: true });
   for (const [slug, [src, crop]] of Object.entries(ARTIFACTS)) {
     let img = sharp(pub(src));
@@ -111,4 +115,55 @@ if (!stillsOnly) {
     console.log(`card artifact ${slug}: ${kb(out)}`);
   }
 
+}
+
+// Delivery copies only: source art and its crop recipes remain untouched. WebP keeps the
+// paper texture; resizing and bounded compression keep each delivery copy below 200 kB.
+// --responsive-only refreshes these without rebuilding any existing artwork or card artifacts.
+async function responsive(entry) {
+  const { id } = entry;
+  const manifest = JSON.parse(fs.readFileSync(pub(`scenes/${id}/scene.json`), "utf8"));
+  const assets = {};
+  const limit = 195_000; // leave room below the decimal 200 kB budget
+  async function encode(src, suffix, width, crop) {
+    const out = src.replace(/\.webp$/, `-${suffix}.webp`);
+    let quality = 85, data;
+    for (;;) {
+      let image = sharp(pub(src));
+      if (crop) image = image.extract(crop);
+      data = await image.resize({ width, withoutEnlargement: true })
+        .webp({ quality, alphaQuality: 90, effort: 5 }).toBuffer();
+      if (data.length <= limit) break;
+      if (quality > 55) quality -= 10;
+      else { width = Math.round(width * .85); quality = 75; }
+      if (width < 480) throw new Error(`${out}: cannot meet image budget`);
+    }
+    fs.writeFileSync(pub(out), data);
+    const meta = await sharp(data).metadata();
+    return { src: out, width: meta.width, height: meta.height };
+  }
+  for (const src of new Set([
+    ...manifest.layers.map(l => l.src),
+    ...["still.webp", "read.webp", "flat.webp", "flat-tall.webp"].map(f => `/scenes/${id}/${f}`).filter(f => fs.existsSync(pub(f))),
+  ])) {
+    const isLayer = manifest.layers.some(l => l.src === src);
+    const small = await encode(src, "small", isLayer ? 1280 : 768);
+    const large = await encode(src, "large", 1536);
+    const asset = { ...large, srcset: small.width === large.width ? `${large.src} ${large.width}w` : `${small.src} ${small.width}w, ${large.src} ${large.width}w`, small };
+    // The browser may further cover-crop this square at the SAME anchor. Successive cover
+    // crops at one anchor are identical to the original crop: no change to phone framing.
+    if (src.endsWith("/still.webp") || src.endsWith("/read.webp")) {
+      const mobileRecipe = src.endsWith("/still.webp") && fs.existsSync(pub(`scenes/${id}/still-mobile.json`))
+        ? JSON.parse(fs.readFileSync(pub(`scenes/${id}/still-mobile.json`), "utf8")) : null;
+      const mobileSource = mobileRecipe?.src ?? src;
+      const meta = await sharp(pub(mobileSource)).metadata();
+      const size = Math.min(meta.width, meta.height);
+      const left = Math.round((meta.width - size) * (entry.mobileCenter ?? 50) / 100);
+      asset.mobile = await encode(mobileSource, "phone", 900,
+        meta.width > meta.height ? { left, top: 0, width: size, height: size } : null);
+    }
+    assets[src] = asset;
+  }
+  fs.writeFileSync(pub(`scenes/${id}/responsive.json`), JSON.stringify(assets, null, 2) + "\n");
+  console.log(`${id}: delivery copies, largest ${Math.max(...Object.values(assets).flatMap(a => [fs.statSync(pub(a.src)).size, fs.statSync(pub(a.small.src)).size, a.mobile ? fs.statSync(pub(a.mobile.src)).size : 0]))} bytes`);
 }

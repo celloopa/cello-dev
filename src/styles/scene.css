@@ -287,3 +287,6 @@ html:is(.scene-reading, .scene-focus-page) .place-label {
 .scene-reading-layers { position: absolute; inset: -2%; filter: var(--focus-filter); transform: scale(var(--focus-scale)); }
 .scene-backdrop .scene-reading-layers img { filter: none; transform: none; }
 @media (max-width: 768px) { .scene-reading-layers { filter: var(--focus-filter-mobile); } }
+
+/* Opaque reading surface; retain the established backdrop and attention behavior. */
+html:is(.scene-read-page, .scene-focus-page) main > *, html:is(.scene-read-page, .scene-focus-page) .footer-inner { background: var(--bg-plate); }

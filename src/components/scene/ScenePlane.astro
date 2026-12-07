@@ -8,6 +8,7 @@ const pct = (v: number) => `${+(v * 100).toFixed(2)}%`;
   class={`scene-layer scene-layer-${l.name}`}
   data-plane-slot={l.slot ?? undefined}
   data-src={l.src}
+  data-mobile-src={l.delivery?.small.src}
   width={l.width}
   height={l.height}
   alt=""

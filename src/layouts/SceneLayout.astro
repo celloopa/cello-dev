@@ -26,6 +26,8 @@ import "@/styles/animations.css";
 import "@/styles/focus.css";
 import "@/styles/print.css";
 import "@/styles/scene.css";
+import PaintedPlace from "@/components/scene/PaintedPlace.astro";
+import type { PlaceHour } from "@/lib/scene/pairing";
 import ContextBar from "@/components/scene/ContextBar.astro";
 import Scene from "@/components/scene/Scene.astro";
 import { loadScene, sceneBackdrop } from "@/lib/scene/catalog";
@@ -39,6 +41,8 @@ import Bsky from "@/icons/Bsky.astro";
 import type { SocialIcon } from "@/types";
 
 interface Props {
+  painted?: boolean;
+  footerPainting?: { place: string; hour: PlaceHour };
   title?: string;
   description?: string;
   image?: string;
@@ -73,9 +77,9 @@ const siteDescription =
   "Product designer and design engineer focused on design systems and human-centered AI tools. I build and run what I design.";
 const siteImage = socialImage.src;
 
-const { title = siteName, description = siteDescription, image, canonicalPath, place, reading, focus, backdrops, footerPlace, guide, heroChoices } = Astro.props;
+const { painted, footerPainting, title = siteName, description = siteDescription, image, canonicalPath, place, reading, focus, backdrops, footerPlace, guide, heroChoices } = Astro.props;
 // the backdrop places' stills, as data at the end of the page (scenery.js builds their layer)
-const readingImage = reading || focus ? loadScene(place).read?.src : undefined;
+const readingImage = reading || focus ? loadScene(place).read : undefined;
 const backdropData = [...new Set(backdrops ?? [])].filter((id) => heroChoices?.length || id !== place).map(sceneBackdrop);
 const { url, email, profiles } = basics;
 const canonicalUrl = canonicalPath ? new URL(`${canonicalPath.replace(/\/$/, "")}/`, url).toString() : url;
@@ -93,8 +97,9 @@ const current = (href: string) => {
 <html
   lang="en"
   data-theme="dark"
-  class:list={["scene-page", reading && "scene-reading scene-read-page", !reading && focus && "scene-focus-page"]}
+  class:list={["scene-page", painted && "painted-home", reading && "scene-reading scene-read-page", !reading && focus && "scene-focus-page"]}
   data-place={place}
+  data-scene-motion={painted && Astro.url.pathname === "/" ? "idle" : undefined}
 >
   <head>
     <meta charset="UTF-8" />
@@ -102,7 +107,10 @@ const current = (href: string) => {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#001A11" />
     <meta name="color-scheme" content="dark" />
-    {readingImage && <link rel="preload" href={readingImage} as="image" fetchpriority="high" />}
+    {readingImage && <>
+      <link rel="preload" href={readingImage.delivery.mobile?.src ?? readingImage.src} as="image" media="(max-width: 768px) and (orientation: portrait)" fetchpriority="high" />
+      <link rel="preload" href={readingImage.src} imagesrcset={readingImage.delivery.srcset} imagesizes="max(100vw, 150vh)" as="image" media="(min-width: 769px), (orientation: landscape)" fetchpriority="high" />
+    </>}
     <link rel="preload" href={geistMono400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistMono700} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={nationalParkLatin} as="font" type="font/woff2" crossorigin />
@@ -115,24 +123,12 @@ const current = (href: string) => {
         // the bar's menu key (⌘K, Ctrl+K, or a dot on touch screens) and the Admire button,
         // decided before paint so nothing shifts when the modules run
         r.classList.add("js");
+        if (r.dataset.sceneMotion === "idle") {
+          r.classList.add("scene-still-on");
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches && navigator.connection?.saveData !== true && new URLSearchParams(location.search).get("gl") !== "0") r.classList.add("scene-3d");
+        }
         if ("ontouchstart" in window || navigator.maxTouchPoints > 0) r.classList.add("touch");
         else r.style.setProperty("--bar-kbd", /mac|iphone|ipad/i.test(navigator.userAgent) ? '"⌘K"' : '"Ctrl+K"');
-        // the scene's 3D gate, before paint (scenery.js adds the WebGL check): a renderer is
-        // expected, but the still remains visible until a rendered frame arrives; a page that loads hidden
-        // keeps the still and its renderer arrives settled. A reading or index page has no
-        // arrival: its still shows (focused) from the first paint and the renderer, which
-        // arrives settled and focused too, takes over without a visible change.
-        const c = navigator.connection || {};
-        const ok =
-          !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-          c.saveData !== true &&
-          !/(^|-)2g$/.test(c.effectiveType || "") &&
-          new URLSearchParams(location.search).get("gl") !== "0";
-        if (ok) {
-          r.classList.add("scene-3d");
-          if (document.hidden || r.classList.contains("scene-read-page") || r.classList.contains("scene-focus-page"))
-            r.classList.add("scene-still-on");
-        }
       })();
     </script>
 
@@ -160,21 +156,22 @@ const current = (href: string) => {
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <ContextBar context={reading?.title} all={reading?.all} />
-    <Scene place={place} focused={!!reading || !!focus} backdrops={backdrops} guide={guide} choices={heroChoices} />
+    {!painted && <Scene place={place} focused={!!reading || !!focus} backdrops={backdrops} guide={guide} choices={heroChoices} />}
     <main id="main">
       <slot />
     </main>
-    <footer class="site-footer" data-scene-backdrop={footerPlace}>
+    <footer class:list={["site-footer", painted && "painted-stop"]} data-scene-backdrop={footerPlace}>
+      {footerPainting && <PaintedPlace {...footerPainting} />}
       <div class="footer-inner container">
         <div class="footer-row">
           <a href="/" class="footer-logo" aria-label="Home"><Mark class="footer-mark" /></a>
           <nav class="footer-nav" aria-label="Footer navigation">
             <a href="/projects" aria-current={current("/projects")}>Work</a>
-            <ul class="footer-utils" aria-label="Utilities">
+            <ul class="footer-utils" aria-label="Site links">
               <li><a href="/about" aria-current={current("/about")}>About</a></li>
               <li><a href="/now" aria-current={current("/now")}>Now</a></li>
               <li><a href="/blog" aria-current={current("/blog")}>Writing</a></li>
-              <li><a href="/book" data-cta="book-footer">Book a call</a></li>
+              <li><a href="/studio" data-cta="studio-open" aria-current={current("/studio")}>Studio</a></li>
               <li><a href="/resume" aria-current={current("/resume")}>Resume</a></li>
             </ul>
           </nav>
@@ -199,7 +196,7 @@ const current = (href: string) => {
                     <IconButton
                       href={url}
                       data-cta={`social-${network === "Bsky" ? "bluesky" : network.toLowerCase()}`}
-                      title={network}
+                      title={network === "Bsky" ? "Bluesky" : network}
                       label={network === "Bsky" ? "Bluesky" : network}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -362,6 +359,8 @@ const current = (href: string) => {
       .footer-utils a:focus-visible {
         color: var(--text-primary);
       }
+
+      .footer-nav [data-cta="studio-open"]:active { color: var(--text-accent); }
 
       .footer-nav a {
         padding-block: var(--space-8);

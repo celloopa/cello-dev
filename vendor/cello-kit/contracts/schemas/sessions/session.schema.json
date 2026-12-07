@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/sessions/session.schema.json",
+  "title": "Session",
+  "description": "The record of one agent session, version 1 (KIT-30, the Kit lead's comment of 2026-11-20 06:15 UTC with his three changes of 06:24 UTC; built in KIT-66). A session writes it with session.report when it starts, when its model, effort, ticket or name changes, and when it ends; a dispatcher may write it for a session on its machine. machine plus id names the record, and a report replaces it. reportedAt, reportedBy, requested and appliedAt are the service's: a caller can't send them. A record is a claim by the key that reported it, never something the service saw.",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "machine", "id", "name", "space", "kind", "model", "effort", "state", "reportedAt", "reportedBy"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "machine": { "$ref": "#/$defs/machine" },
+    "id": { "$ref": "#/$defs/id" },
+    "tmux": { "$ref": "#/$defs/tmux" },
+    "name": { "$ref": "#/$defs/name" },
+    "space": { "$ref": "#/$defs/space" },
+    "ticket": { "$ref": "#/$defs/ticket" },
+    "kind": { "$ref": "#/$defs/kind" },
+    "model": { "$ref": "#/$defs/model" },
+    "effort": { "$ref": "#/$defs/effort" },
+    "reason": { "$ref": "#/$defs/reason" },
+    "state": { "$ref": "#/$defs/state" },
+    "reportedAt": { "type": "string", "format": "date-time", "description": "Set by the service: when the last report came in." },
+    "reportedBy": { "type": "string", "pattern": "^(owner|token:[a-z0-9][a-z0-9._-]{0,39})$", "description": "Set by the service from the authenticated principal, never a field the caller sends: 'owner' for the owner (his session or an owner key), 'token:<name>' for any other key. The prefix keeps a key named owner from reading as him." },
+    "requested": { "$ref": "#/$defs/requested" },
+    "appliedAt": { "type": "string", "format": "date-time", "description": "Set by the service: when a report's model and effort last equalled the open request, which cleared it." }
+  },
+  "allOf": [
+    { "if": { "required": ["reason"] }, "then": { "properties": { "kind": { "const": "lead" } } } }
+  ],
+  "$defs": {
+    "machine": { "enum": ["pc", "mac", "cloud", "phone"], "description": "The machine the session runs on." },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,80}$", "description": "The session's Claude Code session id, which is also its resume id, for a desktop session and a command-line one alike (1 to 80 letters, digits and . _ : -). A harness with no such id uses any stable id of its own." },
+    "tmux": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,80}$", "description": "Optional: the tmux session name of a command-line session (1 to 80 letters, digits and . _ : -)." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^(?=.*[^\\s\\p{M}])[^\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}\\p{Cs}]+$", "description": "Its title as the sidebar shows it: 1 to 80 characters on one line, with a character that shows and no control, format, line or paragraph separator character." },
+    "space": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$", "description": "The ticket space it works in. The reporting key must have comment or write on tickets in that space." },
+    "ticket": { "type": "string", "pattern": "^[A-Z]{2,6}-[1-9][0-9]{0,6}$", "description": "Optional: the key of the ticket it started from (KIT-26 for the Kit lead). The space its prefix names must be one the reporting key reads (the owner is exempt); a reader who can't read that space gets the record without it." },
+    "kind": { "enum": ["standing-lead", "lead", "shipper", "design", "worker", "research", "read-only"], "description": "The row of the model table it is judged against." },
+    "model": { "type": "string", "pattern": "^[a-z0-9.-]{1,40}$", "description": "A model family name in lower case: fable, opus, sonnet (1 to 40 characters of a-z, 0-9, . and -)." },
+    "effort": { "enum": ["low", "medium", "high", "xhigh", "max", "unknown"], "description": "The effort it runs at. unknown: the session can't see its own effort; the page then shows 'effort not known' and compares the model only. A dispatcher that read or set it reports the real value." },
+    "setEffort": { "enum": ["low", "medium", "high", "xhigh", "max"], "description": "An effort the owner asks for or puts in the model table: never unknown." },
+    "reason": {
+      "title": "SessionReason",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "why"],
+      "description": "Only with kind lead: SuperLead raised it by a written rule, copied from its 'Model: Fable, rule n: why' comment. A lead with a reason is shown as raised, not as a mismatch.",
+      "properties": {
+        "rule": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "why": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^(?=.*[^\\s\\p{M}])[^\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}\\p{Cs}]+$", "description": "One line, at most 200 characters." }
+      }
+    },
+    "state": { "enum": ["open", "closed"] },
+    "requested": {
+      "title": "SessionRequested",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "effort", "at", "by"],
+      "description": "Set by the service from session.request (owner only): the model and effort Cello asked for, beside what runs. Cleared when a report's model and effort both equal it; a request equal to what already runs clears itself.",
+      "properties": {
+        "model": { "$ref": "#/$defs/model" },
+        "effort": { "$ref": "#/$defs/setEffort" },
+        "at": { "type": "string", "format": "date-time" },
+        "by": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Who asked, as the event log names an actor: 'web via owner' from his page." }
+      }
+    }
+  }
+}

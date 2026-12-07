@@ -1,6 +1,7 @@
 ---
 import { loadScene } from "@/lib/scene/catalog";
 import SceneFrame from "./SceneFrame.astro";
+import SceneStill from "./SceneStill.astro";
 interface Props { place: string; guide?: boolean; focused?: boolean; backdrops?: string[]; choices?: string[]; }
 const { place, guide, focused, backdrops, choices = [] } = Astro.props;
 const options = [...new Set(choices)];
@@ -29,7 +30,4 @@ const options = [...new Set(choices)];
     })();
   </script>
 </> : <SceneFrame scene={loadScene(place)} {guide} {focused} {backdrops} />}
-<script>
-  import { start } from "@/lib/scene/scenery.js";
-  start();
-</script>
+<SceneStill />

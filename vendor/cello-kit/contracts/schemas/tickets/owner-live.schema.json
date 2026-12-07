@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/owner-live.schema.json",
+  "title": "OwnerLiveUpdate",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cursor",
+    "refresh",
+    "waiting",
+    "unread",
+    "presence",
+    "regions",
+    "streams",
+    "delivery",
+    "deliveryEvent"
+  ],
+  "properties": {
+    "cursor": {
+      "type": "string",
+      "pattern": "^[0-9]{1,15}\\.[0-9]{1,15}$"
+    },
+    "refresh": {
+      "type": "boolean",
+      "description": "The cursor is outside the retained delta window; reconcile the full current regions and streams."
+    },
+    "waiting": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unread": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "needs": {
+      "type": "object",
+      "description": "How many things need the owner, by channel row (owner-needs.ts), on this tick: the same read as the waiting number. A row left out needs nothing.",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "presence": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "age"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "awake",
+              "idle",
+              "asleep",
+              "gone",
+              "refreshing"
+            ]
+          },
+          "age": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string",
+            "description": "Complete presence words for idle, a planned refresh, failure or return."
+          },
+          "shortWords": {
+            "type": "string",
+            "description": "Compact presence words for the Direct sidebar row only. The complete words remain in its accessible name and title."
+          }
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "description": "On the owner's pages: each drawn agent's presence and activity, by handle, read on this tick.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "presence",
+          "state",
+          "words",
+          "why"
+        ],
+        "properties": {
+          "presence": {
+            "enum": [
+              "awake",
+              "idle",
+              "asleep",
+              "gone",
+              "refreshing"
+            ]
+          },
+          "state": {
+            "enum": [
+              "idle",
+              "working",
+              "waiting",
+              "blocked",
+              "unknown",
+              "thinking",
+              "coding",
+              "messaging",
+              "shipping"
+            ]
+          },
+          "shown": {
+            "enum": [
+              "thinking",
+              "coding",
+              "messaging",
+              "shipping",
+              "waiting",
+              "blocked",
+              "idle",
+              "asleep",
+              "gone",
+              "refreshing",
+              "working"
+            ],
+            "description": "The one state the avatar draws (its data-state), by precedence: a planned role refresh (or blocked after ten minutes), then asleep and gone over what needs the owner, over the kinds of work. working is the fallback when no finer word was reported."
+          },
+          "words": {
+            "type": "string",
+            "description": "The state in words, for the avatar's accessible name."
+          },
+          "why": {
+            "type": "string",
+            "description": "The evidence in words, as the profile card shows it."
+          },
+          "key": {
+            "type": "string",
+            "description": "The ticket the activity names: the work ticket when working, the question when waiting."
+          },
+          "title": {
+            "type": "string",
+            "description": "That ticket's title, when the read has it."
+          },
+          "roleWords": {
+            "type": "boolean",
+            "description": "Presence words came from the role state, also shown in the members strip; suppress duplicate activity words."
+          },
+          "ownerBlocked": {
+            "type": "boolean",
+            "description": "A pending action in this lead Direct needs the owner reply; the only evidence that permits the blocked triangle."
+          }
+        }
+      }
+    },
+    "regions": {
+      "type": "object",
+      "description": "Named, escaped server-rendered regions; composers are never included.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "streams": {
+      "type": "object",
+      "description": "Named ordered lists rendered by the page renderer. Row ids allow append and deduplication.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "delivery": {
+      "type": "string"
+    },
+    "deliveryEvent": {
+      "type": "string"
+    },
+    "deliveries": {
+      "type": "object",
+      "description": "Optional per-stream delivery state for additional visible threads.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "html",
+          "event"
+        ],
+        "properties": {
+          "html": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "operator": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "owner-inbox-focus.schema.json"
+        }
+      ]
+    }
+  }
+}

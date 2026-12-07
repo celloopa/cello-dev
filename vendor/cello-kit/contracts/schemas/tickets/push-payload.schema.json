@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.cello-kit.invalid/tickets/push-payload.schema.json",
+  "title": "OwnerPushPayload",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "body": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^/app/",
+      "maxLength": 200
+    }
+  },
+  "required": [
+    "title",
+    "body",
+    "url"
+  ],
+  "x-schemaVersion": 1
+}
