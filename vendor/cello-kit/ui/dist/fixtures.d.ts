@@ -87,3 +87,9 @@ export declare const clarifyPromptDefault: {
 };
 export declare const clarifyPromptAdapterNoop: ClarifyAdapter;
 export declare const statusTilesDefault: StatusTilesData;
+export declare const longContent: {
+    readonly name: "Alexandra Winterbourne Montgomery-Santos";
+    readonly title: "A detailed proposal for coordinating the next release across every project team";
+    readonly number: 1234567;
+    readonly label: "Benachrichtigungseinstellungen verwalten";
+};

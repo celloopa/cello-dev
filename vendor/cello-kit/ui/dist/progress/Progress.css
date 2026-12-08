@@ -1,9 +1,9 @@
 /* Roles only. The bar of AffectUI's free Progress Tracker ("progress-tracker"): an 8 px rounded track, a fill in the
    strongest ink easing over 1100 ms, a shine across the fill when it grows. */
 .kit-progress { display: grid; gap: 6px; min-inline-size: 0; }
-.kit-progress__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--kit-space-12, 12px); font-size: 13px; line-height: 18px; }
+.kit-progress__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--kit-space-12, 12px); font-size: 13px; line-height: 18px; }
 .kit-progress__label { min-inline-size: 0; overflow-wrap: anywhere; color: var(--kit-text-primary); }
-.kit-progress__value { color: var(--kit-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kit-progress__value { min-inline-size: 0; overflow-wrap: anywhere; color: var(--kit-text-muted); font-variant-numeric: tabular-nums; }
 .kit-progress__row { display: flex; align-items: center; gap: var(--kit-space-8, 8px); min-inline-size: 0; }
 .kit-progress__figure { flex: none; font-size: 12px; line-height: 16px; color: var(--kit-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kit-progress__track {

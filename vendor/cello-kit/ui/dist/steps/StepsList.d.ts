@@ -14,6 +14,7 @@ export interface StepsForms {
     hidden?: Record<string, string>;
 }
 export interface StepsListProps {
+    onProgress?: (data: StepsCardData) => void;
     saveStep?: (fields: FormData) => Promise<StepsCardData>;
     saveNote?: (words: string) => Promise<StepsCardData>;
     data: StepsCardData;
@@ -33,4 +34,4 @@ export interface StepsListProps {
     className?: string;
 }
 /** The single steps card. Its class is `kit-steps`; data-card carries the card's state, data-open whether it's open. */
-export declare function StepsList({ data, forms, saveStep, saveNote, defaultOpen, collapsible, strings, titleAs, renderPhotos, renderPhotoPicker, id, className }: StepsListProps): import("react").JSX.Element;
+export declare function StepsList({ data, onProgress, forms, saveStep, saveNote, defaultOpen, collapsible, strings, titleAs, renderPhotos, renderPhotoPicker, id, className }: StepsListProps): import("react").JSX.Element;

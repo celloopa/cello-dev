@@ -7,6 +7,8 @@
   justify-content: center;
   gap: var(--kit-space-8);
   min-block-size: 2.25rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   padding: 0 var(--kit-space-16);
   border: 1px solid transparent;
   border-radius: var(--kit-radius-control);

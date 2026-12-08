@@ -1,5 +1,12 @@
 import type { TicketStepState } from "@cello-kit/contracts";
-export type StepKind = "observable" | "eyes";
+export type StepKind = "observable" | "eyes" | "lead";
+export type StepReason = "sign-in" | "2fa" | "secret" | "payment" | "judgement";
+export interface StepSlot {
+    service: string;
+    app: string;
+    environment: string;
+    name: string;
+}
 export type StepsCardState = "stuck" | "checked" | "parked" | "waiting" | "in_progress";
 /** An image on a step: an uploaded attachment's id and size. */
 export interface StepPhoto {
@@ -9,6 +16,8 @@ export interface StepPhoto {
 }
 /** One step as the host hands it over: its words from the question, its latest state, and whether the rules open it. */
 export interface StepItem {
+    reason?: StepReason;
+    slots?: StepSlot[];
     response?: {
         answered: boolean;
         differently?: boolean;
@@ -32,6 +41,12 @@ export interface StepItem {
 }
 /** A steps card as the host hands it over. */
 export interface StepsCardData {
+    needsOwner?: boolean;
+    askedAgain?: {
+        stepId: string;
+        words: string;
+        at: string;
+    };
     note?: string;
     /** The ticket's key: forms and anchors carry it. */
     ticket: string;
@@ -75,9 +90,12 @@ export interface StepsStrings {
     photoOf: string;
 }
 export declare const defaultStepsStrings: StepsStrings;
+export declare const ownerAnswered: (s: StepItem) => boolean;
+export declare const ownerOpen: (s: StepItem) => boolean;
+export declare const needsOwner: (d: StepsCardData) => boolean;
 export declare const isDone: (s: Pick<StepItem, "state">) => boolean;
 /** The one step open for him next: the stuck one if any, else the first not finished. */
-export declare function currentStep(steps: readonly Pick<StepItem, "id" | "state">[]): string | null;
+export declare function currentStep(steps: readonly (Pick<StepItem, "id" | "state"> & Partial<Pick<StepItem, "kind" | "response">>)[]): string | null;
 /** A step's state in words, for a screen reader and a fold's label. */
 export declare const stateWords: (s: Pick<StepItem, "state" | "kind" | "response" | "waitingOn">, t?: StepsStrings) => string;
 /**

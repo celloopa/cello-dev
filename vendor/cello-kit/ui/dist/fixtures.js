@@ -84,7 +84,7 @@ export const clarifyPromptDefault = { request: {
 export const clarifyPromptAdapterNoop = { async submit() { } };
 // statusTilesHtml takes data only; the host renders its HTML and supplies links via hrefs. No function props are needed.
 export const statusTilesDefault = {
-    shipped: { count: 34, summary: "Outreach batch 2, Persona to plan and 32 more" },
+    shipped: { count: 34, summary: "Sample report, Draft walkthrough and 32 more" },
     building: { count: 34, building: 22, review: 8, needsYou: 4, summary: "18 live sessions" },
     agents: {
         awake: 4, total: 5, asleep: 1, stuck: [], needsYou: 1,
@@ -97,4 +97,11 @@ export const statusTilesDefault = {
         ],
     },
     usage: { accounts: [{ name: "Claude", left: 18, even: 84, reset: "Resets Wed 10:00", stale: false }, { name: "ChatGPT", left: 61, even: 84, reset: "Resets Wed 10:00", stale: false }] }
+};
+// Synthetic stress content for story layouts.
+export const longContent = {
+    name: "Alexandra Winterbourne Montgomery-Santos",
+    title: "A detailed proposal for coordinating the next release across every project team",
+    number: 1234567,
+    label: "Benachrichtigungseinstellungen verwalten",
 };

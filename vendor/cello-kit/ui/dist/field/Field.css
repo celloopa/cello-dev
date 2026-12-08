@@ -6,7 +6,7 @@
   gap: var(--kit-space-4);
   min-inline-size: 0;
 }
-.kit-field__label { font-size: 0.875rem; line-height: 1rem; }
+.kit-field__label { overflow-wrap: anywhere; font-size: 0.875rem; line-height: 1rem; }
 .kit-field__required { margin-inline-start: var(--kit-space-8); color: var(--kit-text-muted); font-size: 0.75rem; }
 .kit-field__input {
   box-sizing: border-box;
@@ -43,5 +43,5 @@ textarea.kit-field__input { min-block-size: 5rem; padding-block: var(--kit-space
 }
 .kit-field:has(> .kit-field__input[type="checkbox"]) > .kit-field__help { grid-column: 1 / -1; }
 .kit-field:has(> .kit-field__input[type="checkbox"]) > .kit-field__help:empty { display: none; }
-.kit-field__help { min-block-size: 1rem; margin: 0; color: var(--kit-text-muted); font-size: 0.75rem; line-height: 1rem; }
+.kit-field__help { overflow-wrap: anywhere; min-block-size: 1rem; margin: 0; color: var(--kit-text-muted); font-size: 0.75rem; line-height: 1rem; }
 .kit-field__help[data-error] { color: var(--kit-status-danger-text); }
