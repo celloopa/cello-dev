@@ -22,9 +22,9 @@ export declare const STEP_GAP: {
     readonly rotate: "rotate(-60 10 10)";
 };
 /** The circle marks a server-drawn page uses: the state names are the steps card's. */
-export type StepMarkShape = "todo" | "checking" | "seen" | "waiting" | "skip" | "missing";
+export type StepMarkShape = "todo" | "checking" | "seen" | "waiting" | "skip" | "missing" | "stuck" | "said" | "again";
 /**
  * One circle mark as markup: an inline SVG with the steps card's class and data-state, so StepsList.css colours it.
  * It is decoration: aria-hidden, never focusable; the row or the strip's spoken line names it.
  */
-export declare function stepMark(state: StepMarkShape, size?: number): string;
+export declare function stepMark(state: StepMarkShape, size?: number, kind?: "observable" | "eyes" | "lead"): string;

@@ -26,11 +26,15 @@ export const defaultStepsStrings = {
     yoursNext: "yours next",
     photoOf: "Your photo of the step",
 };
+export const ownerAnswered = (s) => s.kind !== "lead" && s.state !== "again" && s.state !== "stuck" && (isDone(s) || !!s.response?.answered || (s.state === "checking" && s.by === "owner"));
+export const ownerOpen = (s) => s.kind !== "lead" && !ownerAnswered(s) && ["todo", "stuck", "again"].includes(s.state);
+export const needsOwner = (d) => d.needsOwner ?? d.steps.some(ownerOpen);
 const DONE = new Set(["seen", "said", "skip"]);
 export const isDone = (s) => DONE.has(s.state);
 /** The one step open for him next: the stuck one if any, else the first not finished. */
 export function currentStep(steps) {
-    return steps.find((s) => s.state === "stuck")?.id ?? steps.find((s) => !DONE.has(s.state))?.id ?? null;
+    const yours = steps.filter((s) => s.kind !== "lead" && !s.response?.answered);
+    return yours.find((s) => s.state === "stuck")?.id ?? yours.find((s) => s.state === "todo" || s.state === "again")?.id ?? null;
 }
 /** A step's state in words, for a screen reader and a fold's label. */
 export const stateWords = (s, t = defaultStepsStrings) => s.state === "waiting" && s.waitingOn ? `Waiting on ${s.waitingOn}` : s.response?.differently ? (isDone(s) ? "Done differently. Lead read it." : "Done differently. Lead: reading your note.") : s.kind === "eyes" && s.state === "todo" ? t.eyesTodo : s.kind === "eyes" && s.state === "said" ? t.eyesSaid : t.stateName[s.state];
@@ -74,7 +78,7 @@ export function rows(d, expanded = new Set(), t = defaultStepsStrings) {
     const cur = currentStep(d.steps);
     return d.steps.map((step, index) => {
         const current = step.id === cur;
-        if (!step.open && !expanded.has(step.id)) {
+        if ((ownerAnswered(step) || !step.open) && !expanded.has(step.id)) {
             return { kind: "fold", step, index, current, done: DONE.has(step.state) ? (step.response?.differently ? "lead read your note" : t.done[step.state]) : null };
         }
         const stuck = step.state === "stuck";
@@ -87,7 +91,7 @@ export function rows(d, expanded = new Set(), t = defaultStepsStrings) {
             note = t.notThere(step.words ?? "");
         if (!note && step.state === "todo" && step.kind === "eyes")
             note = t.onlyYou;
-        const controls = stuck ? ["add"]
+        const controls = step.kind === "lead" || ownerAnswered(step) ? [] : stuck ? ["add"]
             : DONE.has(step.state) || step.state === "waiting" ? []
                 : step.kind === "eyes" ? ["looks", "stuck"] : ["stuck"];
         return { kind: "open", step, index, note, danger: stuck, reading: stuck ? t.leadReading(!!step.photos?.length) : null, controls, current };
@@ -144,8 +148,9 @@ export function walkAnswer(s) {
     return isDone(s) ? "right" : null;
 }
 export function resumeAt(steps) {
-    const i = steps.findIndex((s) => !walkAnswer(s));
-    return i < 0 ? Math.max(0, steps.length - 1) : i;
+    const unanswered = steps.findIndex((s) => ownerOpen(s) && !walkAnswer(s));
+    const i = unanswered >= 0 ? unanswered : steps.findIndex(ownerOpen);
+    return i < 0 ? Math.max(0, steps.reduce((n, s, i) => s.kind !== "lead" ? i : n, -1)) : i;
 }
 export function walkStatus(s) {
     if (s.response?.differently)
@@ -167,6 +172,11 @@ export function walkStatus(s) {
     return s.kind === "eyes" ? "Only you can check this" : "The lead checks this one: your tap asks it to look.";
 }
 export function walkSummary(d) {
+    if (d.steps.some((s) => s.kind === "lead") || d.needsOwner !== undefined) {
+        const lead = d.steps.filter((s) => s.kind === "lead" && isDone(s)).length;
+        const yours = d.steps.filter(ownerOpen).length;
+        return `${lead ? `${d.lead ?? "The lead"} did ${lead}. ` : ""}${yours ? `${yours} for you.` : "Nothing for you yet."}`;
+    }
     const done = d.steps.filter(isDone).length;
     const lead = d.steps.filter((s) => s.state === "checking").length;
     return `${done} of ${d.steps.length} done${lead ? ` · ${lead} with the lead` : ""}`;

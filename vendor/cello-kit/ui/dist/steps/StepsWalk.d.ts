@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { type StepItem, type StepsCardData } from "./state.ts";
 export interface StepsWalkProps {
     data: StepsCardData;
+    onProgress?: (data: StepsCardData) => void;
     saveStep: (fields: FormData) => Promise<StepsCardData>;
     saveNote?: (words: string) => Promise<StepsCardData>;
     renderPhotoPicker?: (step: StepItem) => ReactNode;
@@ -10,4 +11,4 @@ export interface StepsWalkProps {
     id?: string;
     className?: string;
 }
-export declare function StepsWalk({ data, saveStep, saveNote, renderPhotoPicker, renderPhotos, titleAs: Title, id, className }: StepsWalkProps): import("react").JSX.Element | null;
+export declare function StepsWalk({ data, onProgress, saveStep, saveNote, renderPhotoPicker, renderPhotos, titleAs: Title, id, className }: StepsWalkProps): import("react").JSX.Element | null;

@@ -22,7 +22,7 @@ export type AiFailureKind =
 /**
  * One line of an application/x-ndjson answer (Ghosted server/src/index.ts answer()). The stream starts with {"t":""} so proxies don't buffer, then {"t": new text}, {"s": status} while a tool works, {"reset": true} when a retry starts over, and ends with exactly one {"done": result} or {"error": message}. The result is identical to the non-streamed JSON body.
  */
-export type AiStreamEvent = StreamText | StreamReset | StreamStatus | StreamDone | StreamError;
+export type AiStreamEvent = StreamJob | StreamText | StreamReset | StreamStatus | StreamDone | StreamError;
 export type SummaryStateKind = "summarizing" | "ready" | "tooShort" | "signedOut" | "limitReached" | "aiOff" | "failed";
 /**
  * Where a source on the hosted store came from: mac-tap, iphone-mic and bot are captures (Daybreak's macTap, iphoneMic, bot); import is another tool's notes or transcript brought in by Daybreak; upload is text sent straight to the store.
@@ -670,6 +670,12 @@ export interface AiFailure {
    */
   retryAfterMs?: number;
   feature?: string;
+}
+export interface StreamJob {
+  job: {
+    id: string;
+    keepSeconds: number;
+  };
 }
 export interface StreamText {
   /**

@@ -103,9 +103,11 @@
   [data-slot="select-value"][data-placeholder] { color: var(--kit-text-muted); }
 
   /* ---- tabs ---- */
-  [data-slot="tabs-list"] { display: flex; gap: var(--kit-space-4); border-block-end: 1px solid var(--kit-border-default); font-family: var(--kit-font-ui); font-size: 0.875rem; }
+  [data-slot="tabs-list"] { display: flex; flex-wrap: wrap; gap: var(--kit-space-4); border-block-end: 1px solid var(--kit-border-default); font-family: var(--kit-font-ui); font-size: 0.875rem; }
   [data-slot="tabs-list"][data-orientation="vertical"] { flex-direction: column; border-block-end: 0; border-inline-end: 1px solid var(--kit-border-default); }
   [data-slot="tabs-tab"] {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
     min-block-size: 2.25rem;
     padding: 0 var(--kit-space-12);
     border: 0;
