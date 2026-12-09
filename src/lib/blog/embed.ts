@@ -1,7 +1,7 @@
 /** Normalize author-supplied URLs before they can become an embed or link. No remote fetches. */
 export type EmbedType = "threads" | "tweet" | "youtube" | "article";
 
-export function webURL(value: string): URL {
+function webURL(value: string): URL {
   let url: URL;
   try { url = new URL(value); } catch { throw new Error(`[Embed] Use an absolute HTTPS URL: ${value}`); }
   if (url.protocol !== "https:" || url.username || url.password) {
