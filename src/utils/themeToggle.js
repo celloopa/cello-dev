@@ -3,7 +3,7 @@
 // the saved choice, else the system setting. This module only switches and labels.
 const NAMES = { light: "Day", dark: "Dusk" };
 
-export function currentTheme() {
+function currentTheme() {
   return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
 }
 
@@ -17,7 +17,7 @@ export function toggleTheme() {
 }
 
 // Every theme button is a plain <button data-theme-toggle>; its name says where it goes.
-export function labelThemeToggles() {
+function labelThemeToggles() {
   for (const frame of document.querySelectorAll('.hive-stage')) frame.dataset.kitMode = `hive-dusk-${currentTheme()}`;
   const other = currentTheme() === "dark" ? "light" : "dark";
   for (const button of document.querySelectorAll("[data-theme-toggle]")) {

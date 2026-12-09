@@ -17,9 +17,9 @@ import library from "@/data/scene-library.json";
 import framing from "@/data/scene-framing.json";
 import { planeSlot, PLANE_DEPTH, type PlaneSlot } from "./planes";
 
-export type MotionKind = "drift" | "shimmer" | "sway";
+type MotionKind = "drift" | "shimmer" | "sway";
 
-export interface SceneDelivery {
+interface SceneDelivery {
   src: string; width: number; height: number; srcset: string;
   small: { src: string; width: number; height: number };
   mobile?: { src: string; width: number; height: number };
@@ -225,9 +225,4 @@ export function sceneBackdrop(id: string): SceneBackdrop {
     height: scene.read.height,
     position: `--ax:${pct(ax)};--ay:${pct(ay)};--mx:${pct(scene.read.mobileX)};--my:50%`,
   };
-}
-
-/** Focused pages keep the established reading still; a zero-travel scene needs no WebGL. */
-export function sceneMoves(scene: SceneData, focused = false): boolean {
-  return !focused && scene.layers.some(l => !l.sprite && (l.motion || l.cap.some(v => v !== 0)));
 }

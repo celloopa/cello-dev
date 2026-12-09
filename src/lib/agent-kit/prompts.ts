@@ -55,7 +55,7 @@ export const promptMeta = (file: string): Meta => {
   return m;
 };
 
-export const promptBytes =(file: string): Buffer => {
+const promptBytes =(file: string): Buffer => {
   if (!prompts.some((p) => p.file === file)) throw new Error(`Unknown agent-kit prompt: ${file}`);
   return fs.readFileSync(path.join(DIR, file));
 };
@@ -63,7 +63,7 @@ export const promptBytes =(file: string): Buffer => {
 export const promptText = (file: string): string => promptBytes(file).toString("utf8");
 
 /** The first line of each download: which prompt, its version and date, and where the latest is. */
-export const downloadHeader = (file: string): string => {
+const downloadHeader = (file: string): string => {
   const p = prompts.find((x) => x.file === file);
   const m = promptMeta(file);
   return `<!-- Agent Studio Kit, prompt ${p?.no} of 03, v${m.version}, last checked ${m.checked}. Latest: https://cello.design/agent-kit/ -->\n\n`;

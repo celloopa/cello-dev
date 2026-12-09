@@ -7,7 +7,7 @@ const ACTIVE = seconds('--motion-reading-active');
 const CYCLE = ACTIVE + seconds('--motion-reading-rest');
 const STRENGTH = parseFloat(css.getPropertyValue('--motion-reading-strength'));
 // Shared hero spring tuning, back to front. Pointer coordinates are CSS screen directions.
-export const DEPTH_SPRINGS = [{ zeta: 1, omega: 6 }, { zeta: 0.9, omega: 6 }, { zeta: 0.75, omega: 6.5 }, { zeta: 0.62, omega: 7 }];
+const DEPTH_SPRINGS = [{ zeta: 1, omega: 6 }, { zeta: 0.9, omega: 6 }, { zeta: 0.75, omega: 6.5 }, { zeta: 0.62, omega: 7 }];
 const cursor = { x: 0, y: 0 };
 const cursorListeners = new Set();
 const finePointer = matchMedia('(pointer: fine)');
@@ -22,8 +22,8 @@ function resetCursor() { cursor.x=0; cursor.y=0; notifyCursor(); }
 document.documentElement.addEventListener('pointerleave', resetCursor);
 addEventListener('blur', resetCursor);
 finePointer.addEventListener('change', resetCursor);
-export const readingOrigin = performance.now();
-export function readingDrift(now, cap) {
+const readingOrigin = performance.now();
+function readingDrift(now, cap) {
   const phase = (now - readingOrigin) % CYCLE;
   const envelope = phase < ACTIVE ? Math.sin(Math.PI * phase / ACTIVE) ** 2 : 0;
   const wave = envelope * Math.sin(2 * Math.PI * phase / ACTIVE) * STRENGTH;

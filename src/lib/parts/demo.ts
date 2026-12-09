@@ -18,12 +18,6 @@ export const JOB = {
   category: "Design Engineer",
 };
 
-/** The two files Rowan drops in, and the role resume each becomes. */
-export const FILES = [
-  { file: "Design engineer.pdf", role: "Design Engineer" },
-  { file: "Product designer.pdf", role: "Product Designer" },
-];
-
 const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`;
 
 /** The app's words, as copy/en has them (checked by web/test/landingCopy.test.ts). */
@@ -154,9 +148,6 @@ export const WORDS = {
   statusNamed: (status: string) => `Status: ${status}`,
 };
 
-/** The ghost's gloat on Keep (voice.ts GLOATS). */
-export const GLOAT = "Not bad for a ghost.";
-
 /**
  * A resume line. `after` is what the tailoring writes (yellow until Keep); `noun` is how the Keep toast counts it
  * (copy.workspace.changes.nouns); `check` marks a line a check after the AI flags (checks.ts: a number that isn't in
@@ -184,28 +175,8 @@ export const RESUME: Line[] = [
   { kind: "head", text: "Skills" },
   { kind: "text", noun: "skill", text: "Figma, design systems, React, TypeScript, Storybook, accessibility (WCAG)", after: "Design systems, design tokens, Figma, React, TypeScript, Storybook, accessibility (WCAG)" },
 ];
-/** The lines the tailoring changes, and the one the story declines (the line with the new number). */
-export const CHANGED = RESUME.flatMap((l, i) => (l.after ? [i] : []));
+/** The line the story declines (the line with the new number). */
 export const DECLINE = RESUME.findIndex((l) => l.check);
-/** The changed line after it: its before card is open once the story has declined the first. */
-export const PEEK_NEXT = CHANGED[CHANGED.indexOf(DECLINE) + 1]!;
-export const HEADINGS = RESUME.filter((l) => l.kind === "head").map((l) => l.text);
-
-/** What the Keep toast says it kept, as the app's summarize() does: "Changed: summary, 3 bullets, 1 skill". */
-export function keptSummary(declined: number[]) {
-  const n = { summary: 0, bullet: 0, skill: 0 };
-  for (const i of CHANGED) if (!declined.includes(i)) n[RESUME[i]!.noun!]++;
-  const parts = [n.summary ? "summary" : "", n.bullet ? plural(n.bullet, "bullet") : "", n.skill ? plural(n.skill, "skill") : ""].filter(Boolean);
-  return parts.length ? `${WORDS.changed(parts.join(", "))}. ${GLOAT}` : GLOAT;
-}
-
-/** Quick questions (proposal 0020) the tailoring asks, and what Rowan answers; the third is skipped. */
-export const QUESTIONS = [
-  { q: "Your Tokenset line doesn't say what it changed. How much faster did a design change reach production?", a: "From about two weeks to the same day" },
-  { q: "Did you lead the WCAG 2.2 AA work, or do it with others?", a: "I led it, with two engineers" },
-  { q: "The posting asks for React Native. Have you built anything with it, even on the side?", a: "" },
-];
-export const QQ_REPLY = "Added the speed to the Tokenset line and that you led the accessibility work. React Native stays off: it's in Fit as a gap to prepare.";
 
 /** The cover letter, from the tailored resume, in Rowan's voice (two letters of theirs in Memory). */
 export const LETTER = [
@@ -216,80 +187,3 @@ export const LETTER = [
   "I'd be glad to walk you through Meadow and Tokenset.",
   "Maya Brennan",
 ];
-export const VOICE_LETTERS = 2;
-/** An application question pasted into the chat, and the answer the ghost drafts. */
-export const QUESTION = "Why do you want to work at Fernwood?";
-export const ANSWER = "Canopy is at the point Meadow was three years ago: good components, and a token pipeline still to build. That's the part I like most, and the part I've done.";
-
-/** The read-back of Rowan's PDF: the posting's key terms the text came out with. */
-export const TERMS = { read: 9, of: 11 };
-
-// As the app's Fit tab is now ("the best few first"): gaps ordered by bang for the time, each tagged with how long it
-// takes (voice.ts FIT.efforts), "Start here" on the first, and one or two is enough before applying.
-export const FIT = {
-  line: "A strong match on design systems. Lead with Meadow.",
-  enough: "You don't need every gap closed. Start with the quick ones, then apply while the posting is fresh.",
-  items: [
-    { text: "Style Dictionary", effort: "Quick", proof: "Tokenset already does the same job: skim the docs and say so" },
-    { text: "Leading a team", effort: "An evening", proof: "Prepare the mentoring story: two junior designers" },
-    { text: "React Native", effort: "Long game", proof: "How to talk about it: the same tokens, one more platform" },
-  ],
-};
-/** Ticked as the chapter plays: two is enough to send it. */
-export const TICKED = [0, 1];
-
-// Research links come from a web search, never typed by the AI (these are real pages on those sites).
-// The top three, each with its best link (the rest wait behind "+N more"); topics 4–5 fold under "If you have time".
-export const RESEARCH = [
-  { topic: "Design tokens", title: "Design Tokens Format Module", host: "w3.org", more: 2 },
-  { topic: "Token pipeline", title: "Style Dictionary documentation", host: "styledictionary.com", more: 0 },
-  { topic: "Component docs", title: "Storybook: why Storybook?", host: "storybook.js.org", more: 1 },
-];
-export const RESEARCH_LATER = 2;
-
-// The board Rowan's Fernwood card lands on: Rowan's demo seed, in the app's six columns. Rejected and Ghosted start
-// folded into strips (the app's board, Cello 2026-10-27). Lines as the app's card writes them (App.tsx CardWhen).
-export const STATUSES = ["Saved", "Applied", "Interviewing", "Offer", "Rejected", "Ghosted"] as const;
-export type Status = (typeof STATUSES)[number];
-export const FOLDED: Status[] = ["Rejected", "Ghosted"];
-export const BOARD: { role: string; company: string; status: Status; days: number; meta: string }[] = [
-  { role: "Design Engineer — Talent Community", company: "Brisk Analytics", status: "Saved", days: 2, meta: "Design Engineer · Location flexible" },
-  { role: "Design Technologist, Maps Platform", company: "Halcyon Maps", status: "Applied", days: 9, meta: "Design Engineer · Remote (US)" },
-  { role: "Staff Product Designer, Design Systems", company: "Quarry & Pine", status: "Interviewing", days: 3, meta: "Product Designer · Seattle, WA" },
-  { role: "Senior UI Engineer", company: "Cobalt Atlas", status: "Offer", days: 1, meta: "Design Engineer · Oakland, CA" },
-  { role: "Product Design Engineer", company: "Lumen Freight", status: "Ghosted", days: 6, meta: "Design Engineer · San Francisco, CA" },
-];
-/** "Added 2 days ago", "Applied today", "Marked ghosted 6 days ago": the card's line. */
-export function cardWhen(status: Status, days: number) {
-  const w = WORDS.board.when;
-  const verb = status === "Saved" ? w.added : status === "Ghosted" ? w.ghosted : WORDS.statuses[status];
-  return w.line(verb, days <= 0 ? w.today : days === 1 ? w.yesterday : w.daysAgo(days));
-}
-
-/** A follow-up a week from now at 10 AM, as the reminder's line says it ("Wed, Nov 4, 10 AM"; RemindMe.tsx whenLabel). */
-export function inAWeek(now = new Date()) {
-  const at = new Date(now);
-  at.setDate(at.getDate() + 7);
-  at.setHours(10, 0, 0, 0);
-  return `${at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}, ${at.toLocaleTimeString("en-US", { hour: "numeric" })}`;
-}
-
-// The ghost check on Rowan's Fernwood posting (the app's ghostCheck() scores it): up 72 days, reposted once, pay listed,
-// which comes to 44%, "Some cobwebs". Wording from GHOST_CHECK in web/src/voice.ts.
-const DAY = 86_400_000;
-export const GHOST = {
-  job: () => ({ status: "Saved" as const, posting: "Senior Design Engineer, Design Systems · Fernwood Commerce · $165,000–$195,000", info: { pay: "$165,000–$195,000" } as never,
-    dates: { posted: new Date(Date.now() - 72 * DAY).toISOString(), reposted: true } as never }),
-  bands: { low: "Looks alive", mid: "Some cobwebs", high: "Pretty spooky" },
-  chip: { low: "Posting: looks alive", mid: "Posting: some cobwebs", high: "Posting: pretty spooky" },
-  joke: "Ghost to ghost: I see a few cobwebs.",
-  signs: {
-    old: (d: number) => `Up ${d} days`,
-    posted: (d: number) => `Posted ${d} days ago`,
-    fresh: (d: number) => `Posted ${d} days ago`,
-    reposted: () => "Reposted",
-    pay: () => "Pay range listed",
-    noPay: () => "No pay range",
-    noDate: () => "No posting date found",
-  },
-};

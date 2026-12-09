@@ -1,5 +1,5 @@
 // One media element, one current clip. No successor fetch until the current clip ends.
-export const reelClips = [
+const reelClips = [
   { id: 'ghosted', name: 'Ghosted', href: '/projects/ghosted/' },
   { id: 'asheville', name: 'Asheville Dispensary', href: '/projects/asheville-dispensary/' },
   { id: 'vegavengers', name: 'VegAvengers', href: '/projects/vegavengers/' },
