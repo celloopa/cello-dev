@@ -1,0 +1,33 @@
+{
+  "$schema": "https://unpkg.com/knip@6.55.0/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/now-fresh.mjs",
+        "scripts/painted-place-check.mjs",
+        "scripts/painted-place-derivatives.mjs",
+        "scripts/parts-weight.mjs",
+        "scripts/video-fallbacks.mjs"
+      ],
+      "ignore": [
+        "src/hidden-pages/**",
+        "src/components/ColorSchemeGenerator.astro",
+        "src/components/VisualsCard.astro",
+        "src/components/svelte/PrinterToySafetyDatabase.svelte",
+        "src/data/printerToySafety.ts",
+        "docs/agent-kit/**"
+      ],
+      "ignoreDependencies": [
+        "@astrojs/ts-plugin",
+        "prettier",
+        "prettier-plugin-astro",
+        "ultrahtml",
+        "es-module-lexer",
+        "sharp"
+      ],
+      "ignoreBinaries": [
+        "ffmpeg"
+      ]
+    }
+  }
+}

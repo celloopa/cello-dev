@@ -22,7 +22,9 @@
     "sync-projects": "npx tsx scripts/sync-projects.ts",
     "resume:pdf": "node scripts/generate-resume-pdf.mjs",
     "scenes:derive": "node scripts/scene-derivatives.mjs",
-    "vendor:cello-kit": "bash scripts/vendor-cello-kit.sh"
+    "vendor:cello-kit": "bash scripts/vendor-cello-kit.sh",
+    "check:dead": "pnpm dlx knip@6.55.0 --workspace .",
+    "check:clones": "pnpm dlx jscpd@5.4.3 src scripts --ignore 'vendor/**,*.json,*.md,*.mdx' --baseline .jscpd-baseline.json --fail-on-new-clones --fail-on-empty"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
