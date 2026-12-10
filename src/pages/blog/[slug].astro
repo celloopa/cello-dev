@@ -41,14 +41,14 @@ const posts = (await getCollection("blog"))
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 const i = posts.findIndex((p) => p.id === post.id);
 const story = (p: (typeof posts)[number]) => ({
-  href: `/blog/${p.id}`,
+  href: `/blog/${p.id}/`,
   title: p.data.title,
   eyebrow: formatDate(p.data.publishDate),
   description: p.data.description,
 });
 const next = posts.length ? story(posts[i < 0 ? 0 : (i + 1) % posts.length]) : undefined;
 const previous = posts.length ? story(posts[i < 0 ? posts.length - 1 : (i - 1 + posts.length) % posts.length]) : undefined;
-const all = { href: "/blog", label: "All posts" };
+const all = { href: "/blog/", label: "All posts" };
 ---
 
 <SceneLayout

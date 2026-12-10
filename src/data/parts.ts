@@ -31,7 +31,7 @@ export const parts: readonly Part[] = [
     craft: 'The highlight moves while the text stays put, so rejecting a shorter line never shifts the page.',
     shipped: '2026-11-13', changed: '2026-11-20',
     accessibility: 'Keep and Reject work by keyboard. Reduced motion swaps the text immediately, without particles.',
-    caseStudy: '/projects/ghosted',
+    caseStudy: '/projects/ghosted/',
   },
   {
     slug: 'review-dock', source: 'Ghosted', title: 'Review dock',
@@ -39,7 +39,7 @@ export const parts: readonly Part[] = [
     craft: 'Details open above the main row so the decision stays in place. Each section has its own Decline and Undo.',
     shipped: '2026-10-28', changed: '2026-10-28',
     accessibility: 'Focus a highlighted line to read its detail. Screen readers hear each change, and every decision can be undone.',
-    caseStudy: '/projects/ghosted',
+    caseStudy: '/projects/ghosted/',
   },
   {
     slug: 'drop-zone', source: 'Ghosted', title: 'Drop zone',
@@ -47,7 +47,7 @@ export const parts: readonly Part[] = [
     craft: 'The whole area is a button, on touch screens too, and the paper fan stays steady as you drag across it.',
     shipped: '2026-11-07', changed: '2026-11-09',
     accessibility: 'Enter or Space opens the file picker. Nothing uploads here; reduced motion keeps the stack still.',
-    caseStudy: '/projects/ghosted',
+    caseStudy: '/projects/ghosted/',
   },
   {
     slug: 'ai-callout', source: 'Ghosted', title: 'AI callout',
@@ -55,7 +55,7 @@ export const parts: readonly Part[] = [
     craft: 'The callout pins its text and button colours to the yellow surface in both themes. A matching chip marks the version the AI wrote.',
     shipped: '2026-10-21', changed: '2026-10-27',
     accessibility: 'The button works by keyboard. Text and controls keep their contrast in both themes; no motion is needed.',
-    caseStudy: '/projects/ghosted',
+    caseStudy: '/projects/ghosted/',
   },
   {
     slug: 'proposal-card', source: 'Hive', title: 'Proposal card',

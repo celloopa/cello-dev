@@ -24,6 +24,8 @@ const projects = defineCollection({
 		description: z.string(),
 		image: z.string().optional(),
 		ogImage: z.string().optional(), // Static image for social media previews
+		// One product still beside the opening on wide screens (an image already used in the case study)
+		headImage: mediaItem.optional(),
 		url: z.url().optional(),
 		github: z.url().optional(),
 		techStack: z.array(z.string()),

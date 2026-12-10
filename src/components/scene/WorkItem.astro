@@ -25,7 +25,7 @@ interface Props {
 const { title, description, image, url, role, slug, index = 0, place, painting } = Astro.props;
 const isVideo = image?.endsWith(".webm") || image?.endsWith(".mp4");
 const story = projectStories[slug];
-const href = `/projects/${slug}`;
+const href = `/projects/${slug}/`;
 const latest = story?.nowName ? latestFor(story.nowName) : undefined;
 ---
 

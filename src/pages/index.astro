@@ -9,6 +9,7 @@ import WorkItem from "@/components/scene/WorkItem.astro";
 import ArrowLink from "@/components/ui/ArrowLink.astro";
 import Section from "@/components/ui/Section.astro";
 import Panel from "@/components/ui/Panel.astro";
+import Eyebrow from "@/components/ui/Eyebrow.astro";
 import NowLog from "@/components/scene/NowLog.astro";
 import YouTubeFacade from "@/components/media/YouTubeFacade.astro";
 import { basics } from "@cv";
@@ -19,6 +20,7 @@ import { homePlace } from "@/lib/scene/pairing";
 import { projectEyebrow } from "@/lib/project-label";
 
 const hero = homePlace("hero");
+const linkedin = basics.profiles.find(({ network }) => network === "LinkedIn")?.url;
 
 const allProjects = await getCollection("projects");
 const HOME_ORDER = ["ghosted", "asheville-dispensary", "vegavengers"];
@@ -53,21 +55,25 @@ const homeDescription =
       <div class="hero-words">
         <div class="hero-greeting">
           <div class="hero-bubbles">
+            <Eyebrow class="hero-fullname">Marcelo (Cello) Rondon</Eyebrow>
             <h1 class="hero-name" id="hero-name">Hi, I’m Cello.</h1>
+            <p class="hero-role">Design engineer, open to full-time roles.</p>
             <p class="hero-bubble hero-line">{homeDescription}</p>
           </div>
         </div>
         <div class="hero-actions">
-          <Button href="/resume" data-cta="resume-open" data-cta-source="home-hero">Open my résumé</Button>
+          <Button href="/resume/" data-cta="resume-open" data-cta-source="home-hero">Open my résumé</Button>
           <nav class="hero-quiet" aria-label="More">
             <a href={`mailto:${basics.email}`} data-cta="email">Email me</a>
+            {linkedin && <a href={linkedin} data-cta="social-linkedin" data-cta-source="home-hero" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">LinkedIn <span aria-hidden="true">↗</span></a>}
             <a href="#work">See the work <span aria-hidden="true">↓</span></a>
-            <a href="/studio" data-cta="studio-open">Hiring for a project? See the studio</a>
+            <a href="/studio/" data-cta="studio-open">Hiring for a project? See the studio</a>
           </nav>
         </div>
       </div>
       <figure class="hero-reel" data-hero-reel>
         <div class="reel-bezel">
+          <p class="reel-chrome" aria-hidden="true"><span class="reel-dots"></span><span data-reel-label>Ghosted, live tour</span></p>
           <video width="720" height="450" muted playsinline preload="none" aria-hidden="true" data-reel-video></video>
           <noscript><img src="/images/reel/ghosted.webp" width="720" height="450" loading="lazy" alt="" /></noscript>
         </div>
@@ -106,7 +112,7 @@ const homeDescription =
           ))
         }
       </ol>
-      <div class="container view-all-row"><ArrowLink href="/projects" class="view-all">All case studies</ArrowLink></div>
+      <div class="container view-all-row"><ArrowLink href="/projects/" class="view-all">All case studies</ArrowLink></div>
       <Section id="parts" class="parts-strip container" title="Parts" titleId="home-parts-title" intro={homePartsIntro}>
         <div class="home-parts-grid">
           <PartCard part={parts[0]} source="home-parts" compact />
@@ -121,7 +127,7 @@ const homeDescription =
     <PaintedPlace slot="background" {...homePlace("now")} />
     <div class="container chapter-content">
       <NowLog limit={3} newestPerProject />
-      <div class="chapter-link"><ArrowLink href="/now">Everything I’m building</ArrowLink></div>
+      <div class="chapter-link"><ArrowLink href="/now/">Everything I’m building</ArrowLink></div>
     </div>
   </Section>
 
@@ -130,13 +136,13 @@ const homeDescription =
     <div class="container chapter-content">
       {posts.length ? <ol class="writing-list">
         {posts.map(post => <Panel as="li" class="writing-entry">
-          <h3><a href={`/blog/${post.id}`}>{post.data.title}</a></h3>
+          <h3><a href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
           <time datetime={post.data.publishDate.toISOString().slice(0, 10)}>{post.data.publishDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</time>
           <p>{post.data.description}</p>
           {post.data.video && <YouTubeFacade {...post.data.video} />}
         </Panel>)}
       </ol> : <Panel><p>No posts yet. Check back soon!</p></Panel>}
-      <div class="chapter-link"><ArrowLink href="/blog">All writing</ArrowLink></div>
+      <div class="chapter-link"><ArrowLink href="/blog/">All writing</ArrowLink></div>
     </div>
   </Section>
 
@@ -151,9 +157,10 @@ const homeDescription =
       <PaintedPlace slot="background" {...homePlace("contact")} />
       <div class="contact-actions">
         <Button href={`mailto:${basics.email}`} data-cta="email" data-cta-source="home-contact">Email me</Button>
-        <ArrowLink href="/resume" data-cta="resume-open" data-cta-source="home-contact">Open my résumé</ArrowLink>
+        {linkedin && <ArrowLink href={linkedin} variant="external" data-cta="social-linkedin" data-cta-source="home-contact">LinkedIn</ArrowLink>}
+        <ArrowLink href="/resume/" data-cta="resume-open" data-cta-source="home-contact">Open my résumé</ArrowLink>
       </div>
-      <p class="contact-studio"><a class="quiet-link" href="/studio" data-cta="studio-open">Hiring for a project? See the studio</a></p>
+      <p class="contact-studio"><a class="quiet-link" href="/studio/" data-cta="studio-open">Hiring for a project? See the studio</a></p>
   </Section>
   <noscript><p class="container home-fallback"><a href="/about/">About and How I Build →</a></p></noscript>
   <script is:inline>
@@ -182,12 +189,16 @@ const homeDescription =
   :global(html.motion-guide) .hero-quiet a { animation: enter-rise var(--motion-entry) var(--ease-out) both; --enter-distance: var(--space-16); }
   :global(html.motion-guide) .hero-quiet a:nth-child(2) { animation-delay: calc(var(--motion-stagger) * 2); }
   :global(html.motion-guide) .hero-quiet a:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 4); }
+  :global(html.motion-guide) .hero-quiet a:nth-child(4) { animation-delay: calc(var(--motion-stagger) * 6); }
   :global(html.motion-guide-paused) .hero-avatar { animation-play-state: paused; }
   .hero-copy { --bg-sign: var(--text-on-art); --text-sign: var(--text-inverse); position: relative; width: min(100%, 60rem); padding: var(--space-32); background: var(--bg-sign); color: var(--text-sign); border: var(--stroke-frame) solid var(--text-sign); border-radius: var(--space-4); transform: rotate(-1deg); }
   .hero-copy::after { content: ""; position: absolute; z-index: -1; top: 100%; left: 16%; width: var(--space-12); height: var(--space-64); background: var(--accent-ground); border: var(--stroke-control) solid var(--text-sign); box-shadow: 22rem 0 0 var(--accent-ground); }
   .hero-words { min-width: 0; }
   .hero-reel { min-width: 0; margin-inline: 0; margin-bottom: 0; }
   .reel-bezel { position: relative; padding: var(--space-8); border: var(--stroke-frame) solid var(--text-sign); border-radius: var(--space-4); background: var(--accent-ground); box-shadow: var(--stroke-control) var(--stroke-bar) 0 var(--text-sign); }
+  /* a light window bar: the reel is a product screen, not a pop-up on this site (CDEV-177) */
+  .reel-chrome { display: flex; align-items: center; gap: var(--space-12); margin: 0 0 var(--space-8); padding: var(--space-4) var(--space-8); background: var(--bg-sign); border: var(--stroke-control) solid var(--text-sign); color: var(--text-sign); font-size: var(--type-label); line-height: var(--leading-ui); letter-spacing: var(--track-caps); }
+  .reel-dots { flex: none; width: var(--space-8); height: var(--space-8); margin-right: var(--space-24); border-radius: 50%; background: var(--text-sign); box-shadow: var(--space-12) 0 0 var(--text-sign), var(--space-24) 0 0 var(--text-sign); opacity: .5; }
   .reel-bezel video, .reel-bezel img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--bg-plate) center / cover no-repeat; }
   .reel-bezel:has(noscript img) video { display: none; }
   /* the button keeps its own column, so a longer project name never moves it to a new line and the sign keeps one height through every clip (CDEV-145 walk) */
@@ -196,7 +207,9 @@ const homeDescription =
   .reel-caption a:hover, .reel-caption a:focus-visible { text-decoration-thickness: var(--stroke-control); }
   .reel-caption a:active { transform: translateY(var(--stroke-control)); }
   .reel-caption :global(button) { flex: none; }
+  .hero-copy :global(.hero-fullname) { margin-bottom: var(--space-8); }
   .hero-name { margin: 0 0 var(--space-12); font: var(--weight-semibold) var(--type-page-title) / var(--leading-display) var(--font-title); letter-spacing: var(--track-tight); }
+  .hero-role { margin: 0 0 var(--space-12); font: var(--weight-semibold) var(--type-title) / var(--leading-tight) var(--font-title); }
   .hero-line { max-width: 46ch; margin: 0; line-height: var(--leading-read); }
   .hero-actions { display: grid; justify-items: start; gap: var(--space-12); margin-top: var(--space-24); }
   .hero-quiet { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-24); }

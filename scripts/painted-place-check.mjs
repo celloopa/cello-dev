@@ -162,7 +162,7 @@ try {
     const canvases = await page.locator('canvas').count();
     assert(mode === 'normal' ? canvases <= 1 : canvases === 0, 'More than one renderer, or motion on a still path');
     const resume = page.locator('#arrival [data-cta="resume-open"]');
-    assert.equal(await resume.getAttribute('href'),'/resume');
+    assert.equal(await resume.getAttribute('href'),'/resume/');
     assert.equal(await resume.getAttribute('data-cta-source'),'home-hero');
     const rect = await resume.boundingBox();
     assert(rect && rect.y >= 0 && rect.y+rect.height <= height && rect.x >= 0 && rect.x+rect.width <= width,'Résumé outside hero viewport');
@@ -249,7 +249,7 @@ try {
     }
     await page.locator('footer.site-footer').scrollIntoViewIfNeeded();
     await shot(page,'footer',width,mode);
-    assert.equal(await page.locator('footer nav [data-cta="studio-open"]').getAttribute('href'),'/studio');
+    assert.equal(await page.locator('footer nav [data-cta="studio-open"]').getAttribute('href'),'/studio/');
     stage = `studio ${width} ${mode}`;
     await page.goto(`${base}/studio/`,{waitUntil:'networkidle'});
     assert.equal(await page.getByRole('heading',{name:'Hire me for a project',exact:true}).count(),1);
