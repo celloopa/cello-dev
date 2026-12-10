@@ -20,18 +20,18 @@ interface Props {
   all?: { href: string; label: string };
 }
 
-const { context = "", all = { href: "/projects", label: "All work" } } = Astro.props;
+const { context = "", all = { href: "/projects/", label: "All work" } } = Astro.props;
 
 const utilities = [
-  { label: "About", href: "/about" },
-  { label: "Writing", href: "/blog" },
-  { label: "Agent Kit", href: "/agent-kit" },
-  { label: "Resume", href: "/resume" },
+  { label: "About", href: "/about/" },
+  { label: "Writing", href: "/blog/" },
+  { label: "Agent Kit", href: "/agent-kit/" },
+  { label: "Resume", href: "/resume/" },
 ];
 const path = Astro.url.pathname;
 // the current item (aria-current, §7): "page" on the page itself, "true" under it
-const current = (href: string) => {
-  const p = path.replace(/\/$/, "");
+const current = (link: string) => {
+  const p = path.replace(/\/$/, ""), href = link.replace(/\/$/, "");
   return p === href ? "page" : p.startsWith(`${href}/`) ? "true" : undefined;
 };
 ---
@@ -62,7 +62,7 @@ const current = (href: string) => {
       </div>
     </div>
     <ul class="bar-utils">
-      <li class="bar-work"><a class="bar-link" href="/projects" aria-current={current("/projects")}>Work</a></li>
+      <li class="bar-work"><a class="bar-link" href="/projects/" aria-current={current("/projects")}>Work</a></li>
       {
         utilities.map((u) => (
           <li>

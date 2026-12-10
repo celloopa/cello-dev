@@ -44,7 +44,7 @@ export const nowEntries: NowEntry[] = [
     status: "Live and in testing. Sign up on the site for a tester code.",
     links: [
       { href: "https://ghosted.cello.design", label: "Try Ghosted", external: true },
-      { href: "/projects/ghosted", label: "Read the Ghosted case study" },
+      { href: "/projects/ghosted/", label: "Read the Ghosted case study" },
     ],
   },
   {
@@ -56,7 +56,7 @@ export const nowEntries: NowEntry[] = [
       "Pocket Startup is the free, open-source version I’m planning: a kit you copy onto your own computer that sets up a small team of AI helpers, a task list and a page on your phone, and teaches you step by step. It’s for people who have never opened a terminal: you follow plain pages and end with a working setup. When work needs you, it stops on a question with two buttons, and nothing ships without your answer. None of it is built yet.",
     ],
     status: "The agent kit is live. Pocket Startup is planned.",
-    links: [{ href: "/agent-kit", label: "Open the agent kit" }],
+    links: [{ href: "/agent-kit/", label: "Open the agent kit" }],
   },
   {
     id: "crest",

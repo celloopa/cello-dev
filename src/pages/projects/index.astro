@@ -19,7 +19,7 @@ const items = projects
   .filter((project) => project.data.complete)
   .sort((a, b) => a.data.order - b.data.order)
   .map((project) => ({
-    href: `/projects/${project.id}`,
+    href: `/projects/${project.id}/`,
     title: project.data.title,
     eyebrow: projectEyebrow(project.data),
     description: project.data.description,
@@ -46,7 +46,7 @@ const items = projects
       </p>
     </header>
     <SceneSelector items={items} label="Case studies" preview />
-    <p class="index-now"><ArrowLink href="/now">What I’m building now</ArrowLink></p>
+    <p class="index-now"><ArrowLink href="/now/">What I’m building now</ArrowLink></p>
   </div>
 </SceneLayout>
 

@@ -45,7 +45,7 @@ The Mirror Lake banner, reflective thumbnail, and end screen use Scene instances
 
 Export banners and cards as PNG at 1×. YouTube's centered text/logo area is approximately 1544 × 422 on the 2560 × 1440 master; the guide is hidden from exports. Check the platform's upload preview before publishing. Keep the YouTube banner under 6 MB, watermark under 1 MB, and LinkedIn banner under 8 MB.
 
-The default website card is `public/images/social/cello-homepage-2026-10.png`. Both site layouts read its versioned path, dimensions, and alt text from `src/data/social.ts`. Explicit project/article covers retain priority. Platforms may retain old previews until they recrawl the deployed page.
+The default website card is `public/images/social/cello-homepage-2026-12.png`. Both site layouts read its versioned path, dimensions, and alt text from `src/data/social.ts`. Explicit project/article covers retain priority. Platforms may retain old previews until they recrawl the deployed page.
 
 Specs: [LinkedIn cover images](https://www.linkedin.com/help/linkedin/answer/a568217), [YouTube channel branding](https://support.google.com/youtube/answer/10456525?hl=en).
 

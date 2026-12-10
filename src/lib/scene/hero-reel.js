@@ -1,11 +1,11 @@
 // One media element, one current clip. No successor fetch until the current clip ends.
 const reelClips = [
-  { id: 'ghosted', name: 'Ghosted', href: '/projects/ghosted/' },
+  { id: 'ghosted', name: 'Ghosted', href: '/projects/ghosted/', screen: 'Ghosted, live tour' },
   { id: 'asheville', name: 'Asheville Dispensary', href: '/projects/asheville-dispensary/' },
   { id: 'vegavengers', name: 'VegAvengers', href: '/projects/vegavengers/' },
 ];
 
-export function startHeroReel({ video, button, link, reduce, doc = document, observe = callback => new IntersectionObserver(callback) }) {
+export function startHeroReel({ video, button, link, label: screenLabel, reduce, doc = document, observe = callback => new IntersectionObserver(callback) }) {
   let index = 0, visible = false, ready = false, loaded = false;
   let wanted = !reduce.matches && navigator.connection?.saveData !== true;
   let format = video.canPlayType('video/webm; codecs="vp9"') ? 'webm' : 'mp4';
@@ -21,6 +21,7 @@ export function startHeroReel({ video, button, link, reduce, doc = document, obs
     video.style.backgroundImage = `url(${video.poster})`;
     link.textContent = `${clip.name} · Case study →`;
     link.href = clip.href;
+    if (screenLabel) screenLabel.textContent = clip.screen ?? clip.name;
   };
   const sync = () => {
     if (!wanted || !ready || !visible || doc.hidden) { video.pause(); return; }
@@ -94,7 +95,7 @@ export function queueHeroReel() {
     // Defer all art/media until after the painted hero and its fonts have painted.
     if (document.hidden) { document.addEventListener('visibilitychange', boot, { once: true }); return; }
     guideSource();
-    startHeroReel({ video: reel.querySelector('video'), button: reel.querySelector('button'), link: reel.querySelector('a'), reduce });
+    startHeroReel({ video: reel.querySelector('video'), button: reel.querySelector('button'), link: reel.querySelector('a'), label: reel.querySelector('[data-reel-label]'), reduce });
   };
   const hero = document.querySelector('[data-eager] .painted-poster img');
   Promise.all([hero?.decode().catch(() => {}), document.fonts.ready]).then(() =>

@@ -6,7 +6,7 @@
     "email": "cello@cello.design",
     "phone": "",
     "url": "https://cello.design",
-    "summary": "Product designer and design engineer focused on design systems and human-centered AI tools. I build and run what I design: deterministic code does everything it can, the model gets the smallest trustworthy job, and human approval sits where the consequences are. Recent work includes an AI video pipeline for Asheville Dispensary that replaced 3–5 hours of manual work a week, Ghosted, my AI resume-tailoring product used by 30+ users, and a Payload CMS that two non-technical editors run every day.",
+    "summary": "Product designer and design engineer focused on design systems and human-centered AI tools. I build and run what I design: deterministic code does everything it can, the model gets the smallest trustworthy job, and human approval sits where the consequences are. Recent work includes an AI video pipeline for Asheville Dispensary, where a weekly product story that took seven tools and a few hours now arrives as a draft for review; Ghosted, my AI resume-tailoring product, which 38 people have tested since October 8, 2026 and 15 used in the last month (as of December 4, 2026); and a Payload CMS that two non-technical editors run every day.",
     "location": {
       "address": "",
       "postalCode": "",
@@ -45,7 +45,7 @@
         "The Green Phial: redesigned and maintained the WordPress storefront, translating brand direction into responsive, accessible front-end implementation with improved performance and SEO.",
         "Accessibility consulting: improved WCAG 2.1 compliance for multiple organizations, including River Phoenix Center for Peacebuilding, covering screen-reader behavior, keyboard navigation, and performance.",
         "Legal Impact for Chickens: built secure internal tooling for data-management workflows, handling confidential materials with discretion.",
-        "Ghosted (my product, since January 2026): designed and run an AI resume-tailoring product used by 30+ users, with their feedback shaping each release."
+        "Ghosted (my product, since January 2026): designed and run an AI resume-tailoring product that 38 people have tested since October 8, 2026, and 15 used in the last month (as of December 4, 2026), with their feedback shaping each release."
       ]
     },
     {
@@ -57,7 +57,7 @@
       "summary": "Client engagement through Cello.Design · Asheville, NC (Remote)",
       "highlights": [
         "Lead product and brand design for three brands (Asheville Dispensary, Plantbar, Nightshade) across web, print and packaging, anchored by a shared Figma design system.",
-        "Built an automated product-to-social video pipeline that replaced 3–5 hours a week of manual design and editing: when a new flower drop is announced in Slack, an AI agent pulls each product's data, generates branded cards and vertical story videos, files them in Asana and queues them for social approval, with duplicate protection, quiet hours and a go-live check so nothing posts early.",
+        "Built an automated product-to-social video pipeline for the weekly flower-drop story, which took seven tools and a few hours of manual design and editing and since October 8, 2026 arrives as a draft for review: when a new flower drop is announced in Slack, an AI agent pulls each product's data, generates branded cards and vertical story videos, files them in Asana and queues them for social approval, with duplicate protection, quiet hours and a go-live check so nothing posts early.",
         "Cut an idle day's running cost from about $12 to $0.30: a script checks for new drops before any model starts, and a stronger model runs only when there's work, measured with a per-run usage report.",
         "Extending the approach across our design system: print coordination with separate artwork, cost and release approvals is in testing; template-driven presentations and packaging compliance checks are planned.",
         "Designed and built an internal asset-management tool in React, TypeScript and Tailwind CSS that gives marketing and operations one place to find, manage and preserve brand assets.",
@@ -264,7 +264,7 @@
   "projects": [
     {
       "name": "Ghosted",
-      "description": "My AI resume-tailoring product, used by 30+ users: a live resume you edit by chatting, where every AI change is a proposal you keep or reject.",
+      "description": "My AI resume-tailoring product, tested by 38 people since October 8, 2026, 15 of them in the last month (as of December 4, 2026): a live resume you edit by chatting, where every AI change is a proposal you keep or reject.",
       "highlights": [
         "Designed a live React + Typst resume canvas where every AI edit lands as a highlighted, versioned proposal the person keeps, rejects, or fixes by clicking the line.",
         "Designed Fit and Research from three prototypes tested on a real job: a one-line read, proof-first checklists, and research links that come only from real searches, never typed by the AI.",

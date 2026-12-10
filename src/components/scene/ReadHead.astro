@@ -20,14 +20,17 @@ interface Props {
   maxTags?: number;
   tagsLabel?: string;
   cover?: { src: string; alt: string };
+  /** One product still beside the opening, on wide screens only (case studies). */
+  still?: { src: string; alt: string };
 }
 
-const { eyebrow, eyebrowKind = "role", title, lede, tags = [], maxTags = tags.length, tagsLabel = "Tags", cover } = Astro.props;
+const { eyebrow, eyebrowKind = "role", title, lede, tags = [], maxTags = tags.length, tagsLabel = "Tags", cover, still } = Astro.props;
 const isVideo = (src: string) => src.endsWith(".webm") || src.endsWith(".mp4");
 const coverDims = cover && !isVideo(cover.src) ? getPublicImageSize(cover.src) : undefined;
+const stillDims = still ? getPublicImageSize(still.src) : undefined;
 ---
 
-<header class="read-head container">
+<header class:list={["read-head container", { "read-head--still": still }]}>
   <Tag as="p" variant={eyebrowKind} class="read-eyebrow">{eyebrow}</Tag>
   <h1 class="read-title">{title}</h1>
   <p class="read-lede">{lede}</p>
@@ -42,6 +45,7 @@ const coverDims = cover && !isVideo(cover.src) ? getPublicImageSize(cover.src) :
     )
   }
   <slot />
+  {still && <img src={still.src} alt={still.alt} width={stillDims?.width} height={stillDims?.height} class="read-still" loading="lazy" decoding="async" />}
 </header>
 <slot name="overview" />
 {
@@ -96,6 +100,36 @@ const coverDims = cover && !isVideo(cover.src) ? getPublicImageSize(cover.src) :
 
   .read-cover {
     margin-bottom: var(--space-48);
+  }
+
+  /* the still fills the right half of the first screen; under 1100px the text keeps the width
+     and the cover further down carries the product (CDEV-177) */
+  .read-still {
+    display: none;
+  }
+
+  @media (width >= 1100px) {
+    .read-head--still {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: var(--space-fluid-32-96);
+      align-items: start;
+      justify-items: start;
+    }
+
+    .read-head--still > :global(*) {
+      grid-column: 1;
+    }
+
+    .read-head--still > .read-still {
+      display: block;
+      grid-column: 2;
+      grid-row: 1 / span 6;
+      align-self: center;
+      width: 100%;
+      height: auto;
+      border: var(--stroke-bar) solid var(--border-strong);
+    }
   }
 
   .read-cover :global(.read-cover-media) {

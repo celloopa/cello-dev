@@ -36,21 +36,21 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { Content, headings } = await render(project);
 const sectionLinks = headings.filter((h) => h.depth === 2);
-const { title, description, image, ogImage, url, github, summary, media } = project.data;
+const { title, description, image, ogImage, headImage, url, github, summary, media } = project.data;
 
 const allProjects = (await getCollection("projects"))
   .filter((item) => item.data.complete)
   .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 const i = allProjects.findIndex((item) => item.id === project.id);
 const story = (p: (typeof allProjects)[number]) => ({
-  href: `/projects/${p.id}`,
+  href: `/projects/${p.id}/`,
   title: p.data.title,
   eyebrow: projectEyebrow(p.data),
   description: p.data.description,
 });
 const next = story(allProjects[(i + 1) % allProjects.length]);
 const previous = story(allProjects[(i - 1 + allProjects.length) % allProjects.length]);
-const all = { href: "/projects", label: "All work" };
+const all = { href: "/projects/", label: "All work" };
 ---
 
 <SceneLayout
@@ -67,6 +67,7 @@ const all = { href: "/projects", label: "All work" };
       title={title}
       lede={description}
       cover={image ? { src: image, alt: title } : undefined}
+      still={headImage ? { src: headImage.src, alt: headImage.alt ?? title } : undefined}
     >
       <CaseBrief slot="overview" slug={project.id} ownership={summary?.find(item => item.label === "Role")?.value} />
       {
@@ -132,7 +133,7 @@ const all = { href: "/projects", label: "All work" };
 
       {summary && <details class="read-details"><summary>Project details and tools</summary><CaseMeta items={summary} /></details>}
 
-      <WorkWithMe variant="short" source={`case-${project.id}`} extra={{ href: "/resume", label: "Open my résumé" }} />
+      <WorkWithMe variant="short" source={`case-${project.id}`} extra={{ href: "/resume/", label: "Open my résumé" }} />
 
       <StoryEnd next={next} previous={previous} all={all} />
     </div>

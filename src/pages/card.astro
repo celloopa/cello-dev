@@ -145,13 +145,13 @@ const PLACE = homeScene(); // Mirror Lake, as home
                 {p.role}
               </Eyebrow>
               <h3 class="panel-title" id={`panel-${p.slug}`}>
-                <a href={`/projects/${p.slug}`}>
+                <a href={`/projects/${p.slug}/`}>
                   {p.title} <span class="panel-arrow" aria-hidden="true">→</span>
                 </a>
               </h3>
               <p class="panel-line">{p.line}</p>
             </div>
-            <a class="panel-artifact" href={`/projects/${p.slug}`} tabindex="-1" aria-hidden="true">
+            <a class="panel-artifact" href={`/projects/${p.slug}/`} tabindex="-1" aria-hidden="true">
               <img data-src={p.artifact} alt="" width="960" height="600" decoding="async" />
             </a>
           </div>
@@ -168,7 +168,7 @@ const PLACE = homeScene(); // Mirror Lake, as home
           engineering. That range lets me translate creative intent into product rules, prototype
           behavior, make constraints legible, and speak the language of the team shipping it.
         </p>
-        <ArrowLink href="/about">About and How I Build</ArrowLink>
+        <ArrowLink href="/about/">About and How I Build</ArrowLink>
         <ul class="card-links" aria-label="Contact links">
           <li>
             <a class="card-link" href={`mailto:${email}`}>
@@ -208,7 +208,7 @@ const PLACE = homeScene(); // Mirror Lake, as home
           }
         </ul>
         <div class="card-more">
-          <ArrowLink href="/resume">View Resume</ArrowLink>
+          <ArrowLink href="/resume/">View Resume</ArrowLink>
           <ArrowLink href={url} variant="external">Visit Portfolio · {siteHost}</ArrowLink>
         </div>
       </div>

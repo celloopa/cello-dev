@@ -35,10 +35,10 @@
       title: "NAVIGATION",
       shortcuts: [
         { key: "h", label: "Home", action: () => navigate("/") },
-        { key: "c", label: "Case Studies", action: () => navigate("/projects") },
-        { key: "a", label: "About", action: () => navigate("/about") },
-        { key: "r", label: "Resume", action: () => navigate("/resume") },
-        { key: "w", label: "Writing", action: () => navigate("/blog") },
+        { key: "c", label: "Case Studies", action: () => navigate("/projects/") },
+        { key: "a", label: "About", action: () => navigate("/about/") },
+        { key: "r", label: "Resume", action: () => navigate("/resume/") },
+        { key: "w", label: "Writing", action: () => navigate("/blog/") },
       ],
     },
     {
