@@ -15,11 +15,13 @@ import { loadPieces } from "@/lib/explorations";
 
 const pieces = await loadPieces();
 const pad = (n: number) => String(n).padStart(2, "0");
-const kinds = ["all", "video", "code", "image"].map((kind) => ({
-  kind,
-  label: kind[0].toUpperCase() + kind.slice(1),
-  count: kind === "all" ? pieces.length : pieces.filter((p) => p.kind === kind).length,
-}));
+const kinds = ["all", "video", "code", "image"]
+  .map((kind) => ({
+    kind,
+    label: kind[0].toUpperCase() + kind.slice(1),
+    count: kind === "all" ? pieces.length : pieces.filter((p) => p.kind === kind).length,
+  }))
+  .filter((k) => k.count > 0);
 const first = pieces[0];
 // The first row of frames is in the first view everywhere; later posters wait until scrolled to.
 const EAGER_FRAMES = 3;
@@ -28,7 +30,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
 
 <SceneLayout
   title="Explorations - Cello"
-  description="Small things Cello made to see how they feel: screen clips, code and painted places."
+  description="Small things Cello made to see how they feel: screen clips and painted places."
   canonicalPath="/explorations"
   place={homeScene()}
   focus
@@ -36,7 +38,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   <div class="xp container">
     <header class="xp-head">
       <h1 class="xp-title">Explorations</h1>
-      <p class="xp-lede">Small things I made to see how they feel: clips, code and paintings. Pick a frame to put it on the stage, and open the stage to see it big.</p>
+      <p class="xp-lede">Small things I made to see how they feel: screen clips and paintings.</p>
       <div class="xp-filters" role="group" aria-label="Show">
         {kinds.map((k, i) => <Button variant="secondary" size="sm" data-kind={k.kind} aria-pressed={i === 0 ? "true" : "false"}>{`${k.label} ${k.count}`}</Button>)}
       </div>
@@ -44,11 +46,11 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
 
     <div class="xp-split">
       <div class="xp-stagecol">
-        <button type="button" class="xp-stage lock" aria-label={`Open ${first.title} big`} aria-haspopup="dialog">
+        <div class="xp-stage lock">
           <img class="media" src={first.poster} alt="" decoding="async" fetchpriority="high" />
           <span class="xp-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span class="tab">Open big</span>
-        </button>
+          <button type="button" class="tab xp-open" aria-haspopup="dialog" aria-label={`Open big: ${first.title}`}>Open big</button>
+        </div>
         <div class="xp-progress" aria-hidden="true"><i></i></div>
         <div class="xp-cap" aria-live="polite">
           <div class="big num" style="--j:0">01</div>
@@ -69,7 +71,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
         {
           pieces.map((p, i) => (
             <li class:list={["xp-frame", { lifted: i === 0 }]} data-kind={p.kind} data-i={i}>
-              <button type="button" class="xp-shot wipe" style={`--i:${i}`} data-i={i} data-n={pad(i + 1)} aria-label={`Show ${p.title} on the stage`} aria-describedby={`xp-t-${i}`}>
+              <button type="button" class="xp-shot wipe" style={`--i:${i}`} data-i={i} data-n={pad(i + 1)} aria-label={`Show ${p.title} on the stage`} aria-describedby={`xp-t-${i}`} disabled={i === 0}>
                 <img class="media" src={p.poster} alt="" loading={i < EAGER_FRAMES ? undefined : "lazy"} decoding="async" />
                 {p.sources.length > 0 && (
                   <video class="media" muted loop playsinline preload="none" aria-hidden="true">
@@ -96,11 +98,11 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
             <Button variant="secondary" size="sm" data-bstep="-1">← Prev</Button>
             <Button variant="secondary" size="sm" data-bstep="1">Next →</Button>
           </div>
-        </div>
-        <div class="xp-rail" role="group" aria-label="All pieces">
-          {pieces.map((p, i) => (
-            <button type="button" data-i={i} aria-label={`${pad(i + 1)} ${p.title}`}><img src={p.poster} alt="" loading="lazy" decoding="async" /></button>
-          ))}
+          <div class="xp-rail" role="group" aria-label="All pieces">
+            {pieces.map((p, i) => (
+              <button type="button" data-i={i} aria-label={`${pad(i + 1)} ${p.title}`}><img src={p.poster} alt="" loading="lazy" decoding="async" /></button>
+            ))}
+          </div>
         </div>
       </div>
     </dialog>
@@ -119,7 +121,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   const pad = (n: number) => String(n).padStart(2, "0");
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-  const frames = $(".xp-frames"), stage = $<HTMLButtonElement>(".xp-stage"), cap = $(".xp-cap"), bar = $(".xp-progress i"), col = $(".xp-stagecol");
+  const frames = $(".xp-frames"), stage = $(".xp-stage"), openBtn = $<HTMLButtonElement>(".xp-open"), cap = $(".xp-cap"), bar = $(".xp-progress i"), col = $(".xp-stagecol");
   const dlg = $<HTMLDialogElement>(".xp-loupe"), big = $(".xp-big"), lcap = $(".xp-lcap"), rail = $(".xp-rail");
   const reelBtn = $("[data-reel]"), replayBtn = $("[data-replay]");
   bar.style.setProperty("--xp-reel", `${REEL}ms`);
@@ -169,21 +171,43 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     const p = PIECES[i];
     stage.querySelectorAll(".media").forEach((m) => m.remove());
     stage.insertAdjacentHTML("afterbegin", media(p, reduce));
-    stage.setAttribute("aria-label", `Open ${p.title} big`);
+    openBtn.setAttribute("aria-label", `Open big: ${p.title}`);
     stage.removeAttribute("data-live");
     cap.innerHTML = `<div class="big num" style="--j:0">${pad(i + 1)}</div><div class="label" style="--j:1">${label(i)}</div>
       <h2 style="--j:2">${esc(p.title)}</h2><p class="note" style="--j:3">${esc(p.note)}</p>`;
     replayBtn.hidden = reduce || !p.sources.length;
-    all.forEach((s) => s.classList.toggle("lifted", +s.dataset.i! === i));
+    markLifted();
     if (share) history.replaceState(null, "", `#${p.slug}`);
     if (stageSeen || reel) stagePlay();
   }
 
-  // Same-document view transition, or an instant change when motion is reduced or the API is missing.
+  // The staged piece's frame stays as an empty, disabled placeholder, unless it is the only frame shown.
+  function markLifted() {
+    const solo = visible().length < 2;
+    all.forEach((s) => {
+      const on = +s.dataset.i! === cur && !solo;
+      s.classList.toggle("lifted", on);
+      s.querySelector<HTMLButtonElement>(".xp-shot")!.disabled = +s.dataset.i! === cur;
+    });
+  }
+  // The last frame widens to fill its row, so no frame sits alone.
+  function balance() {
+    const cols = getComputedStyle(frames).gridTemplateColumns.split(" ").length;
+    const vis = all.filter((s) => !s.hidden), rem = vis.length % cols;
+    all.forEach((s) => s.style.removeProperty("--span"));
+    if (rem && vis.length > cols) vis[vis.length - 1].style.setProperty("--span", String(cols - rem + 1));
+  }
+
+  // Same-document view transition, or an instant change when motion is reduced, the API is missing
+  // or the viewport is still resizing (a phone's toolbar); an aborted transition still applies the change.
+  let resizedAt = 0;
+  addEventListener("resize", () => (resizedAt = performance.now()));
   const vt = (update: () => void, cls?: string | null) => {
-    if (reduce || !document.startViewTransition) { update(); return Promise.resolve(); }
+    if (reduce || !document.startViewTransition || performance.now() - resizedAt < 500) { update(); return Promise.resolve(); }
     if (cls) root.classList.add(cls);
-    return document.startViewTransition(update).finished.finally(() => cls && root.classList.remove(cls));
+    const t = document.startViewTransition(update);
+    t.ready.catch(() => {});
+    return t.finished.catch(() => {}).finally(() => cls && root.classList.remove(cls));
   };
   const vtName = (el: HTMLElement, name: string) => (el.style.viewTransitionName = name);
 
@@ -191,11 +215,13 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   function lift(i: number) {
     if (i === cur || i === undefined) return;
     const prev = cur, out = all[prev].querySelector<HTMLElement>(".xp-shot")!, inn = all[i].querySelector<HTMLElement>(".xp-shot")!;
+    const hadFocus = document.activeElement === inn;
     stage.classList.remove("lock");
     vtName(inn, `xp${i}`); vtName(stage, `xp${prev}`); vtName(cap, "xp-cap");
     vt(() => {
       vtName(inn, ""); vtName(out, `xp${prev}`); vtName(stage, `xp${i}`);
       cur = i; fill(i); stage.classList.add("lock");
+      if (hadFocus) openBtn.focus({ preventScroll: true });
     }).then(() => { vtName(out, ""); vtName(stage, ""); vtName(cap, ""); });
     if (reel) runReel();
   }
@@ -240,7 +266,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     vtName(big, "xp-big");
     // The stage takes whatever piece you stepped to in the big view.
     vt(() => { vtName(big, ""); vtName(stage, "xp-big"); dlg.close(); fill(cur); }, "xp-closing")
-      .then(() => { vtName(stage, ""); stage.focus({ preventScroll: true }); if (dlg.dataset.reel) setReel(true); });
+      .then(() => { vtName(stage, ""); openBtn.focus({ preventScroll: true }); if (dlg.dataset.reel) setReel(true); });
   }
   function stepBig(d: number, to?: number) {
     const j = to ?? next(d);
@@ -249,7 +275,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   }
 
   frames.addEventListener("click", (e) => { const s = (e.target as Element).closest<HTMLElement>(".xp-shot"); if (s) lift(+s.dataset.i!); });
-  stage.addEventListener("click", openBig);
+  stage.addEventListener("click", (e) => { if (!(e.target as Element).closest("video[controls]")) openBig(); });
   stage.addEventListener("pointerenter", () => { if (!stage.hasAttribute("data-live") && !phone.matches) stagePlay(); });
   col.addEventListener("click", (e) => {
     const t = e.target as Element, s = t.closest<HTMLElement>("[data-step]");
@@ -260,6 +286,11 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   dlg.addEventListener("click", (e) => {
     const t = e.target as Element;
     if (t.closest("[data-close]")) closeBig();
+    // A click on the dimmed page around the big view closes it, like Esc.
+    if (t === dlg) {
+      const b = dlg.getBoundingClientRect();
+      if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) closeBig();
+    }
     const s = t.closest<HTMLElement>("[data-bstep]"); if (s) stepBig(+s.dataset.bstep!);
   });
   rail.addEventListener("click", (e) => { const b = (e.target as Element).closest<HTMLElement>("button"); if (b && +b.dataset.i! !== cur) stepBig(+b.dataset.i! > cur ? 1 : -1, +b.dataset.i!); });
@@ -278,7 +309,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     if (dlg.open || e.altKey || e.metaKey || e.ctrlKey) return;
     const t = e.target as Element, s = t.closest?.(".xp-shot");
     if (s) {
-      const list = [...frames.querySelectorAll<HTMLElement>(".xp-frame:not([hidden]) .xp-shot")], k = list.indexOf(s as HTMLElement);
+      const list = [...frames.querySelectorAll<HTMLElement>(".xp-frame:not([hidden]) .xp-shot:not(:disabled)")], k = list.indexOf(s as HTMLElement);
       const cols = getComputedStyle(frames).gridTemplateColumns.split(" ").length;
       const to = ({ ArrowRight: k + 1, ArrowLeft: k - 1, ArrowDown: k + cols, ArrowUp: k - cols } as Record<string, number>)[e.key];
       if (to !== undefined && list[to]) { e.preventDefault(); list[to].focus(); }
@@ -297,8 +328,9 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     all.forEach((s, i) => vtName(s, `xp-f${i}`));
     vt(() => all.forEach((el) => (el.hidden = k !== "all" && el.dataset.kind !== k))).then(() => {
       all.forEach((s) => vtName(s, ""));
+      balance();
       if (all[cur].hidden) lift(visible()[0]);
-      else cap.querySelector(".label")!.innerHTML = label(cur);
+      else { markLifted(); cap.querySelector(".label")!.innerHTML = label(cur); }
     });
   });
 
@@ -308,32 +340,42 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   cur = Math.max(fromHash(), 0);
   fill(cur, false);
   addEventListener("hashchange", () => { const i = fromHash(); if (i >= 0) lift(i); });
+  balance();
+  phone.addEventListener("change", balance);
+  // Phone: once the page title scrolls away, the stuck stage shrinks so more frames show.
+  new IntersectionObserver(([e]) => col.classList.toggle("stuck", !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "-64px 0px 0px 0px" }).observe($(".xp-head"));
 </script>
 
 <style is:global>
   .xp {
     --frame-shadow: var(--space-12);
-    padding-block: var(--space-32) var(--space-96);
+    padding-block: var(--space-24) var(--space-96);
   }
   .xp .xp-title {
-    margin: 0 0 var(--space-16);
+    margin: 0 0 var(--space-8);
     color: var(--text-accent);
-    font: var(--weight-bold) var(--type-page-title) / var(--leading-tight) var(--font-title);
+    /* Never wider than a phone: the vw cap keeps "EXPLORATIONS" on one line at any text size. */
+    font: var(--weight-bold) min(var(--type-page-title), 9vw) / var(--leading-tight) var(--font-title);
+    overflow-wrap: anywhere;
     letter-spacing: var(--track-caps);
     text-transform: uppercase;
   }
-  .xp .xp-lede { max-width: var(--layout-measure); margin: 0; font-size: var(--type-body-lg); line-height: var(--leading-read); }
-  .xp-filters { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-24); }
+  /* Wide screens: the bar's page links stack in the top-right corner over the plate; the header keeps clear of them at any text size. */
+  @media (width >= 900px) { .xp-head { --xp-nav-clear: max(0px, var(--space-64) * 2 + var(--space-32) - var(--layout-frame-gutter)); padding-right: var(--xp-nav-clear); } }
+  .xp .xp-lede { max-width: none; margin: 0; font-size: var(--type-body-lg); line-height: var(--leading-read); }
+  .xp-filters { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-16); }
   .xp-filters .button[aria-pressed="true"] { color: var(--action-primary); border-color: var(--action-primary); }
   .xp .num { font-variant-numeric: tabular-nums; }
   .xp kbd { font: inherit; padding: 0 var(--space-4); border: var(--stroke-rule) solid var(--text-muted); }
 
-  .xp-split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-fluid-32-96); margin-top: var(--space-32); padding-top: var(--space-32); border-top: var(--stroke-rule) solid var(--text-muted); align-items: start; }
+  .xp-split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-fluid-32-96); margin-top: var(--space-40); padding-top: var(--space-24); border-top: var(--stroke-rule) solid var(--text-muted); align-items: start; }
   .xp-stagecol { position: sticky; top: var(--space-96); }
 
   /* A frame: square, 3px, the earth block shadow. */
-  .xp-shot, .xp-stage { position: relative; display: block; width: 100%; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; background: var(--bg-muted); border: var(--stroke-frame) solid var(--text-primary); box-shadow: var(--frame-shadow) var(--frame-shadow) 0 var(--accent-ground); }
-  .xp-stage { aspect-ratio: 16 / 10; cursor: zoom-in; }
+  .xp-shot, .xp-stage { position: relative; display: block; width: 100%; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; overflow-wrap: anywhere; background: var(--bg-muted); border: var(--stroke-frame) solid var(--text-primary); box-shadow: var(--frame-shadow) var(--frame-shadow) 0 var(--accent-ground); }
+  /* The stage is sized so its caption and controls fit in the first view. */
+  .xp-stage { width: min(100%, max(20rem, calc((100svh - 35rem) * 1.6))); aspect-ratio: 16 / 10; cursor: zoom-in; }
+  .xp-open { border: 0; cursor: pointer; }
   .xp-shot { aspect-ratio: 4 / 3; overflow: hidden; transition: transform var(--motion-ui) var(--ease-out), box-shadow var(--motion-ui) var(--ease-out), border-color var(--motion-ui) var(--ease-out); }
   .xp .media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .xp-shot img.media { transition: transform calc(var(--motion-entry) * 10) linear; }
@@ -342,9 +384,10 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp-shot:hover, .xp-shot:focus-visible { transform: translate(calc(var(--space-4) * -1), calc(var(--space-4) * -1)); box-shadow: var(--space-16) var(--space-16) 0 var(--accent-ground); border-color: var(--action-primary); }
   .xp-shot:hover img.media, .xp-shot:focus-visible img.media { transform: scale(1.06); }
   /* The action tab slides in from the frame's corner on hover or focus. Text, no icon. */
-  .xp .tab { position: absolute; right: 0; bottom: 0; z-index: 1; padding: var(--space-4) var(--space-8); font: var(--weight-bold) var(--type-label) / var(--leading-ui) var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--text-inverse); background: var(--action-primary); transform: translateY(100%); transition: transform var(--motion-ui) var(--ease-out); }
+  .xp .tab { position: absolute; right: 0; bottom: 0; z-index: 1; max-width: 100%; padding: var(--space-4) var(--space-8); font: var(--weight-bold) var(--type-label) / var(--leading-ui) var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--text-inverse); background: var(--action-primary); transform: translateY(100%); transition: transform var(--motion-ui) var(--ease-out); }
   .xp-shot .tab { transform: translateY(110%); }
-  .xp-shot:hover .tab, .xp-shot:focus-visible .tab, .xp-stage:hover .tab, .xp-stage:focus-visible .tab { transform: none; }
+  .xp-shot:hover .tab, .xp-shot:focus-visible .tab { transform: none; }
+  .xp-shot:disabled { cursor: default; }
 
   /* Entrance: frames assemble by wiping up from their sill, 60ms apart. Text is in the HTML from the start. */
   .xp .wipe { animation: xp-wipe var(--motion-entry) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--motion-stagger)); }
@@ -363,22 +406,25 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp-progress i { display: block; height: 100%; transform: scaleX(0); transform-origin: left; background: var(--action-primary); }
   .xp-progress i.run { animation: enter-wipe var(--xp-reel) linear forwards; }
 
-  .xp-cap { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4) var(--space-24); margin-top: var(--space-16); }
+  .xp-cap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4) var(--space-24); margin-top: var(--space-16); }
   .xp .big { font: var(--weight-bold) var(--type-display-scene) / var(--leading-display) var(--font-title); color: var(--text-accent); }
   .xp-cap .big { grid-row: span 3; }
   .xp .label b { color: var(--text-accent); text-transform: capitalize; }
+  .xp-cap > *, .xp-lcap > *, .xp-frame .t { overflow-wrap: anywhere; }
   .xp-cap h2, .xp-lcap h2 { margin: 0; font: var(--weight-bold) var(--type-heading) / var(--leading-heading) var(--font-mono); }
   .xp-cap .note, .xp-lcap .note { margin: 0; max-width: var(--layout-measure-narrow); font-size: var(--type-body); line-height: var(--leading-read); }
   /* Words wait for the frame to land. */
   .xp-cap > * { --enter-distance: var(--space-8); animation: enter-rise var(--motion-entry) var(--ease-out) both; animation-delay: calc(var(--motion-entry) * 0.5 + var(--j, 0) * var(--motion-stagger)); }
-  .xp-ctlrow { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-24); align-items: center; }
+  .xp-ctlrow { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-16); align-items: center; }
   .xp-ctlrow .button[hidden] { display: none; }
   .xp-keys { color: var(--text-muted); font-size: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
 
   .xp-frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-24) var(--space-16); margin: 0; padding: 0; list-style: none; }
   .xp-frame[hidden] { display: none; }
-  .xp-frame .xp-shot { --frame-shadow: var(--space-8); border-width: var(--stroke-control); }
-  .xp-frame .label { display: flex; justify-content: space-between; margin-top: var(--space-12); font-size: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
+  /* --span: the last frame widens to fill its row (set by the script). */
+  .xp-frame { grid-column: span var(--span, 1); }
+  .xp-frame .xp-shot { --frame-shadow: var(--space-8); border-width: var(--stroke-control); aspect-ratio: calc(4 * var(--span, 1)) / 3; }
+  .xp-frame .label { display: flex; flex-wrap: wrap; gap: 0 var(--space-8); justify-content: space-between; margin-top: var(--space-12); font-size: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
   .xp-frame .label b { color: var(--text-accent); }
   .xp-frame .t { margin-top: var(--space-4); font: var(--weight-bold) var(--type-small) / var(--leading-title) var(--font-mono); }
   /* The empty frame keeps the staged piece's number. */
@@ -388,15 +434,16 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp-frame.lifted .xp-shot::before { opacity: 1; }
 
   /* The big view over the dimmed page. */
-  .xp-loupe { width: min(100% - 2 * var(--layout-frame-gutter), var(--layout-frame)); max-width: none; max-height: none; height: min(100dvh - var(--space-48), 56rem); padding: var(--space-fluid-24-48); margin: auto; color: var(--text-primary); background: var(--bg-canvas); border: var(--stroke-frame) solid var(--text-primary); overflow: hidden; }
+  .xp-loupe { width: min(100% - 2 * var(--layout-frame-gutter), var(--layout-frame)); max-width: none; max-height: calc(100dvh - var(--space-48)); padding: var(--space-fluid-24-48); margin: auto; color: var(--text-primary); background: var(--bg-canvas); border: var(--stroke-frame) solid var(--text-primary); overflow: auto; }
   .xp-loupe::backdrop { background: var(--scrim); }
-  .xp-loupe-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-fluid-24-48); height: 100%; }
-  .xp-big { position: relative; align-self: center; justify-self: center; width: 100%; max-height: 100%; aspect-ratio: var(--ratio, 16 / 10); margin: 0; border: var(--stroke-frame) solid var(--text-primary); box-shadow: var(--frame-shadow) var(--frame-shadow) 0 var(--accent-ground); background: var(--bg-muted); }
+  .xp-loupe-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem); gap: var(--space-fluid-24-48); align-items: center; }
+  /* As large as the screen's height allows, at the piece's own ratio. */
+  .xp-big { position: relative; justify-self: center; width: min(100%, calc((100dvh - 12rem) * var(--ratio, 16 / 10))); aspect-ratio: var(--ratio, 16 / 10); margin: 0; border: var(--stroke-frame) solid var(--text-primary); box-shadow: var(--frame-shadow) var(--frame-shadow) 0 var(--accent-ground); background: var(--bg-muted); }
   .xp-big .media { object-fit: contain; }
-  .xp-lside { display: flex; flex-direction: column; gap: var(--space-24); align-self: center; }
+  .xp-lside { display: flex; flex-direction: column; gap: var(--space-24); }
   .xp-lcap { display: flex; flex-direction: column; gap: var(--space-16); }
   .xp-lside .xp-ctlrow { margin: 0; }
-  .xp-rail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--space-8); }
+  .xp-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12) var(--space-8); }
   .xp-rail button { position: relative; aspect-ratio: 4 / 3; padding: 0; overflow: hidden; border: var(--stroke-control) solid var(--text-muted); background: var(--bg-muted); cursor: pointer; opacity: 0.55; transition: opacity var(--motion-ui) var(--ease-out), border-color var(--motion-ui) var(--ease-out), transform var(--motion-ui) var(--ease-out); }
   .xp-rail button[hidden] { display: none; }
   .xp-rail button:hover { opacity: 1; }
@@ -418,24 +465,26 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
 
   @media (width < 900px) {
     .xp-split { grid-template-columns: 1fr; }
+    .xp-stagecol.stuck::before { content: ""; position: absolute; inset: auto 0 100%; height: var(--space-64); background: var(--bg-plate); }
     .xp-stagecol { top: var(--space-64); z-index: 2; margin-inline: calc(var(--layout-frame-gutter) * -1); padding: var(--space-12) var(--layout-frame-gutter); background: var(--bg-plate); border-bottom: var(--stroke-rule) solid var(--text-muted); }
-    .xp-stage { aspect-ratio: 16 / 9; }
+    .xp-stage { width: 100%; aspect-ratio: 16 / 9; }
+    /* Stuck at the top while the frames scroll: a short stage and just the title. */
+    .xp-stagecol.stuck .xp-stage { aspect-ratio: 12 / 5; }
+    .xp-stagecol.stuck .xp-open { transform: none; }
+    .xp-stagecol.stuck .xp-cap .big, .xp-stagecol.stuck .xp-cap .label { display: none; }
     .xp-cap { margin-top: var(--space-12); }
     .xp .big { font-size: var(--type-section-title); }
     .xp-cap .note, .xp-keys { display: none; }
     .xp-ctlrow { margin-top: var(--space-12); }
     .xp-frames { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--space-12); }
-    .xp-loupe { width: 100%; height: 100dvh; border: 0; padding: var(--space-16); }
-    .xp-loupe-in { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; align-content: start; }
-    .xp-big { margin-top: var(--space-48); }
-    .xp-rail { display: none; }
+    .xp-loupe { width: 100%; height: 100dvh; max-height: none; border: 0; padding: var(--space-16); }
+    .xp-loupe-in { grid-template-columns: 1fr; align-content: center; min-height: 100%; padding-top: var(--space-48); }
+    .xp-big { width: min(100%, calc((100dvh - 24rem) * var(--ratio, 16 / 10))); }
   }
   @media (prefers-reduced-motion: reduce) {
     .xp .wipe, .xp .lock .xp-brackets i { animation: none; opacity: 1; clip-path: none; transform: none; }
     .xp-cap > * { animation: none; }
     .xp-shot, .xp .media, .xp .tab { transition: none; }
-    .xp .tab { transform: none; }
-    .xp-shot .tab { transform: none; }
     .xp-shot:hover img.media, .xp-shot:focus-visible img.media { transform: none; }
     .xp-shot:hover, .xp-shot:focus-visible { transform: none; box-shadow: var(--frame-shadow) var(--frame-shadow) 0 var(--accent-ground); }
     .xp-stage video.media { opacity: 1; }
