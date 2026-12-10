@@ -500,3 +500,19 @@
 }
 @keyframes painted-handoff { 0%, 100% { opacity: 0; } 18%, 82% { opacity: 1; } }
 @keyframes painted-arrival { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
+
+/* /explorations (explorations.astro): a frame wipes up from its sill; the stage's corner brackets
+   close in; the big view's piece slides out one way and in the other. */
+@keyframes xp-wipe {
+  from { clip-path: inset(100% 0 0 0); transform: translateY(var(--space-24)); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
+}
+@keyframes xp-lock {
+  from { opacity: 0; transform: translate(calc(var(--dx) * var(--space-24)), calc(var(--dy) * var(--space-24))); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes xp-fade-out { to { opacity: 0; } }
+@keyframes xp-out-l { to { opacity: 0; transform: translateX(-8%); } }
+@keyframes xp-out-r { to { opacity: 0; transform: translateX(8%); } }
+@keyframes xp-in-r { from { opacity: 0; transform: translateX(8%) scale(0.97); } }
+@keyframes xp-in-l { from { opacity: 0; transform: translateX(-8%) scale(0.97); } }

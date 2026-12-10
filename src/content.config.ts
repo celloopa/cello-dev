@@ -71,4 +71,18 @@ const blog = defineCollection({
 	}),
 });
 
-export const collections = { projects, visuals, blog };
+// /explorations: one short .md per piece, its media in public/explorations/ (scripts/explorations-check.mjs caps the sizes).
+const explorations = defineCollection({
+	loader: glob({ pattern: "**/*.md", base: "./src/content/explorations" }),
+	schema: z.object({
+		title: z.string(),
+		kind: z.enum(["video", "code", "image"]),
+		date: z.coerce.date(),
+		note: z.string().max(90),
+		// A clip (.mp4 or .webm) under /explorations/; a .webm or .mp4 beside it with the same name is used too.
+		media: z.string().regex(/^\/explorations\/.+\.(?:mp4|webm)$/).optional(),
+		poster: z.string().regex(/^\/explorations\/.+\.(?:webp|jpe?g|png)$/),
+	}),
+});
+
+export const collections = { projects, visuals, blog, explorations };

@@ -11,7 +11,7 @@
     "start": "astro dev",
     "tokens": "node scripts/tokens.mjs",
     "check": "node scripts/tokens.mjs --check && astro check",
-    "build": "node scripts/tokens.mjs --check && astro check && astro build && node scripts/page-image-derivatives.mjs && node scripts/page-budget.mjs",
+    "build": "node scripts/tokens.mjs --check && node scripts/explorations-check.mjs && astro check && astro build && node scripts/page-image-derivatives.mjs && node scripts/page-budget.mjs",
     "test:budget": "node --test --test-isolation=none scripts/page-budget.test.mjs",
     "preview": "astro preview",
     "astro": "astro",

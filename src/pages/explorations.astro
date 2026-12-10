@@ -1,0 +1,444 @@
+---
+/*
+ * /explorations: small pieces (clips, code, paintings) on one page. One piece sits on the stage,
+ * the rest wait in frames beside it; picking a frame flies it to the stage (a same-document view
+ * transition) and the old piece flies home. The stage opens a big view with a filmstrip. Each
+ * staged piece has its own URL (/explorations/#slug), restored on load.
+ *
+ * Pieces are a drop folder: one .md in src/content/explorations/ plus its files in
+ * public/explorations/ (scripts/explorations-check.mjs caps their sizes). No code change per piece.
+ */
+import SceneLayout from "@/layouts/SceneLayout.astro";
+import Button from "@/components/ui/Button.astro";
+import { homeScene } from "@/lib/scene/pairing";
+import { loadPieces } from "@/lib/explorations";
+
+const pieces = await loadPieces();
+const pad = (n: number) => String(n).padStart(2, "0");
+const kinds = ["all", "video", "code", "image"].map((kind) => ({
+  kind,
+  label: kind[0].toUpperCase() + kind.slice(1),
+  count: kind === "all" ? pieces.length : pieces.filter((p) => p.kind === kind).length,
+}));
+const first = pieces[0];
+// The first row of frames is in the first view everywhere; later posters wait until scrolled to.
+const EAGER_FRAMES = 3;
+const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, ratio }) => ({ slug, title, kind, date: dateLabel, note, poster, sources, ratio }));
+---
+
+<SceneLayout
+  title="Explorations - Cello"
+  description="Small things Cello made to see how they feel: screen clips, code and painted places."
+  canonicalPath="/explorations"
+  place={homeScene()}
+  focus
+>
+  <div class="xp container">
+    <header class="xp-head">
+      <h1 class="xp-title">Explorations</h1>
+      <p class="xp-lede">Small things I made to see how they feel: clips, code and paintings. Pick a frame to put it on the stage, and open the stage to see it big.</p>
+      <div class="xp-filters" role="group" aria-label="Show">
+        {kinds.map((k, i) => <Button variant="secondary" size="sm" data-kind={k.kind} aria-pressed={i === 0 ? "true" : "false"}>{`${k.label} ${k.count}`}</Button>)}
+      </div>
+    </header>
+
+    <div class="xp-split">
+      <div class="xp-stagecol">
+        <button type="button" class="xp-stage lock" aria-label={`Open ${first.title} big`} aria-haspopup="dialog">
+          <img class="media" src={first.poster} alt="" decoding="async" fetchpriority="high" />
+          <span class="xp-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="tab">Open big</span>
+        </button>
+        <div class="xp-progress" aria-hidden="true"><i></i></div>
+        <div class="xp-cap" aria-live="polite">
+          <div class="big num" style="--j:0">01</div>
+          <div class="label" style="--j:1"><b>{first.kind}</b> · {first.dateLabel} · 1 of {pieces.length}</div>
+          <h2 style="--j:2">{first.title}</h2>
+          <p class="note" style="--j:3">{first.note}</p>
+        </div>
+        <div class="xp-ctlrow">
+          <Button variant="secondary" size="sm" data-step="-1">← Prev</Button>
+          <Button variant="secondary" size="sm" data-step="1">Next →</Button>
+          <Button variant="secondary" size="sm" data-replay hidden={!first.sources.length}>Replay</Button>
+          <Button variant="secondary" size="sm" data-reel aria-pressed="false">Play all</Button>
+          <span class="xp-keys"><kbd>Enter</kbd> on the stage opens it big</span>
+        </div>
+      </div>
+
+      <ul class="xp-frames" aria-label="Pieces">
+        {
+          pieces.map((p, i) => (
+            <li class:list={["xp-frame", { lifted: i === 0 }]} data-kind={p.kind} data-i={i}>
+              <button type="button" class="xp-shot wipe" style={`--i:${i}`} data-i={i} data-n={pad(i + 1)} aria-label={`Show ${p.title} on the stage`} aria-describedby={`xp-t-${i}`}>
+                <img class="media" src={p.poster} alt="" loading={i < EAGER_FRAMES ? undefined : "lazy"} decoding="async" />
+                {p.sources.length > 0 && (
+                  <video class="media" muted loop playsinline preload="none" aria-hidden="true">
+                    {p.sources.map((s) => <source src={s} type={s.endsWith(".mp4") ? "video/mp4" : "video/webm"} />)}
+                  </video>
+                )}
+                <span class="tab" aria-hidden="true">Show</span>
+              </button>
+              <div class="label"><b class="num">{pad(i + 1)}</b><span>{p.kind}</span></div>
+              <div class="t" id={`xp-t-${i}`}>{p.title}</div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <dialog class="xp-loupe" aria-label="Piece, big">
+      <Button class="xp-close" variant="secondary" size="sm" data-close>Close <kbd>Esc</kbd></Button>
+      <div class="xp-loupe-in">
+        <figure class="xp-big"><span class="xp-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span></figure>
+        <div class="xp-lside">
+          <div class="xp-lcap" aria-live="polite"></div>
+          <div class="xp-ctlrow">
+            <Button variant="secondary" size="sm" data-bstep="-1">← Prev</Button>
+            <Button variant="secondary" size="sm" data-bstep="1">Next →</Button>
+          </div>
+        </div>
+        <div class="xp-rail" role="group" aria-label="All pieces">
+          {pieces.map((p, i) => (
+            <button type="button" data-i={i} aria-label={`${pad(i + 1)} ${p.title}`}><img src={p.poster} alt="" loading="lazy" decoding="async" /></button>
+          ))}
+        </div>
+      </div>
+    </dialog>
+  </div>
+  <script type="application/json" id="xp-data" set:html={JSON.stringify(data)} />
+</SceneLayout>
+
+<script>
+  type Piece = { slug: string; title: string; kind: string; date: string; note: string; poster: string; sources: string[]; ratio: string };
+  const PIECES: Piece[] = JSON.parse(document.getElementById("xp-data")!.textContent!);
+  const REEL = 7000;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const phone = matchMedia("(width < 900px)");
+  const root = document.documentElement;
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  const frames = $(".xp-frames"), stage = $<HTMLButtonElement>(".xp-stage"), cap = $(".xp-cap"), bar = $(".xp-progress i"), col = $(".xp-stagecol");
+  const dlg = $<HTMLDialogElement>(".xp-loupe"), big = $(".xp-big"), lcap = $(".xp-lcap"), rail = $(".xp-rail");
+  const reelBtn = $("[data-reel]"), replayBtn = $("[data-replay]");
+  bar.style.setProperty("--xp-reel", `${REEL}ms`);
+  const all = [...frames.querySelectorAll<HTMLElement>(".xp-frame")];
+  const visible = () => all.filter((s) => !s.hidden).map((s) => +s.dataset.i!);
+  let cur = 0, reel = false, timer = 0, stageSeen = false;
+
+  // Poster always; the clip never preloads. Reduced motion gets the browser's own controls instead of autoplay.
+  const media = (p: Piece, controls: boolean) =>
+    `<img class="media" src="${p.poster}" alt="" decoding="async">` +
+    (p.sources.length
+      ? `<video class="media" poster="${p.poster}" muted playsinline preload="none"${controls ? " controls" : ""} aria-label="${esc(p.title)}">${p.sources
+          .map((s) => `<source src="${s}" type="video/${s.endsWith(".mp4") ? "mp4" : "webm"}">`)
+          .join("")}</video>`
+      : "");
+  const label = (i: number) => { const vis = visible(); return `<b>${PIECES[i].kind}</b> · ${PIECES[i].date} · ${vis.indexOf(i) + 1} of ${vis.length}`; };
+
+  // A frame comes alive (its loop fades in over the poster) while hovered or focused; never on a phone.
+  const live = (shot: Element, on: boolean) => {
+    const v = shot.querySelector("video");
+    if (on && !reduce) { shot.setAttribute("data-live", ""); v?.play().catch(() => {}); }
+    else { shot.removeAttribute("data-live"); v?.pause(); }
+  };
+  if (!reduce) {
+    frames.addEventListener("pointerover", (e) => { const s = (e.target as Element).closest(".xp-shot"); if (s && e.pointerType === "mouse" && !phone.matches) live(s, true); });
+    frames.addEventListener("pointerout", (e) => { const s = (e.target as Element).closest(".xp-shot"); if (s && !s.contains(e.relatedTarget as Node)) live(s, false); });
+    frames.addEventListener("focusin", (e) => { const s = (e.target as Element).closest(".xp-shot"); if (s && !phone.matches) live(s, true); });
+    frames.addEventListener("focusout", (e) => { const s = (e.target as Element).closest(".xp-shot"); if (s) live(s, false); });
+  }
+
+  // The stage's clip plays once when it comes into view (or lands there), then rests on its poster. Replay plays it again.
+  const stagePlay = () => {
+    const v = stage.querySelector("video");
+    if (!v || reduce) return;
+    v.currentTime = 0;
+    stage.setAttribute("data-live", "");
+    v.play().catch(() => {});
+    v.onended = () => { stage.removeAttribute("data-live"); };
+  };
+  const stageStop = () => { stage.querySelector("video")?.pause(); stage.removeAttribute("data-live"); };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !stageSeen) { stageSeen = true; stagePlay(); }
+    else if (!e.isIntersecting) { stageSeen = false; stageStop(); }
+  }, { threshold: 0.5 }).observe(stage);
+
+  function fill(i: number, share = true) {
+    const p = PIECES[i];
+    stage.querySelectorAll(".media").forEach((m) => m.remove());
+    stage.insertAdjacentHTML("afterbegin", media(p, reduce));
+    stage.setAttribute("aria-label", `Open ${p.title} big`);
+    stage.removeAttribute("data-live");
+    cap.innerHTML = `<div class="big num" style="--j:0">${pad(i + 1)}</div><div class="label" style="--j:1">${label(i)}</div>
+      <h2 style="--j:2">${esc(p.title)}</h2><p class="note" style="--j:3">${esc(p.note)}</p>`;
+    replayBtn.hidden = reduce || !p.sources.length;
+    all.forEach((s) => s.classList.toggle("lifted", +s.dataset.i! === i));
+    if (share) history.replaceState(null, "", `#${p.slug}`);
+    if (stageSeen || reel) stagePlay();
+  }
+
+  // Same-document view transition, or an instant change when motion is reduced or the API is missing.
+  const vt = (update: () => void, cls?: string | null) => {
+    if (reduce || !document.startViewTransition) { update(); return Promise.resolve(); }
+    if (cls) root.classList.add(cls);
+    return document.startViewTransition(update).finished.finally(() => cls && root.classList.remove(cls));
+  };
+  const vtName = (el: HTMLElement, name: string) => (el.style.viewTransitionName = name);
+
+  // The new piece flies out of its frame to the stage; the old one flies home.
+  function lift(i: number) {
+    if (i === cur || i === undefined) return;
+    const prev = cur, out = all[prev].querySelector<HTMLElement>(".xp-shot")!, inn = all[i].querySelector<HTMLElement>(".xp-shot")!;
+    stage.classList.remove("lock");
+    vtName(inn, `xp${i}`); vtName(stage, `xp${prev}`); vtName(cap, "xp-cap");
+    vt(() => {
+      vtName(inn, ""); vtName(out, `xp${prev}`); vtName(stage, `xp${i}`);
+      cur = i; fill(i); stage.classList.add("lock");
+    }).then(() => { vtName(out, ""); vtName(stage, ""); vtName(cap, ""); });
+    if (reel) runReel();
+  }
+  const next = (d: number) => { const vis = visible(); return vis[(vis.indexOf(cur) + d + vis.length) % vis.length]; };
+
+  // Play all: steps through every shown piece, with a progress bar and a pause.
+  function runReel() {
+    clearTimeout(timer); bar.classList.remove("run"); void (bar as HTMLElement).offsetWidth;
+    if (!reel) return;
+    bar.classList.add("run"); timer = window.setTimeout(() => lift(next(1)), REEL);
+  }
+  function setReel(on: boolean) {
+    reel = on && !reduce; col.classList.toggle("playing", reel);
+    reelBtn.setAttribute("aria-pressed", String(reel)); reelBtn.textContent = reel ? "Pause" : "Play all";
+    if (reel) stagePlay();
+    runReel();
+  }
+
+  // The big view: the stage flies into it, with the filmstrip, ←/→ and Esc.
+  function fillBig(i: number) {
+    const p = PIECES[i];
+    big.style.setProperty("--ratio", p.ratio);
+    big.querySelectorAll(".media").forEach((m) => m.remove());
+    big.insertAdjacentHTML("afterbegin", media(p, reduce));
+    const img = big.querySelector("img")!; img.alt = p.sources.length ? "" : p.title;
+    const v = big.querySelector("video");
+    if (v) { v.loop = true; v.preload = "auto"; if (!reduce) v.play().catch(() => {}); }
+    lcap.innerHTML = `<div class="big num">${pad(i + 1)}</div><div class="label">${label(i)}</div>
+      <h2>${esc(p.title)}</h2><p class="note">${esc(p.note)}</p>`;
+    const vis = visible();
+    rail.querySelectorAll<HTMLElement>("button").forEach((b) => { b.setAttribute("aria-current", String(+b.dataset.i! === i)); b.hidden = !vis.includes(+b.dataset.i!); });
+    history.replaceState(null, "", `#${p.slug}`);
+  }
+  function openBig() {
+    const wasReel = reel; setReel(false); dlg.dataset.reel = wasReel ? "1" : "";
+    stageStop(); big.classList.remove("lock"); vtName(stage, "xp-big");
+    vt(() => { vtName(stage, ""); vtName(big, "xp-big"); vtName(lcap, "xp-lcap"); fillBig(cur); dlg.showModal(); big.classList.add("lock"); }, "xp-fly")
+      .then(() => { vtName(big, ""); vtName(lcap, ""); });
+  }
+  function closeBig() {
+    big.querySelector("video")?.pause();
+    vtName(big, "xp-big");
+    // The stage takes whatever piece you stepped to in the big view.
+    vt(() => { vtName(big, ""); vtName(stage, "xp-big"); dlg.close(); fill(cur); }, "xp-closing")
+      .then(() => { vtName(stage, ""); stage.focus({ preventScroll: true }); if (dlg.dataset.reel) setReel(true); });
+  }
+  function stepBig(d: number, to?: number) {
+    const j = to ?? next(d);
+    big.classList.remove("lock"); vtName(big, "xp-big"); vtName(lcap, "xp-lcap");
+    vt(() => { cur = j; fillBig(j); big.classList.add("lock"); }, d < 0 ? "xp-back" : null).then(() => { vtName(big, ""); vtName(lcap, ""); });
+  }
+
+  frames.addEventListener("click", (e) => { const s = (e.target as Element).closest<HTMLElement>(".xp-shot"); if (s) lift(+s.dataset.i!); });
+  stage.addEventListener("click", openBig);
+  stage.addEventListener("pointerenter", () => { if (!stage.hasAttribute("data-live") && !phone.matches) stagePlay(); });
+  col.addEventListener("click", (e) => {
+    const t = e.target as Element, s = t.closest<HTMLElement>("[data-step]");
+    if (s) lift(next(+s.dataset.step!));
+    if (t.closest("[data-reel]")) setReel(!reel);
+    if (t.closest("[data-replay]")) stagePlay();
+  });
+  dlg.addEventListener("click", (e) => {
+    const t = e.target as Element;
+    if (t.closest("[data-close]")) closeBig();
+    const s = t.closest<HTMLElement>("[data-bstep]"); if (s) stepBig(+s.dataset.bstep!);
+  });
+  rail.addEventListener("click", (e) => { const b = (e.target as Element).closest<HTMLElement>("button"); if (b && +b.dataset.i! !== cur) stepBig(+b.dataset.i! > cur ? 1 : -1, +b.dataset.i!); });
+  dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeBig(); });
+  dlg.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") stepBig(1); if (e.key === "ArrowLeft") stepBig(-1); });
+  // Swipe left or right in the big view.
+  let x0: number | null = null, y0 = 0;
+  dlg.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  dlg.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) stepBig(dx < 0 ? 1 : -1);
+  });
+  // Arrow keys move between frames in the grid; elsewhere on the gallery they step the stage.
+  document.addEventListener("keydown", (e) => {
+    if (dlg.open || e.altKey || e.metaKey || e.ctrlKey) return;
+    const t = e.target as Element, s = t.closest?.(".xp-shot");
+    if (s) {
+      const list = [...frames.querySelectorAll<HTMLElement>(".xp-frame:not([hidden]) .xp-shot")], k = list.indexOf(s as HTMLElement);
+      const cols = getComputedStyle(frames).gridTemplateColumns.split(" ").length;
+      const to = ({ ArrowRight: k + 1, ArrowLeft: k - 1, ArrowDown: k + cols, ArrowUp: k - cols } as Record<string, number>)[e.key];
+      if (to !== undefined && list[to]) { e.preventDefault(); list[to].focus(); }
+      return;
+    }
+    if (t !== document.body && !t.closest?.(".xp-stagecol")) return;
+    if (e.key === "ArrowRight") lift(next(1));
+    if (e.key === "ArrowLeft") lift(next(-1));
+  });
+
+  const filters = $(".xp-filters");
+  filters.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLElement>("[data-kind]"); if (!b) return;
+    filters.querySelectorAll("[data-kind]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    const k = b.dataset.kind!;
+    all.forEach((s, i) => vtName(s, `xp-f${i}`));
+    vt(() => all.forEach((el) => (el.hidden = k !== "all" && el.dataset.kind !== k))).then(() => {
+      all.forEach((s) => vtName(s, ""));
+      if (all[cur].hidden) lift(visible()[0]);
+      else cap.querySelector(".label")!.innerHTML = label(cur);
+    });
+  });
+
+  if (reduce) reelBtn.hidden = true;
+  // A shared link (/explorations/#slug) opens on that piece.
+  const fromHash = () => PIECES.findIndex((p) => `#${p.slug}` === location.hash);
+  cur = Math.max(fromHash(), 0);
+  fill(cur, false);
+  addEventListener("hashchange", () => { const i = fromHash(); if (i >= 0) lift(i); });
+</script>
+
+<style is:global>
+  .xp {
+    --frame-shadow: var(--space-12);
+    padding-block: var(--space-32) var(--space-96);
+  }
+  .xp .xp-title {
+    margin: 0 0 var(--space-16);
+    color: var(--text-accent);
+    font: var(--weight-bold) var(--type-page-title) / var(--leading-tight) var(--font-title);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+  }
+  .xp .xp-lede { max-width: var(--layout-measure); margin: 0; font-size: var(--type-body-lg); line-height: var(--leading-read); }
+  .xp-filters { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-24); }
+  .xp-filters .button[aria-pressed="true"] { color: var(--action-primary); border-color: var(--action-primary); }
+  .xp .num { font-variant-numeric: tabular-nums; }
+  .xp kbd { font: inherit; padding: 0 var(--space-4); border: var(--stroke-rule) solid var(--text-muted); }
+
+  .xp-split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-fluid-32-96); margin-top: var(--space-32); padding-top: var(--space-32); border-top: var(--stroke-rule) solid var(--text-muted); align-items: start; }
+  .xp-stagecol { position: sticky; top: var(--space-96); }
+
+  /* A frame: square, 3px, the earth block shadow. */
+  .xp-shot, .xp-stage { position: relative; display: block; width: 100%; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; background: var(--bg-muted); border: var(--stroke-frame) solid var(--text-primary); box-shadow: var(--frame-shadow) var(--frame-shadow) 0 var(--accent-ground); }
+  .xp-stage { aspect-ratio: 16 / 10; cursor: zoom-in; }
+  .xp-shot { aspect-ratio: 4 / 3; overflow: hidden; transition: transform var(--motion-ui) var(--ease-out), box-shadow var(--motion-ui) var(--ease-out), border-color var(--motion-ui) var(--ease-out); }
+  .xp .media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .xp-shot img.media { transition: transform calc(var(--motion-entry) * 10) linear; }
+  .xp-shot video.media, .xp-stage video.media { opacity: 0; transition: opacity var(--motion-ui) var(--ease-out); }
+  .xp-shot[data-live] video.media, .xp-stage[data-live] video.media { opacity: 1; }
+  .xp-shot:hover, .xp-shot:focus-visible { transform: translate(calc(var(--space-4) * -1), calc(var(--space-4) * -1)); box-shadow: var(--space-16) var(--space-16) 0 var(--accent-ground); border-color: var(--action-primary); }
+  .xp-shot:hover img.media, .xp-shot:focus-visible img.media { transform: scale(1.06); }
+  /* The action tab slides in from the frame's corner on hover or focus. Text, no icon. */
+  .xp .tab { position: absolute; right: 0; bottom: 0; z-index: 1; padding: var(--space-4) var(--space-8); font: var(--weight-bold) var(--type-label) / var(--leading-ui) var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--text-inverse); background: var(--action-primary); transform: translateY(100%); transition: transform var(--motion-ui) var(--ease-out); }
+  .xp-shot .tab { transform: translateY(110%); }
+  .xp-shot:hover .tab, .xp-shot:focus-visible .tab, .xp-stage:hover .tab, .xp-stage:focus-visible .tab { transform: none; }
+
+  /* Entrance: frames assemble by wiping up from their sill, 60ms apart. Text is in the HTML from the start. */
+  .xp .wipe { animation: xp-wipe var(--motion-entry) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--motion-stagger)); }
+
+  /* Lock-in: four green corner brackets close in on the stage after the flight lands. */
+  .xp-brackets { position: absolute; inset: calc(var(--space-12) * -1); pointer-events: none; }
+  .xp-brackets i { position: absolute; width: var(--space-24); height: var(--space-24); border: var(--stroke-bar) solid var(--action-primary); opacity: 0; }
+  .xp-brackets i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; --dx: -1; --dy: -1; }
+  .xp-brackets i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; --dx: 1; --dy: -1; }
+  .xp-brackets i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; --dx: -1; --dy: 1; }
+  .xp-brackets i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; --dx: 1; --dy: 1; }
+  .xp .lock .xp-brackets i { animation: xp-lock var(--motion-entry) var(--ease-out) both; animation-delay: calc(var(--motion-entry) * 0.6); }
+
+  .xp-progress { height: var(--stroke-bar); margin-top: var(--space-24); background: var(--bg-muted); visibility: hidden; }
+  .playing .xp-progress { visibility: visible; }
+  .xp-progress i { display: block; height: 100%; transform: scaleX(0); transform-origin: left; background: var(--action-primary); }
+  .xp-progress i.run { animation: enter-wipe var(--xp-reel) linear forwards; }
+
+  .xp-cap { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4) var(--space-24); margin-top: var(--space-16); }
+  .xp .big { font: var(--weight-bold) var(--type-display-scene) / var(--leading-display) var(--font-title); color: var(--text-accent); }
+  .xp-cap .big { grid-row: span 3; }
+  .xp .label b { color: var(--text-accent); text-transform: capitalize; }
+  .xp-cap h2, .xp-lcap h2 { margin: 0; font: var(--weight-bold) var(--type-heading) / var(--leading-heading) var(--font-mono); }
+  .xp-cap .note, .xp-lcap .note { margin: 0; max-width: var(--layout-measure-narrow); font-size: var(--type-body); line-height: var(--leading-read); }
+  /* Words wait for the frame to land. */
+  .xp-cap > * { --enter-distance: var(--space-8); animation: enter-rise var(--motion-entry) var(--ease-out) both; animation-delay: calc(var(--motion-entry) * 0.5 + var(--j, 0) * var(--motion-stagger)); }
+  .xp-ctlrow { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-24); align-items: center; }
+  .xp-ctlrow .button[hidden] { display: none; }
+  .xp-keys { color: var(--text-muted); font-size: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
+
+  .xp-frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-24) var(--space-16); margin: 0; padding: 0; list-style: none; }
+  .xp-frame[hidden] { display: none; }
+  .xp-frame .xp-shot { --frame-shadow: var(--space-8); border-width: var(--stroke-control); }
+  .xp-frame .label { display: flex; justify-content: space-between; margin-top: var(--space-12); font-size: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
+  .xp-frame .label b { color: var(--text-accent); }
+  .xp-frame .t { margin-top: var(--space-4); font: var(--weight-bold) var(--type-small) / var(--leading-title) var(--font-mono); }
+  /* The empty frame keeps the staged piece's number. */
+  .xp-shot::before { content: attr(data-n); position: absolute; inset: 0; display: grid; place-items: center; font: var(--weight-bold) var(--type-section-title) / 1 var(--font-title); color: var(--action-primary); opacity: 0; }
+  .xp-frame.lifted .xp-shot { border-style: dashed; border-color: var(--action-primary); box-shadow: none; transform: none; background: transparent; }
+  .xp-frame.lifted .xp-shot .media, .xp-frame.lifted .xp-shot .tab { visibility: hidden; }
+  .xp-frame.lifted .xp-shot::before { opacity: 1; }
+
+  /* The big view over the dimmed page. */
+  .xp-loupe { width: min(100% - 2 * var(--layout-frame-gutter), var(--layout-frame)); max-width: none; max-height: none; height: min(100dvh - var(--space-48), 56rem); padding: var(--space-fluid-24-48); margin: auto; color: var(--text-primary); background: var(--bg-canvas); border: var(--stroke-frame) solid var(--text-primary); overflow: hidden; }
+  .xp-loupe::backdrop { background: var(--scrim); }
+  .xp-loupe-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-fluid-24-48); height: 100%; }
+  .xp-big { position: relative; align-self: center; justify-self: center; width: 100%; max-height: 100%; aspect-ratio: var(--ratio, 16 / 10); margin: 0; border: var(--stroke-frame) solid var(--text-primary); box-shadow: var(--frame-shadow) var(--frame-shadow) 0 var(--accent-ground); background: var(--bg-muted); }
+  .xp-big .media { object-fit: contain; }
+  .xp-lside { display: flex; flex-direction: column; gap: var(--space-24); align-self: center; }
+  .xp-lcap { display: flex; flex-direction: column; gap: var(--space-16); }
+  .xp-lside .xp-ctlrow { margin: 0; }
+  .xp-rail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--space-8); }
+  .xp-rail button { position: relative; aspect-ratio: 4 / 3; padding: 0; overflow: hidden; border: var(--stroke-control) solid var(--text-muted); background: var(--bg-muted); cursor: pointer; opacity: 0.55; transition: opacity var(--motion-ui) var(--ease-out), border-color var(--motion-ui) var(--ease-out), transform var(--motion-ui) var(--ease-out); }
+  .xp-rail button[hidden] { display: none; }
+  .xp-rail button:hover { opacity: 1; }
+  .xp-rail button[aria-current="true"] { opacity: 1; border-color: var(--action-primary); transform: translateY(calc(var(--space-8) * -1)); }
+  .xp-rail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .xp-close { position: absolute; top: var(--space-16); right: var(--space-16); z-index: 2; }
+
+  /* View transitions: one curve, the entry tier for the flight, the ui tier for exits. */
+  ::view-transition-group(*) { animation-duration: var(--motion-entry); animation-timing-function: var(--ease-out); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-ui); }
+  html.xp-closing::view-transition-group(*) { animation-duration: var(--motion-page-wipe); }
+  ::view-transition-old(xp-cap), ::view-transition-old(xp-lcap) { animation: var(--motion-ui) var(--ease-out) both xp-fade-out; }
+  ::view-transition-new(xp-cap), ::view-transition-new(xp-lcap) { animation: none; opacity: 0; }
+  ::view-transition-old(xp-big) { animation: var(--motion-ui) var(--ease-out) both xp-out-l; }
+  ::view-transition-new(xp-big) { animation: var(--motion-entry) var(--ease-out) both xp-in-r; }
+  html.xp-back::view-transition-old(xp-big) { animation-name: xp-out-r; }
+  html.xp-back::view-transition-new(xp-big) { animation-name: xp-in-l; }
+  html.xp-fly::view-transition-old(xp-big), html.xp-fly::view-transition-new(xp-big) { animation: var(--motion-ui) var(--ease-out) both enter-fade; }
+
+  @media (width < 900px) {
+    .xp-split { grid-template-columns: 1fr; }
+    .xp-stagecol { top: var(--space-64); z-index: 2; margin-inline: calc(var(--layout-frame-gutter) * -1); padding: var(--space-12) var(--layout-frame-gutter); background: var(--bg-plate); border-bottom: var(--stroke-rule) solid var(--text-muted); }
+    .xp-stage { aspect-ratio: 16 / 9; }
+    .xp-cap { margin-top: var(--space-12); }
+    .xp .big { font-size: var(--type-section-title); }
+    .xp-cap .note, .xp-keys { display: none; }
+    .xp-ctlrow { margin-top: var(--space-12); }
+    .xp-frames { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--space-12); }
+    .xp-loupe { width: 100%; height: 100dvh; border: 0; padding: var(--space-16); }
+    .xp-loupe-in { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; align-content: start; }
+    .xp-big { margin-top: var(--space-48); }
+    .xp-rail { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xp .wipe, .xp .lock .xp-brackets i { animation: none; opacity: 1; clip-path: none; transform: none; }
+    .xp-cap > * { animation: none; }
+    .xp-shot, .xp .media, .xp .tab { transition: none; }
+    .xp .tab { transform: none; }
+    .xp-shot .tab { transform: none; }
+    .xp-shot:hover img.media, .xp-shot:focus-visible img.media { transform: none; }
+    .xp-shot:hover, .xp-shot:focus-visible { transform: none; box-shadow: var(--frame-shadow) var(--frame-shadow) 0 var(--accent-ground); }
+    .xp-stage video.media { opacity: 1; }
+    .xp-rail button[aria-current="true"] { transform: none; }
+  }
+</style>
