@@ -33,8 +33,9 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   description="Small things Cello made to see how they feel: screen clips and painted places."
   canonicalPath="/explorations"
   place={homeScene()}
-  focus
+  scene={false}
 >
+  <div class="xp-bg" aria-hidden="true"><canvas class="xp-amb on"></canvas><canvas class="xp-amb"></canvas></div>
   <div class="xp container">
     <header class="xp-head">
       <h1 class="xp-title">Explorations</h1>
@@ -46,12 +47,15 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
 
     <div class="xp-split">
       <div class="xp-stagecol">
-        <div class="xp-stage lock">
-          <img class="media" src={first.poster} alt="" decoding="async" fetchpriority="high" />
-          <span class="xp-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div class="xp-stagebox">
+          <div class="xp-stage lock">
+            <img class="media" src={first.poster} alt="" decoding="async" fetchpriority="high" />
+            <span class="xp-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
           <button type="button" class="tab xp-open" aria-haspopup="dialog" aria-label={`Open big: ${first.title}`}>Open big</button>
         </div>
         <div class="xp-progress" aria-hidden="true"><i></i></div>
+        <div class="xp-capbox">
         <div class="xp-cap" aria-live="polite">
           <div class="big num" style="--j:0">01</div>
           <div class="label" style="--j:1"><b>{first.kind}</b> · {first.dateLabel} · 1 of {pieces.length}</div>
@@ -63,7 +67,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
           <Button variant="secondary" size="sm" data-step="1">Next →</Button>
           <Button variant="secondary" size="sm" data-replay hidden={!first.sources.length}>Replay</Button>
           <Button variant="secondary" size="sm" data-reel aria-pressed="false">Play all</Button>
-          <span class="xp-keys"><kbd>Enter</kbd> on the stage opens it big</span>
+        </div>
         </div>
       </div>
 
@@ -71,7 +75,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
         {
           pieces.map((p, i) => (
             <li class:list={["xp-frame", { lifted: i === 0 }]} data-kind={p.kind} data-i={i}>
-              <button type="button" class="xp-shot wipe" style={`--i:${i}`} data-i={i} data-n={pad(i + 1)} aria-label={`Show ${p.title} on the stage`} aria-describedby={`xp-t-${i}`} disabled={i === 0}>
+              <button type="button" class="xp-shot wipe" style={`--i:${i}`} data-i={i} data-n={pad(i + 1)} aria-label={`Show ${p.title}`} aria-describedby={`xp-t-${i}`} disabled={i === 0}>
                 <img class="media" src={p.poster} alt="" loading={i < EAGER_FRAMES ? undefined : "lazy"} decoding="async" />
                 {p.sources.length > 0 && (
                   <video class="media" muted loop playsinline preload="none" aria-hidden="true">
@@ -88,7 +92,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
       </ul>
     </div>
 
-    <dialog class="xp-loupe" aria-label="Piece, big">
+    <dialog class="xp-loupe" aria-label={first.title}>
       <Button class="xp-close" variant="secondary" size="sm" data-close>Close <kbd>Esc</kbd></Button>
       <div class="xp-loupe-in">
         <figure class="xp-big"><span class="xp-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span></figure>
@@ -176,6 +180,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     cap.innerHTML = `<div class="big num" style="--j:0">${pad(i + 1)}</div><div class="label" style="--j:1">${label(i)}</div>
       <h2 style="--j:2">${esc(p.title)}</h2><p class="note" style="--j:3">${esc(p.note)}</p>`;
     replayBtn.hidden = reduce || !p.sources.length;
+    ambient(p.poster);
     markLifted();
     if (share) history.replaceState(null, "", `#${p.slug}`);
     if (stageSeen || reel) stagePlay();
@@ -192,11 +197,42 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   }
   // The last frame widens to fill its row, so no frame sits alone.
   function balance() {
+    all.forEach((s) => s.style.removeProperty("--span"));
     const cols = getComputedStyle(frames).gridTemplateColumns.split(" ").length;
     const vis = all.filter((s) => !s.hidden), rem = vis.length % cols;
-    all.forEach((s) => s.style.removeProperty("--span"));
     if (rem && vis.length > cols) vis[vis.length - 1].style.setProperty("--span", String(cols - rem + 1));
   }
+
+  // The page's background: the staged piece drawn tiny on one of two canvases that crossfade,
+  // scaled to the window and blurred by CSS. While the stage's clip plays, its frames feed it.
+  const [ambA, ambB] = [...document.querySelectorAll<HTMLCanvasElement>(".xp-amb")];
+  let ambOn = ambA, ambPoster = "", ambRaf = 0, ambLast = 0;
+  const AMB_W = 64;
+  const ambSize = () => { const h = Math.round((AMB_W * innerHeight) / innerWidth); for (const c of [ambA, ambB]) { c.width = AMB_W; c.height = h; } };
+  const ambDraw = (c: HTMLCanvasElement, src: CanvasImageSource, sw: number, sh: number) => {
+    const g = c.getContext("2d")!, k = Math.max(c.width / sw, c.height / sh);
+    g.drawImage(src, (c.width - sw * k) / 2, (c.height - sh * k) / 2, sw * k, sh * k);
+  };
+  function ambient(src: string) {
+    ambPoster = src;
+    const img = new Image(); img.src = src;
+    img.decode().then(() => {
+      if (src !== ambPoster) return;
+      const nextC = ambOn === ambA ? ambB : ambA;
+      ambDraw(nextC, img, img.naturalWidth, img.naturalHeight);
+      nextC.classList.add("on"); ambOn.classList.remove("on"); ambOn = nextC;
+    }).catch(() => {});
+  }
+  // About 12 frames a second from the playing clip, only while it plays; never with reduced motion.
+  const ambTick = (t: number) => {
+    const v = stage.querySelector("video");
+    if (!v || v.paused || v.ended) { ambRaf = 0; return; }
+    if (t - ambLast > 80 && v.readyState >= 2) { ambLast = t; ambDraw(ambOn, v, v.videoWidth, v.videoHeight); }
+    ambRaf = requestAnimationFrame(ambTick);
+  };
+  stage.addEventListener("play", () => { if (!reduce && !ambRaf) ambRaf = requestAnimationFrame(ambTick); }, true);
+  ambSize();
+  addEventListener("resize", () => { ambSize(); if (ambPoster) ambient(ambPoster); });
 
   // Same-document view transition, or an instant change when motion is reduced, the API is missing
   // or the viewport is still resizing (a phone's toolbar); an aborted transition still applies the change.
@@ -243,6 +279,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   // The big view: the stage flies into it, with the filmstrip, ←/→ and Esc.
   function fillBig(i: number) {
     const p = PIECES[i];
+    dlg.setAttribute("aria-label", p.title);
     big.style.setProperty("--ratio", p.ratio);
     big.querySelectorAll(".media").forEach((m) => m.remove());
     big.insertAdjacentHTML("afterbegin", media(p, reduce));
@@ -276,6 +313,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
 
   frames.addEventListener("click", (e) => { const s = (e.target as Element).closest<HTMLElement>(".xp-shot"); if (s) lift(+s.dataset.i!); });
   stage.addEventListener("click", (e) => { if (!(e.target as Element).closest("video[controls]")) openBig(); });
+  openBtn.addEventListener("click", openBig);
   stage.addEventListener("pointerenter", () => { if (!stage.hasAttribute("data-live") && !phone.matches) stagePlay(); });
   col.addEventListener("click", (e) => {
     const t = e.target as Element, s = t.closest<HTMLElement>("[data-step]");
@@ -340,8 +378,8 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   cur = Math.max(fromHash(), 0);
   fill(cur, false);
   addEventListener("hashchange", () => { const i = fromHash(); if (i >= 0) lift(i); });
-  balance();
-  phone.addEventListener("change", balance);
+  // Rebalance whenever the column count can change: width, text size, the phone layout.
+  new ResizeObserver(() => balance()).observe(frames);
   // Phone: once the page title scrolls away, the stuck stage shrinks so more frames show.
   new IntersectionObserver(([e]) => col.classList.toggle("stuck", !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "-64px 0px 0px 0px" }).observe($(".xp-head"));
 </script>
@@ -350,13 +388,30 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp {
     --frame-shadow: var(--space-12);
     padding-block: var(--space-24) var(--space-96);
+    /* Nothing in a flight or a hover may widen the page on a phone. */
+    overflow-x: clip;
   }
+  /* The background: the staged piece, huge and blurred, under an ink scrim. Colour is pushed as
+     far as the text over it keeps AA (scripts measure it per piece; see the PR). */
+  .xp-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--ink-950); }
+  .xp-amb { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: var(--xp-amb-filter, blur(48px) saturate(2.8) brightness(2.2)); transform: scale(1.25); transition: opacity calc(var(--motion-entry) * 2) var(--ease-out); }
+  .xp-amb.on { opacity: 1; }
+  .xp-bg::after { content: ""; position: absolute; inset: 0; background: var(--scrim); }
+  /* Text keeps AA on three soft ink fields (the site's copy-scrim fill) under the header, the
+     caption and the frames; between them, and around the stage, the colour stays bright. */
+  .xp-head, .xp-capbox, .xp-frames { position: relative; isolation: isolate; }
+  .xp-head::before, .xp-capbox::before, .xp-frames::before {
+    content: ""; position: absolute; z-index: -1; inset: calc(var(--space-64) * -1); pointer-events: none;
+    background: var(--scrim-copy-fill); mask-composite: intersect;
+    /* Flat under the block and 16px past it, feathering out over the 48px beyond that. */
+    mask-image: linear-gradient(to bottom, transparent, var(--ink-950) var(--space-48), var(--ink-950) calc(100% - var(--space-48)), transparent), linear-gradient(to right, transparent, var(--ink-950) var(--space-48), var(--ink-950) calc(100% - var(--space-48)), transparent);
+  }
+
   .xp .xp-title {
     margin: 0 0 var(--space-8);
     color: var(--text-accent);
-    /* Never wider than a phone: the vw cap keeps "EXPLORATIONS" on one line at any text size. */
-    font: var(--weight-bold) min(var(--type-page-title), 9vw) / var(--leading-tight) var(--font-title);
-    overflow-wrap: anywhere;
+    font: var(--weight-bold) var(--type-page-title) / var(--leading-tight) var(--font-title);
+    hyphens: auto;
     letter-spacing: var(--track-caps);
     text-transform: uppercase;
   }
@@ -368,13 +423,14 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp .num { font-variant-numeric: tabular-nums; }
   .xp kbd { font: inherit; padding: 0 var(--space-4); border: var(--stroke-rule) solid var(--text-muted); }
 
-  .xp-split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-fluid-32-96); margin-top: var(--space-40); padding-top: var(--space-24); border-top: var(--stroke-rule) solid var(--text-muted); align-items: start; }
+  /* The stage column is as wide as the stage can be while its caption and controls fit the first view. */
+  .xp-split { display: grid; grid-template-columns: minmax(0, min(58%, max(20rem, (100svh - 36rem) * 1.6))) minmax(0, 1fr); gap: var(--space-fluid-32-96); margin-top: var(--space-40); padding-top: var(--space-24); border-top: var(--stroke-rule) solid var(--text-muted); align-items: start; }
   .xp-stagecol { position: sticky; top: var(--space-96); }
 
   /* A frame: square, 3px, the earth block shadow. */
-  .xp-shot, .xp-stage { position: relative; display: block; width: 100%; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; overflow-wrap: anywhere; background: var(--bg-muted); border: var(--stroke-frame) solid var(--text-primary); box-shadow: var(--frame-shadow) var(--frame-shadow) 0 var(--accent-ground); }
-  /* The stage is sized so its caption and controls fit in the first view. */
-  .xp-stage { width: min(100%, max(20rem, calc((100svh - 35rem) * 1.6))); aspect-ratio: 16 / 10; cursor: zoom-in; }
+  .xp-shot, .xp-stage { position: relative; display: block; width: 100%; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; background: var(--bg-muted); border: var(--stroke-frame) solid var(--text-primary); box-shadow: var(--frame-shadow) var(--frame-shadow) 0 var(--accent-ground); }
+  .xp-stagebox { position: relative; }
+  .xp-stage { aspect-ratio: 16 / 10; cursor: zoom-in; }
   .xp-open { border: 0; cursor: pointer; }
   .xp-shot { aspect-ratio: 4 / 3; overflow: hidden; transition: transform var(--motion-ui) var(--ease-out), box-shadow var(--motion-ui) var(--ease-out), border-color var(--motion-ui) var(--ease-out); }
   .xp .media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -410,16 +466,15 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp .big { font: var(--weight-bold) var(--type-display-scene) / var(--leading-display) var(--font-title); color: var(--text-accent); }
   .xp-cap .big { grid-row: span 3; }
   .xp .label b { color: var(--text-accent); text-transform: capitalize; }
-  .xp-cap > *, .xp-lcap > *, .xp-frame .t { overflow-wrap: anywhere; }
+  .xp-cap > *, .xp-lcap > *, .xp-frame .t { overflow-wrap: break-word; hyphens: auto; }
   .xp-cap h2, .xp-lcap h2 { margin: 0; font: var(--weight-bold) var(--type-heading) / var(--leading-heading) var(--font-mono); }
   .xp-cap .note, .xp-lcap .note { margin: 0; max-width: var(--layout-measure-narrow); font-size: var(--type-body); line-height: var(--leading-read); }
   /* Words wait for the frame to land. */
   .xp-cap > * { --enter-distance: var(--space-8); animation: enter-rise var(--motion-entry) var(--ease-out) both; animation-delay: calc(var(--motion-entry) * 0.5 + var(--j, 0) * var(--motion-stagger)); }
-  .xp-ctlrow { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-16); align-items: center; }
+  .xp-ctlrow { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-12); align-items: center; }
   .xp-ctlrow .button[hidden] { display: none; }
-  .xp-keys { color: var(--text-muted); font-size: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
 
-  .xp-frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-24) var(--space-16); margin: 0; padding: 0; list-style: none; }
+  .xp-frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: var(--space-24) var(--space-16); margin: 0; padding: 0; list-style: none; }
   .xp-frame[hidden] { display: none; }
   /* --span: the last frame widens to fill its row (set by the script). */
   .xp-frame { grid-column: span var(--span, 1); }
@@ -465,18 +520,27 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
 
   @media (width < 900px) {
     .xp-split { grid-template-columns: 1fr; }
+    /* Shorter header, so the first row of frames shows on the first screen. */
+    .xp { padding-top: var(--space-8); }
+    .xp .xp-lede, .xp-cap h2, .xp-frame .t { font-size: var(--type-body); }
+    .xp-filters { margin-top: var(--space-12); }
+    .xp-split { margin-top: var(--space-16); padding-top: 0; }
+    .xp-stagecol { top: var(--space-64); z-index: 2; margin-inline: calc(var(--layout-frame-gutter) * -1); padding: var(--space-12) var(--layout-frame-gutter); border-bottom: var(--stroke-rule) solid var(--text-muted); }
+    .xp-stage { aspect-ratio: 16 / 9; }
+    /* Stuck at the top while the frames scroll: a slim bar (a thumbnail, the title and Open big).
+       The thumbnail keeps its width as text grows, so the title keeps whole words. */
+    .xp-stagecol.stuck { display: grid; grid-template-columns: minmax(0, 25%) minmax(0, 1fr); grid-template-areas: "thumb title" "thumb open"; row-gap: var(--space-4); align-items: center; column-gap: var(--space-12); padding-block: var(--space-8); background: var(--bg-plate); }
     .xp-stagecol.stuck::before { content: ""; position: absolute; inset: auto 0 100%; height: var(--space-64); background: var(--bg-plate); }
-    .xp-stagecol { top: var(--space-64); z-index: 2; margin-inline: calc(var(--layout-frame-gutter) * -1); padding: var(--space-12) var(--layout-frame-gutter); background: var(--bg-plate); border-bottom: var(--stroke-rule) solid var(--text-muted); }
-    .xp-stage { width: 100%; aspect-ratio: 16 / 9; }
-    /* Stuck at the top while the frames scroll: a short stage and just the title. */
-    .xp-stagecol.stuck .xp-stage { aspect-ratio: 12 / 5; }
-    .xp-stagecol.stuck .xp-open { transform: none; }
-    .xp-stagecol.stuck .xp-cap .big, .xp-stagecol.stuck .xp-cap .label { display: none; }
+    .xp-stagecol.stuck .xp-stagebox { display: contents; }
+    .xp-stagecol.stuck .xp-stage { grid-area: thumb; aspect-ratio: 16 / 10; border-width: var(--stroke-control); box-shadow: none; }
+    .xp-stagecol.stuck .xp-open { grid-area: open; justify-self: start; position: static; transform: none; }
+    .xp-stagecol.stuck .xp-cap { grid-area: title; display: block; margin: 0; }
+    .xp-stagecol.stuck .xp-cap > :not(h2), .xp-stagecol.stuck :is(.xp-brackets, .xp-ctlrow, .xp-progress) { display: none; }
     .xp-cap { margin-top: var(--space-12); }
     .xp .big { font-size: var(--type-section-title); }
-    .xp-cap .note, .xp-keys { display: none; }
+    .xp-cap .note { display: none; }
     .xp-ctlrow { margin-top: var(--space-12); }
-    .xp-frames { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--space-12); }
+    .xp-frames { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: var(--space-16) var(--space-12); }
     .xp-loupe { width: 100%; height: 100dvh; max-height: none; border: 0; padding: var(--space-16); }
     .xp-loupe-in { grid-template-columns: 1fr; align-content: center; min-height: 100%; padding-top: var(--space-48); }
     .xp-big { width: min(100%, calc((100dvh - 24rem) * var(--ratio, 16 / 10))); }
