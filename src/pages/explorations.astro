@@ -40,7 +40,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     <header class="xp-head">
       <h1 class="xp-title">Explorations</h1>
       <p class="xp-lede">Small things I made to see how they feel: screen clips and paintings.</p>
-      <div class="xp-filters" role="group" aria-label="Show">
+      <div class="xp-filters" role="group" aria-label="Filter by kind">
         {kinds.map((k, i) => <Button variant="secondary" size="sm" data-kind={k.kind} aria-pressed={i === 0 ? "true" : "false"}>{`${k.label} ${k.count}`}</Button>)}
       </div>
     </header>
@@ -141,7 +141,8 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
           .map((s) => `<source src="${s}" type="video/${s.endsWith(".mp4") ? "mp4" : "webm"}">`)
           .join("")}</video>`
       : "");
-  const label = (i: number) => { const vis = visible(); return `<b>${PIECES[i].kind}</b> · ${PIECES[i].date} · ${vis.indexOf(i) + 1} of ${vis.length}`; };
+  // The piece's own number, as on its frame and in the big number, whatever the filter.
+  const label = (i: number) => `<b>${PIECES[i].kind}</b> · ${PIECES[i].date} · ${i + 1} of ${PIECES.length}`;
 
   // A frame comes alive (its loop fades in over the poster) while hovered or focused; never on a phone.
   const live = (shot: Element, on: boolean) => {
@@ -209,9 +210,25 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   let ambOn = ambA, ambPoster = "", ambRaf = 0, ambLast = 0;
   const AMB_W = 64;
   const ambSize = () => { const h = Math.round((AMB_W * innerHeight) / innerWidth); for (const c of [ambA, ambB]) { c.width = AMB_W; c.height = h; } };
+  // A floor of colour: the piece's three most vivid colours, lightening it as wide soft blobs where
+  // they sit, so a dark clip (or the narrow strips a phone shows) still glows with its own hues.
   const ambDraw = (c: HTMLCanvasElement, src: CanvasImageSource, sw: number, sh: number) => {
-    const g = c.getContext("2d")!, k = Math.max(c.width / sw, c.height / sh);
+    const g = c.getContext("2d", { willReadFrequently: true })!, k = Math.max(c.width / sw, c.height / sh);
+    g.globalCompositeOperation = "source-over";
     g.drawImage(src, (c.width - sw * k) / 2, (c.height - sh * k) / 2, sw * k, sh * k);
+    const d = g.getImageData(0, 0, c.width, c.height).data, best = new Map<number, [number, number]>();
+    for (let j = 0; j < d.length; j += 4) {
+      const r = d[j], gr = d[j + 1], bl = d[j + 2], hi = Math.max(r, gr, bl), score = hi - Math.min(r, gr, bl) + hi / 4;
+      const hue = Math.round(Math.atan2(Math.sqrt(3) * (gr - bl), 2 * r - gr - bl) * 2); // about 12 hue bins
+      if ((best.get(hue)?.[0] ?? -1) < score) best.set(hue, [score, j / 4]);
+    }
+    g.globalCompositeOperation = "lighten";
+    for (const [, n] of [...best.values()].sort((x, y) => y[0] - x[0]).slice(0, 3)) {
+      const x = n % c.width, y = Math.floor(n / c.width), o = n * 4, rad = c.width * 0.7;
+      const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+      grd.addColorStop(0, `rgb(${d[o]} ${d[o + 1]} ${d[o + 2]} / 0.7)`); grd.addColorStop(1, `rgb(${d[o]} ${d[o + 1]} ${d[o + 2]} / 0)`);
+      g.fillStyle = grd; g.fillRect(0, 0, c.width, c.height);
+    }
   };
   function ambient(src: string) {
     ambPoster = src;
@@ -388,34 +405,35 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp {
     --frame-shadow: var(--space-12);
     padding-block: var(--space-24) var(--space-96);
-    /* Nothing in a flight or a hover may widen the page on a phone. */
-    overflow-x: clip;
   }
   /* The background: the staged piece, huge and blurred, under an ink scrim. Colour is pushed as
      far as the text over it keeps AA (scripts measure it per piece; see the PR). */
   .xp-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--ink-950); }
-  .xp-amb { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: var(--xp-amb-filter, blur(48px) saturate(2.8) brightness(2.2)); transform: scale(1.25); transition: opacity calc(var(--motion-entry) * 2) var(--ease-out); }
+  .xp-amb { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: var(--xp-amb-filter, blur(48px) saturate(2.8) brightness(1.4)); transform: scale(1.25); transition: opacity calc(var(--motion-entry) * 2) var(--ease-out); }
   .xp-amb.on { opacity: 1; }
-  .xp-bg::after { content: ""; position: absolute; inset: 0; background: var(--scrim); }
-  /* Text keeps AA on three soft ink fields (the site's copy-scrim fill) under the header, the
-     caption and the frames; between them, and around the stage, the colour stays bright. */
-  .xp-head, .xp-capbox, .xp-frames { position: relative; isolation: isolate; }
-  .xp-head::before, .xp-capbox::before, .xp-frames::before {
-    content: ""; position: absolute; z-index: -1; inset: calc(var(--space-64) * -1); pointer-events: none;
-    background: var(--scrim-copy-fill); mask-composite: intersect;
-    /* Flat under the block and 16px past it, feathering out over the 48px beyond that. */
-    mask-image: linear-gradient(to bottom, transparent, var(--ink-950) var(--space-48), var(--ink-950) calc(100% - var(--space-48)), transparent), linear-gradient(to right, transparent, var(--ink-950) var(--space-48), var(--ink-950) calc(100% - var(--space-48)), transparent);
+  /* One even ink scrim over the whole wash, at the copy scrim's phone strength (70%) on every screen. */
+  html:root.scene-page:has(.xp-bg) { --scrim-copy-strength: var(--scrim-copy-mobile); }
+  .xp-bg::after { content: ""; position: absolute; inset: 0; background: var(--scrim-copy-fill); }
+  /* One even scrim for the whole wash; text keeps AA on an ink halo directly under its glyphs. */
+  .xp {
+    --xp-halo: var(--ink-950);
+    text-shadow: 0 0 var(--stroke-rule) var(--xp-halo), 0 0 var(--stroke-control) var(--xp-halo), 0 0 var(--stroke-frame) var(--xp-halo), 0 0 var(--space-4) var(--xp-halo), 0 0 var(--space-8) var(--xp-halo), 0 0 var(--space-8) var(--xp-halo), 0 0 var(--space-16) var(--xp-halo), 0 0 var(--space-32) var(--xp-halo);
   }
+  .xp-loupe { text-shadow: none; }
 
+  .xp-head { container-type: inline-size; }
   .xp .xp-title {
     margin: 0 0 var(--space-8);
     color: var(--text-accent);
-    font: var(--weight-bold) var(--type-page-title) / var(--leading-tight) var(--font-title);
+    /* The page-title clamp, capped by the header's width so the word fits at any text size. */
+    font: var(--weight-bold) min(var(--type-page-title), 12cqi) / var(--leading-tight) var(--font-title);
     hyphens: auto;
     letter-spacing: var(--track-caps);
     text-transform: uppercase;
   }
   /* Wide screens: the bar's page links stack in the top-right corner over the plate; the header keeps clear of them at any text size. */
+  /* Wide screens: square thumbnails, so the grid runs as deep as the stage column beside it. */
+  @media (width >= 900px) { .xp .xp-frame .xp-shot { aspect-ratio: var(--span, 1) / 1; } }
   @media (width >= 900px) { .xp-head { --xp-nav-clear: max(0px, var(--space-64) * 2 + var(--space-32) - var(--layout-frame-gutter)); padding-right: var(--xp-nav-clear); } }
   .xp .xp-lede { max-width: none; margin: 0; font-size: var(--type-body-lg); line-height: var(--leading-read); }
   .xp-filters { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-16); }
@@ -424,13 +442,15 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp kbd { font: inherit; padding: 0 var(--space-4); border: var(--stroke-rule) solid var(--text-muted); }
 
   /* The stage column is as wide as the stage can be while its caption and controls fit the first view. */
-  .xp-split { display: grid; grid-template-columns: minmax(0, min(58%, max(20rem, (100svh - 36rem) * 1.6))) minmax(0, 1fr); gap: var(--space-fluid-32-96); margin-top: var(--space-40); padding-top: var(--space-24); border-top: var(--stroke-rule) solid var(--text-muted); align-items: start; }
+  .xp-split { display: grid; grid-template-columns: minmax(0, min(58%, max(20rem, (100svh - 38rem) * 1.6))) minmax(0, 1fr); gap: var(--space-fluid-32-96); margin-top: var(--space-40); padding-top: var(--space-24); border-top: var(--stroke-rule) solid var(--text-muted); align-items: start; }
   .xp-stagecol { position: sticky; top: var(--space-96); }
 
   /* A frame: square, 3px, the earth block shadow. */
   .xp-shot, .xp-stage { position: relative; display: block; width: 100%; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; background: var(--bg-muted); border: var(--stroke-frame) solid var(--text-primary); box-shadow: var(--frame-shadow) var(--frame-shadow) 0 var(--accent-ground); }
   .xp-stagebox { position: relative; }
-  .xp-stage { aspect-ratio: 16 / 10; cursor: zoom-in; }
+  /* The stage shows the whole piece, letterboxed on the ambient; only the grid's thumbnails crop. */
+  .xp-stage { aspect-ratio: 16 / 10; cursor: zoom-in; background: transparent; }
+  .xp .xp-stage .media { object-fit: contain; }
   .xp-open { border: 0; cursor: pointer; }
   .xp-shot { aspect-ratio: 4 / 3; overflow: hidden; transition: transform var(--motion-ui) var(--ease-out), box-shadow var(--motion-ui) var(--ease-out), border-color var(--motion-ui) var(--ease-out); }
   .xp .media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -525,7 +545,8 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     .xp .xp-lede, .xp-cap h2, .xp-frame .t { font-size: var(--type-body); }
     .xp-filters { margin-top: var(--space-12); }
     .xp-split { margin-top: var(--space-16); padding-top: 0; }
-    .xp-stagecol { top: var(--space-64); z-index: 2; margin-inline: calc(var(--layout-frame-gutter) * -1); padding: var(--space-12) var(--layout-frame-gutter); border-bottom: var(--stroke-rule) solid var(--text-muted); }
+    /* Edge to edge; it clips the lock-in brackets' flight at the screen's edges, so the page never widens. */
+    .xp-stagecol { top: var(--space-64); z-index: 2; margin-inline: calc(var(--layout-frame-gutter) * -1); padding: var(--space-12) var(--layout-frame-gutter); border-bottom: var(--stroke-rule) solid var(--text-muted); overflow-x: clip; }
     .xp-stage { aspect-ratio: 16 / 9; }
     /* Stuck at the top while the frames scroll: a slim bar (a thumbnail, the title and Open big).
        The thumbnail keeps its width as text grows, so the title keeps whole words. */
