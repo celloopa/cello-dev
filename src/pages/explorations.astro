@@ -402,23 +402,39 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   rail.addEventListener("click", (e) => { const b = (e.target as Element).closest<HTMLElement>("button"); if (b && +b.dataset.i! !== cur) stepBig(+b.dataset.i! > cur ? 1 : -1, +b.dataset.i!); });
   dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeBig(); });
   dlg.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") stepBig(1); if (e.key === "ArrowLeft") stepBig(-1); });
-  // Swipe left or right in the big view.
+  // Swipe left or right in the big view to step; swipe down to close.
   let x0: number | null = null, y0 = 0;
   dlg.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   dlg.addEventListener("touchend", (e) => {
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) stepBig(dx < 0 ? 1 : -1);
+    // On a phone the big view fills the screen, so there is no page around it to tap: a swipe down
+    // from its top closes it, as Close does.
+    else if (dy > 96 && dy > Math.abs(dx) && dlg.scrollTop <= 0) closeBig();
   });
   // Arrow keys move between frames in the grid; elsewhere on the gallery they step the stage.
   document.addEventListener("keydown", (e) => {
     if (dlg.open || e.altKey || e.metaKey || e.ctrlKey) return;
     const t = e.target as Element, s = t.closest?.(".xp-shot");
     if (s) {
-      const list = [...frames.querySelectorAll<HTMLElement>(".xp-frame:not([hidden]) .xp-shot:not(:disabled)")], k = list.indexOf(s as HTMLElement);
-      const cols = getComputedStyle(frames).gridTemplateColumns.split(" ").length;
-      const to = ({ ArrowRight: k + 1, ArrowLeft: k - 1, ArrowDown: k + cols, ArrowUp: k - cols } as Record<string, number>)[e.key];
-      if (to !== undefined && list[to]) { e.preventDefault(); list[to].focus(); }
+      const shots = [...frames.querySelectorAll<HTMLButtonElement>(".xp-frame:not([hidden]) .xp-shot")], list = shots.filter((b) => !b.disabled);
+      let dest: HTMLElement | undefined;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") dest = list[list.indexOf(s as HTMLButtonElement) + (e.key === "ArrowRight" ? 1 : -1)];
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        // Up and down go by where the frames sit: the frame below (or above) in the same column,
+        // stepping over only the on-stage frame, which can't take focus.
+        // (Positions come from the frames' list items: a focused shot is nudged up by its hover lift.)
+        const box = (b: Element) => b.closest("li")!.getBoundingClientRect();
+        const dir = e.key === "ArrowDown" ? 1 : -1, here = box(s), x = here.left + here.width / 2;
+        const rows = [...new Set(shots.map((b) => Math.round(box(b).top)))].filter((t) => (t - Math.round(here.top)) * dir > 0).sort((a, b) => (a - b) * dir);
+        for (const row of rows) {
+          const inRow = shots.filter((b) => Math.round(box(b).top) === row), mid = (b: Element) => box(b).left + box(b).width / 2;
+          const near = inRow.find((b) => box(b).left <= x && x <= box(b).right) ?? inRow.sort((a, b) => Math.abs(mid(a) - x) - Math.abs(mid(b) - x))[0];
+          if (!near.disabled) { dest = near; break; }
+        }
+      }
+      if (dest) { e.preventDefault(); dest.focus(); }
       return;
     }
     if (t !== document.body && !t.closest?.(".xp-stagecol")) return;
@@ -453,7 +469,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   // scroll (once a frame), so a jump straight past the stage (End, a restored position) counts too.
   const stageBox = $(".xp-stagebox");
   let miniRaf = 0;
-  const miniCheck = () => { miniRaf = 0; const on = phone.matches && stageBox.getBoundingClientRect().bottom < parseFloat(getComputedStyle(mini).top); if (on !== mini.classList.contains("on")) { mini.classList.toggle("on", on); mini.inert = !on; } };
+  const miniCheck = () => { miniRaf = 0; const top = parseFloat(getComputedStyle(mini).top), on = phone.matches && stageBox.getBoundingClientRect().bottom < top && frames.getBoundingClientRect().bottom > top + mini.offsetHeight; if (on !== mini.classList.contains("on")) { mini.classList.toggle("on", on); mini.inert = !on; } };
   const miniQueue = () => { if (!miniRaf) miniRaf = requestAnimationFrame(miniCheck); };
   addEventListener("scroll", miniQueue, { passive: true });
   addEventListener("resize", miniQueue);
@@ -487,7 +503,6 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     /* The page-title clamp, capped by the header's width so the word fits at any text size, and
        never smaller than the lede under it. */
     font: var(--weight-bold) max(min(var(--type-page-title), 12cqi), var(--type-body)) / var(--leading-tight) var(--font-title);
-    hyphens: auto;
     letter-spacing: var(--track-caps);
     text-transform: uppercase;
   }
@@ -522,6 +537,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp-stage { aspect-ratio: 16 / 9; cursor: zoom-in; background: transparent; }
   .xp .xp-stage .media { object-fit: contain; }
   .xp-open { border: 0; cursor: pointer; }
+  .xp .xp-open { display: inline-flex; align-items: center; min-height: var(--touch-target); padding-inline: var(--space-12); }
   .xp-shot { aspect-ratio: 4 / 3; overflow: hidden; transition: transform var(--motion-ui) var(--ease-out), box-shadow var(--motion-ui) var(--ease-out), border-color var(--motion-ui) var(--ease-out); }
   .xp .media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .xp-shot img.media { transition: transform calc(var(--motion-entry) * 10) linear; }
@@ -564,7 +580,11 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp .big { font: var(--weight-bold) var(--type-page-title) / var(--leading-display) var(--font-title); color: var(--text-accent); }
   .xp-cap .big { grid-row: span 3; }
   .xp .label b { color: var(--text-accent); text-transform: capitalize; }
-  .xp-cap > *, .xp-lcap > *, .xp-frame .t { overflow-wrap: break-word; hyphens: auto; }
+  /* Normal wrapping; only a single word wider than its line may break. */
+  .xp-cap > *, .xp-lcap > *, .xp-frame .t { overflow-wrap: break-word; }
+  /* Narrow caption (a phone, or large text): the number sits above the words, which get the full width. */
+  .xp-capbox { container-type: inline-size; }
+  @container (width < 20em) { .xp .xp-cap { grid-template-columns: minmax(0, 1fr); } .xp .xp-cap .big { grid-row: auto; } }
   .xp-cap h2, .xp-lcap h2 { margin: 0; font: var(--weight-bold) var(--type-heading) / var(--leading-heading) var(--font-mono); }
   .xp-cap .note, .xp-lcap .note { margin: 0; max-width: var(--layout-measure-narrow); font-size: var(--type-body); line-height: var(--leading-read); }
   /* Words wait for the frame to land. */
@@ -673,7 +693,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     .xp-loupe { width: 100%; height: 100dvh; max-height: none; border: 0; padding: var(--space-16); }
     .xp-loupe-in { grid-template-columns: 1fr; align-content: center; min-height: 100%; }
     /* Close stays in reach at the top while the big view scrolls on a short screen. */
-    .xp .xp-close { position: sticky; top: 0; display: flex; width: fit-content; margin: 0 0 var(--space-8) auto; }
+    .xp .xp-loupe .xp-close { position: sticky; top: 0; right: auto; display: flex; width: fit-content; margin: 0 0 var(--space-8) auto; }
     .xp-big { width: min(100%, calc((100dvh - 24rem) * var(--ratio, 16 / 10))); }
   }
   @media (prefers-reduced-motion: reduce) {
