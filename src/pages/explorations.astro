@@ -224,10 +224,43 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   const AMB_W = 64;
   const ambSize = () => { const h = Math.round((AMB_W * innerHeight) / innerWidth); for (const c of [ambA, ambB]) { c.width = AMB_W; c.height = h; } };
   // A floor of colour: the piece's three most vivid colours, lightening it as wide soft blobs where
-  // they sit, so a dark clip (or the narrow strips a phone shows) still glows with its own hues.
+  // they sit, so the narrow strips a phone shows still glow with its own hues. A dark source (the
+  // screen clips) is not boosted as a whole, which turns any of them into the same olive: its wash is
+  // built only from its own vivid accents, each a blob at the place it sits, sized by how much of the
+  // picture it covers, on ink. It gets a gentler filter (data-dark).
+  const ambScan = document.createElement("canvas"); ambScan.width = 160; ambScan.height = 90;
   const ambDraw = (c: HTMLCanvasElement, src: CanvasImageSource, sw: number, sh: number) => {
     const g = c.getContext("2d", { willReadFrequently: true })!, k = Math.max(c.width / sw, c.height / sh);
+    const sg = ambScan.getContext("2d", { willReadFrequently: true })!, sk = Math.max(ambScan.width / sw, ambScan.height / sh);
+    sg.drawImage(src, (ambScan.width - sw * sk) / 2, (ambScan.height - sh * sk) / 2, sw * sk, sh * sk);
+    const sd = sg.getImageData(0, 0, ambScan.width, ambScan.height).data;
+    let lum = 0; for (let j = 0; j < sd.length; j += 4) lum += Math.max(sd[j], sd[j + 1], sd[j + 2]);
+    const dark = lum / (sd.length / 4) < 110;
+    c.toggleAttribute("data-dark", dark);
     g.globalCompositeOperation = "source-over";
+    if (dark) {
+      g.clearRect(0, 0, c.width, c.height);
+      // Accent colours by hue (about 12 bins): pixel count, centroid and average colour.
+      const bins = new Map<number, number[]>(), px = sd.length / 4;
+      for (let j = 0; j < sd.length; j += 4) {
+        const r = sd[j], gr = sd[j + 1], bl = sd[j + 2], hi = Math.max(r, gr, bl), ch = hi - Math.min(r, gr, bl);
+        if (hi < 60 || ch < hi * 0.45) continue;
+        const hue = Math.round(Math.atan2(Math.sqrt(3) * (gr - bl), 2 * r - gr - bl) * 2), n = j / 4;
+        const m = bins.get(hue) ?? [0, 0, 0, 0, 0, 0]; bins.set(hue, m);
+        m[0]++; m[1] += n % ambScan.width; m[2] += Math.floor(n / ambScan.width); m[3] += r; m[4] += gr; m[5] += bl;
+      }
+      // The commonest accent is the widest and strongest; the others sit over it, smaller and
+      // fainter, so each clip reads as its own mix rather than a grey of all of them.
+      const top3 = [...bins.values()].filter((m) => m[0] > px * 0.002).sort((x, y) => y[0] - x[0]).slice(0, 3);
+      for (const [cnt, sx, sy, sr, sgr, sb] of top3) {
+        const share = cnt / top3[0][0], top = Math.max(sr, sgr, sb), [r, gr, bl] = [sr, sgr, sb].map((v) => Math.round((v / top) * 255));
+        const x = (sx / cnt / ambScan.width) * c.width, y = (sy / cnt / ambScan.height) * c.height, rad = c.width * (0.3 + 0.5 * share);
+        const grd = g.createRadialGradient(x, y, 0, x, y, rad), a = 0.55 + 0.4 * Math.sqrt(share);
+        grd.addColorStop(0, `rgb(${r} ${gr} ${bl} / ${a})`); grd.addColorStop(1, `rgb(${r} ${gr} ${bl} / 0)`);
+        g.fillStyle = grd; g.fillRect(0, 0, c.width, c.height);
+      }
+      return;
+    }
     g.drawImage(src, (c.width - sw * k) / 2, (c.height - sh * k) / 2, sw * k, sh * k);
     const d = g.getImageData(0, 0, c.width, c.height).data, best = new Map<number, [number, number]>();
     for (let j = 0; j < d.length; j += 4) {
@@ -277,18 +310,21 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   };
   const vtName = (el: HTMLElement, name: string) => (el.style.viewTransitionName = name);
 
-  // The new piece flies out of its frame to the stage; the old one flies home.
+  // The new piece flies out of its frame to the stage; the old one flies home. On a phone scrolled
+  // past the stage, it flies into the slim bar instead, so the change is seen without losing the
+  // reader's place in the grid.
   function lift(i: number) {
     if (i === cur || i === undefined) return;
     const prev = cur, out = all[prev].querySelector<HTMLElement>(".xp-shot")!, inn = all[i].querySelector<HTMLElement>(".xp-shot")!;
     const hadFocus = document.activeElement === inn;
+    const dock = mini.classList.contains("on") ? miniThumb : stage, dockCap = dock === stage ? cap : miniT;
     stage.classList.remove("lock");
-    vtName(inn, `xp${i}`); vtName(stage, `xp${prev}`); vtName(cap, "xp-cap");
+    vtName(inn, `xp${i}`); vtName(dock, `xp${prev}`); vtName(dockCap, "xp-cap");
     vt(() => {
-      vtName(inn, ""); vtName(out, `xp${prev}`); vtName(stage, `xp${i}`);
+      vtName(inn, ""); vtName(out, `xp${prev}`); vtName(dock, `xp${i}`);
       cur = i; fill(i); stage.classList.add("lock");
       if (hadFocus) openBtn.focus({ preventScroll: true });
-    }).then(() => { vtName(out, ""); vtName(stage, ""); vtName(cap, ""); });
+    }).then(() => { vtName(out, ""); vtName(dock, ""); vtName(dockCap, ""); });
     if (reel) runReel();
   }
   const next = (d: number) => { const vis = visible(); return vis[(vis.indexOf(cur) + d + vis.length) % vis.length]; };
@@ -429,46 +465,42 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     --frame-shadow: var(--space-12);
     padding-block: var(--space-24) var(--space-96);
   }
+  /* One page-level scrim, no shapes: the copy scrim's ink behind the header at the top of the
+     page, fading out over 20rem into the open wash. (The pieces carry their own captions on mats.) */
+  main:has(> .xp-bg) { position: relative; background: linear-gradient(to bottom, var(--scrim-copy-fill), var(--scrim-copy-fill) 15rem, transparent 35rem); }
   /* The wash fades into the footer's ink before its rule, instead of stopping at it. */
-  main:has(> .xp-bg) { position: relative; }
   main:has(> .xp-bg)::after { content: ""; position: absolute; inset: auto 0 0; height: var(--space-96); background: linear-gradient(transparent, var(--bg-canvas)); pointer-events: none; }
   /* The background: the staged piece, huge and blurred, under an ink scrim. Colour is pushed as
      far as the text over it keeps AA (scripts measure it per piece; see the PR). */
   .xp-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--ink-950); }
   .xp-amb { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: var(--xp-amb-filter, blur(48px) saturate(2.8) brightness(2)); transform: scale(1.25); transition: opacity calc(var(--motion-entry) * 2) var(--ease-out); }
   .xp-amb.on { opacity: 1; }
+  .xp-amb[data-dark] { filter: var(--xp-amb-filter-dark, blur(48px) saturate(1.8) brightness(1.2)); }
   /* A light ink scrim over the whole wash; text gets more only where it sits (below). */
   html:root.scene-page:has(.xp-bg) { --scrim-copy-strength: var(--scrim-copy-mobile); }
   .xp-bg::after { content: ""; position: absolute; inset: 0; background: var(--scrim); }
-  /* Text keeps AA on a soft ink pad directly under each block of words: the copy scrim's fill,
-     continued past the block by a blurred shadow of the same ink, spread as wide as the blur so it
-     meets the block at full strength and shows no edge. The pads sit beneath all the page's content
-     (z-index -1), so a neighbour's pad never dims a word. */
-  .xp :is(.xp-title, .xp-lede, .xp-cap, .xp-frame .label, .xp-frame .t) { position: relative; }
-  .xp :is(.xp-title, .xp-lede, .xp-cap, .xp-frame .label, .xp-frame .t)::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: var(--scrim-copy-fill);
-    box-shadow: 0 0 var(--space-32) var(--space-32) var(--scrim-copy-fill);
-  }
-  .xp :is(.xp-title, .xp-lede) { width: fit-content; max-width: 100%; }
 
   .xp-head { container-type: inline-size; }
   .xp .xp-title {
     margin: 0 0 var(--space-8);
     color: var(--text-accent);
-    /* The page-title clamp, capped by the header's width so the word fits at any text size. */
-    font: var(--weight-bold) min(var(--type-page-title), 12cqi) / var(--leading-tight) var(--font-title);
+    /* The page-title clamp, capped by the header's width so the word fits at any text size, and
+       never smaller than the lede under it. */
+    font: var(--weight-bold) max(min(var(--type-page-title), 12cqi), var(--type-body)) / var(--leading-tight) var(--font-title);
     hyphens: auto;
     letter-spacing: var(--track-caps);
     text-transform: uppercase;
   }
-  /* Wide screens: the bar's page links stack in the top-right corner over the plate; the header keeps clear of them at any text size. */
-  @media (width >= 900px) { .xp-head { --xp-nav-clear: max(0px, var(--space-64) * 2 + var(--space-32) - var(--layout-frame-gutter)); padding-right: var(--xp-nav-clear); } }
+  /* Wide screens: the bar's page links stack in the top-right corner (they scroll with the page);
+     the whole gallery keeps clear of that stack at any text size, not just the header. */
+  @media (width >= 900px) { .xp { --xp-nav-clear: max(0px, var(--space-64) * 2 + var(--space-32) - var(--layout-frame-gutter)); padding-right: var(--xp-nav-clear); } }
   /* Wide screens: the lede and the filters share a row, so the stage can be larger above the fold. */
   @media (width >= 900px) {
     .xp-head { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: start; align-items: center; column-gap: var(--space-32); }
     .xp .xp-title { grid-column: 1 / -1; }
     .xp .xp-filters { margin-top: 0; }
+    /* At large text sizes the lede and filters stack under the title, so the lede keeps the width. */
+    @container (width < 60em) { .xp .xp-lede, .xp .xp-filters { grid-column: 1 / -1; } .xp .xp-filters { margin-top: var(--space-16); } }
     .xp .xp-progress { margin-top: var(--space-12); }
   }
   .xp .xp-lede { margin: 0; font-size: var(--type-body); line-height: var(--leading-read); }
@@ -479,7 +511,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp kbd { font: inherit; padding: 0 var(--space-4); border: var(--stroke-rule) solid var(--text-muted); }
 
   /* The stage column is as wide as the stage can be while its caption and controls fit the first view. */
-  .xp-split { display: grid; grid-template-columns: minmax(0, min(60%, max(20rem, (100svh - 32rem) * 16 / 9))) minmax(0, 1fr); gap: var(--space-fluid-32-96); margin-top: var(--space-40); padding-top: var(--space-24); border-top: var(--stroke-rule) solid var(--text-muted); align-items: start; }
+  .xp-split { display: grid; grid-template-columns: minmax(0, min(60%, max(20rem, (100svh - 34rem) * 16 / 9))) minmax(0, 1fr); gap: var(--space-fluid-32-96); margin-top: var(--space-40); padding-top: var(--space-24); border-top: var(--stroke-rule) solid var(--text-muted); align-items: start; }
   /* Sticks below the site bar (its menu ends 60px down) wherever the frames column is the taller. */
   .xp-stagecol { position: sticky; top: var(--space-96); }
 
@@ -527,7 +559,8 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp-progress i { display: block; height: 100%; transform: scaleX(0); transform-origin: left; background: var(--action-primary); }
   .xp-progress i.run { animation: enter-wipe var(--xp-reel) linear forwards; }
 
-  .xp-cap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4) var(--space-24); margin-top: var(--space-16); }
+  /* The caption sits on an ink mat under the stage, like a print's; the frames' captions match. */
+  .xp-cap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4) var(--space-24); margin-top: var(--space-16); padding: var(--space-16); background: var(--scrim-copy-fill); }
   .xp .big { font: var(--weight-bold) var(--type-page-title) / var(--leading-display) var(--font-title); color: var(--text-accent); }
   .xp-cap .big { grid-row: span 3; }
   .xp .label b { color: var(--text-accent); text-transform: capitalize; }
@@ -539,12 +572,15 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   .xp-ctlrow { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-12); align-items: center; }
   .xp-ctlrow .button[hidden] { display: none; }
 
-  .xp-frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: var(--space-24) var(--space-16); margin: 0; padding: 0; list-style: none; }
+  .xp-frames { --xp-col-gap: var(--space-16); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); gap: var(--space-16) var(--xp-col-gap); margin: 0; padding: 0; list-style: none; }
   .xp-frame[hidden] { display: none; }
   /* --span: the last frame widens to fill its row (set by the script). */
-  .xp-frame { grid-column: span var(--span, 1); }
-  .xp-frame .xp-shot { --frame-shadow: var(--space-8); border-width: var(--stroke-control); aspect-ratio: calc(4 * var(--span, 1)) / 3; }
-  .xp-frame .label { display: flex; flex-wrap: wrap; gap: 0 var(--space-8); justify-content: space-between; margin-top: var(--space-12); font-size: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
+  /* A frame is a print on an ink mat: the shot, then its caption strip. A widened frame keeps one
+     column's 4:3 height (the gaps it spans don't make it taller), so its caption lines up. */
+  .xp-frame { grid-column: span var(--span, 1); container-type: inline-size; padding-bottom: var(--space-8); background: var(--scrim-copy-fill); }
+  .xp-frame .xp-shot { --frame-shadow: var(--space-8); border-width: var(--stroke-control); aspect-ratio: auto; height: calc((100cqi - (var(--span, 1) - 1) * var(--xp-col-gap)) / var(--span, 1) * 3 / 4); }
+  .xp-frame :is(.label, .t) { padding-inline: var(--space-12); }
+  .xp-frame .label { display: flex; flex-wrap: wrap; gap: 0 var(--space-8); justify-content: space-between; margin-top: var(--space-8); font-size: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
   .xp-frame .label b { color: var(--text-accent); }
   .xp-frame .t { margin-top: var(--space-4); font: var(--weight-bold) var(--type-body) / var(--leading-title) var(--font-mono); }
   /* On stage: the staged piece's frame stays in place, dimmed, with its number over it. */
@@ -616,7 +652,11 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     }
     .xp-mini::before { content: ""; position: absolute; inset: auto 0 100%; height: calc(var(--space-12) + var(--touch-target) + var(--space-4)); background: var(--bg-plate); }
     .xp-mini.on { visibility: visible; transform: none; opacity: 1; }
-    .xp-mini-in { display: grid; grid-template-columns: minmax(0, 22%) auto minmax(0, 1fr); grid-template-areas: "thumb title title" "thumb next open"; align-items: center; gap: var(--space-8) var(--space-12); }
+    .xp-mini-in { display: grid; grid-template-columns: minmax(0, min(22%, var(--space-96))) auto minmax(0, 1fr); grid-template-areas: "thumb title title" "thumb next open"; align-items: center; gap: var(--space-8) var(--space-12); }
+    /* A tablet's width fits it all on one compact row. */
+    @container xpmini (width >= 34em) {
+      .xp-mini-in { grid-template-columns: var(--space-96) minmax(0, 1fr) auto auto; grid-template-areas: "thumb title next open"; }
+    }
     .xp-mini-thumb { grid-area: thumb; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: var(--stroke-control) solid var(--text-primary); }
     .xp-mini-t { grid-area: title; font: var(--weight-bold) var(--type-body) / var(--leading-title) var(--font-mono); color: var(--text-primary); overflow-wrap: normal; }
     .xp .xp-mini-next { grid-area: next; min-height: var(--touch-target); }
@@ -629,9 +669,11 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     .xp .big { font-size: var(--type-section-title); }
     .xp-cap .note { display: none; }
     .xp-ctlrow { margin-top: var(--space-12); }
-    .xp-frames { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: var(--space-16) var(--space-12); }
+    .xp-frames { --xp-col-gap: var(--space-12); grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: var(--space-16) var(--xp-col-gap); }
     .xp-loupe { width: 100%; height: 100dvh; max-height: none; border: 0; padding: var(--space-16); }
-    .xp-loupe-in { grid-template-columns: 1fr; align-content: center; min-height: 100%; padding-top: var(--space-48); }
+    .xp-loupe-in { grid-template-columns: 1fr; align-content: center; min-height: 100%; }
+    /* Close stays in reach at the top while the big view scrolls on a short screen. */
+    .xp .xp-close { position: sticky; top: 0; display: flex; width: fit-content; margin: 0 0 var(--space-8) auto; }
     .xp-big { width: min(100%, calc((100dvh - 24rem) * var(--ratio, 16 / 10))); }
   }
   @media (prefers-reduced-motion: reduce) {
