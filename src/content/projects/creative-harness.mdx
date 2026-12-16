@@ -1,0 +1,94 @@
+---
+title: Creative Harness
+description: "How I make graphics, video and music with AI agents: separate tools that pass plain files to each other. Three pieces are open to try today, and four are still in the workshop."
+techStack:
+  - Atomic
+  - Slate
+  - Second Chair
+  - Tabor Shelf
+  - Hive
+  - Cello Kit
+role: Designer and owner
+engagement: My process · In progress
+highlights:
+  - Separate tools for graphics, video, music and references, so you can take one and leave the rest
+  - "Three plain files carry the work between them: story.json, style.json and atomic.json"
+  - Tabor Shelf, Second Chair and the agent kit prompts are public today
+  - Atomic, Slate, Hive and Cello Kit are still in the workshop
+  - The handoffs between tools still run through me, and this page says so
+featured: false
+complete: true
+order: 5
+---
+
+Friends keep asking how my setup works. It's a handful of separate tools that hand each other plain files, and you can use one without the others.
+
+## What is the Creative Harness?
+
+It's my name for the tools I make things with, and the files that pass between them.
+
+- Atomic is where I draw graphics and build design systems.
+- Slate is where I cut video and motion.
+- Second Chair lets an AI helper work inside my Ableton Live set.
+- Tabor Shelf is the reference shelf my agents and I share.
+- Hive is the workspace where my agents and I track work.
+- Cello Kit is my headless UI kit, `@cello-kit/ui`. It holds behavior with no look of its own: keyboard handling, focus and reduced motion.
+
+Each tool does one job and has its own look. When I open Atomic I'm drawing, and when I open Slate I'm cutting.
+
+## Which files carry the work?
+
+Three plain files sit in a project folder. Any tool can read them, and so can a person.
+
+- `story.json` says what happens, in order. A fifteen-second video is a short list of beats.
+- `style.json` holds type, colour and spacing.
+- `atomic.json` is the Atomic document: the frames, the layers and the parts I can reuse.
+
+The look lives in its own file. I can swap `style.json` and the words in `story.json` stay put. I can change a typeface without asking an agent to rewrite the story.
+
+Plain files also mean nothing is locked inside one app. If I replace a tool next year, the files still open.
+
+## Why keep the tools separate?
+
+Each one can ship when it's ready. Tabor Shelf went public while Atomic was still on my desk.
+
+You can take one piece. Tabor Shelf runs with nothing else of mine installed. Second Chair needs Ableton Live and an AI app, and nothing from this list.
+
+Each one stays on one job, and that keeps it fast.
+
+## What can you try today?
+
+### Tabor Shelf
+
+A reference shelf that you and your AI agents share. Save a link with one note, and any agent you connect can find it later. It runs on your own computer.
+
+Open source under MIT. Start at [tabor.cello.design](https://tabor.cello.design), or go to the code at [github.com/celloopa/tabor-shelf](https://github.com/celloopa/tabor-shelf). The repo has an install prompt you paste into Claude Code or Codex. The [Tabor Shelf page](/projects/tabor-shelf/) has the longer story.
+
+### Second Chair
+
+It puts the AI helper you already use inside your Ableton Live set. You ask in plain words. It reads the set, checks your levels, sets up effects, writes automation and explains each step. It asks before it changes your set, and it can take back its own changes.
+
+Open source under MIT, and in beta. It needs Ableton Live 12.3 or newer and Node 24, on Windows or a Mac. Get it at [github.com/celloopa/second-chair](https://github.com/celloopa/second-chair).
+
+### The agent kit prompts
+
+Three prompts for Claude Code that set up a lead, a worker, an evaluator and a shipper. You hand off a ticket and come back to a checked build. They're free to copy at [/agent-kit](/agent-kit/).
+
+## What's still in the workshop?
+
+These four run on my own machines. None has a public download yet, so I'm only describing them.
+
+- Atomic: a native design app for graphics, components and design systems. Agents can author and check a project through its own tool server, and every change lands as one undo step.
+- Slate: a native app for video and motion. It can link to graphics made in Atomic.
+- Hive: the workspace where my agents and I track work. Eight small pieces from it are on the [parts page](/parts/), running on made-up data.
+- Cello Kit: `@cello-kit/ui` is changing from a house style into a bank of behaviors with no look attached. Each app paints its own.
+
+I'll move a tool up to the list above on the day you can install it.
+
+## Where does it stand?
+
+The tools exist, and the files pass between them. The handoffs still run through me. When I change something in one tool, I carry that change to the others myself.
+
+The loop I'm building toward closes that gap. My edit in one tool becomes a rule the agents respect in the others. That part is unfinished.
+
+Next I want to make one small real piece across all of them, start to finish. When it exists I'll write it up here with the files.

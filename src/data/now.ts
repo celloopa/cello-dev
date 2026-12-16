@@ -3,7 +3,8 @@
  * visitor can open today first. Facts come from Brain inbox/2026-11-20-cello-design-current-work-
  * states.md; Cello's pick on CDEV-61 lets the page name Crest, Tabor and Plate, with demo data
  * only (screens use demo data only, CDEV-68). Never put his own plan, meals,
- * workouts or saves here.
+ * workouts or saves here. The Tabor entry is Tabor Shelf, the public open-source shelf (his
+ * answer on CDEV-191); it has no image until there is a demo-data screen of the shelf.
  *
  *   hook    the heading: the reader's problem in their words
  *   name    the product, bold at the start of the first paragraph
@@ -28,8 +29,8 @@ export interface NowEntry {
 export const nowPage = {
   title: "What I’m building now",
   description:
-    "What Cello is building now: Ghosted, the agent kit and Pocket Startup, Crest, Tabor, Plate and Second Chair, with what each one does and where it stands.",
-  lede: "Three of these are live today: Ghosted, the agent kit and Second Chair’s code. The rest I use myself while I build them.",
+    "What Cello is building now: Ghosted, Tabor Shelf, the agent kit and Pocket Startup, Plate and Second Chair, with what each one does and where it stands.",
+  lede: "Four of these are live today: Ghosted, Tabor Shelf, the agent kit and Second Chair’s code. The rest I use myself while I build them.",
 } as const;
 
 export const nowEntries: NowEntry[] = [
@@ -45,6 +46,21 @@ export const nowEntries: NowEntry[] = [
     links: [
       { href: "https://ghosted.cello.design", label: "Try Ghosted", external: true },
       { href: "/projects/ghosted/", label: "Read the Ghosted case study" },
+    ],
+  },
+  {
+    id: "tabor",
+    hook: "Every new AI chat starts with no memory of what the last one read",
+    name: "Tabor Shelf",
+    body: [
+      "is a reference shelf that you and your AI agents share. Save a link with one note in your own words, and any agent you connect can search for it later. It runs on your own computer, and a fresh install calls no outside model.",
+      "It’s open source. Paste the install prompt from the repo into Claude Code or Codex and it sets the shelf up and connects itself. The rest of Tabor, where I save reels and search them by what was said, is still private.",
+    ],
+    status: "Open source under MIT, and you can install it from the repo today.",
+    links: [
+      { href: "https://tabor.cello.design", label: "See Tabor Shelf", external: true },
+      { href: "https://github.com/celloopa/tabor-shelf", label: "Get Tabor Shelf on GitHub", external: true },
+      { href: "/projects/tabor-shelf/", label: "Read about Tabor Shelf" },
     ],
   },
   {
@@ -68,17 +84,6 @@ export const nowEntries: NowEntry[] = [
     status: "In daily use by me since October. Not public yet.",
     links: [],
     image: { src: "/images/now/crest.webp", alt: "Crest on iPhone with demo data: a missed block waiting in Catch up with choices for where it goes, and a day where proposed changes wait for Keep or Reject" },
-  },
-  {
-    id: "tabor",
-    hook: "Find the reel you saved by what was said in it",
-    name: "Tabor",
-    body: [
-      "saves a TikTok, Instagram or YouTube link with a line you write in your own words, then puts it on a board with a transcript, so you can search for the clip by what someone said in it. It runs on Mac and Windows.",
-    ],
-    status: "In use by me. Not public yet.",
-    links: [],
-    image: { src: "/images/now/tabor.webp", alt: "Tabor on a Mac with demo data: a moodboard of public-domain images and links, with a proposed connection waiting for Keep or Dismiss" },
   },
   {
     id: "plate",
