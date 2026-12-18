@@ -3,104 +3,349 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Atomic — Interactive Preview &amp; DesignBench v2</title>
+<title>Atomic · Native GPU Design Engine</title>
 <style>
   :root {
-    --bg: #0b0d12;
-    --surface: #141821;
-    --surface-2: #1b2130;
-    --border: #262e40;
-    --ink: #f2f4f8;
-    --muted: #9aa4b8;
+    --bg: #0c0f15;
+    --surface: rgba(19, 23, 32, 0.84);
+    --surface-solid: #131720;
+    --surface-2: rgba(25, 31, 44, 0.88);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --ink: #f3f5fa;
+    --muted: #98a2b3;
     --accent: #ff4d2e;
-    --accent-soft: rgba(255, 77, 46, 0.14);
-    --cyan: #00e5ff;
+    --accent-soft: rgba(255, 77, 46, 0.16);
+    --cobalt: #3b82f6;
     --green: #4ade80;
     --amber: #fbbf24;
-    --radius: 12px;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --radius: 14px;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   }
   [data-theme="light"] {
-    --bg: #f6f7f9;
-    --surface: #ffffff;
-    --surface-2: #eef1f5;
-    --border: #d8dee8;
-    --ink: #11151f;
-    --muted: #525d70;
-    --accent-soft: rgba(255, 77, 46, 0.10);
-  }
-  [data-theme="cyan"] {
-    --accent: #00e5ff;
-    --accent-soft: rgba(0, 229, 255, 0.14);
+    --bg: #f3f5f9;
+    --surface: rgba(255, 255, 255, 0.88);
+    --surface-solid: #ffffff;
+    --surface-2: rgba(238, 241, 247, 0.92);
+    --border: rgba(15, 23, 42, 0.10);
+    --border-strong: rgba(15, 23, 42, 0.18);
+    --ink: #111622;
+    --muted: #525d71;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--bg);
+    background-color: var(--bg);
     color: var(--ink);
     font-family: var(--sans);
     font-size: 14px;
     line-height: 1.55;
-    transition: background 180ms ease, color 180ms ease;
+    position: relative;
+    overflow-x: hidden;
   }
+  /* Atomic Desktop Home UI signature backdrop: cobalt left wash + olive-moss right wash + fine halftone dot-matrix */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(ellipse 68% 72% at 14% 42%, rgba(44, 66, 128, 0.48) 0%, transparent 66%),
+      radial-gradient(ellipse 58% 68% at 88% 48%, rgba(62, 84, 52, 0.42) 0%, transparent 66%),
+      radial-gradient(ellipse 50% 42% at 50% 96%, rgba(25, 36, 62, 0.35) 0%, transparent 70%),
+      var(--bg);
+    pointer-events: none;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
+    background-size: 14px 14px;
+    mask-image: radial-gradient(ellipse 88% 82% at 50% 42%, #000 35%, rgba(0,0,0,0.28) 100%);
+    pointer-events: none;
+  }
+  [data-theme="light"] body::before {
+    background:
+      radial-gradient(ellipse 68% 72% at 14% 42%, rgba(99, 132, 224, 0.18) 0%, transparent 66%),
+      radial-gradient(ellipse 58% 68% at 88% 48%, rgba(108, 146, 94, 0.16) 0%, transparent 66%),
+      var(--bg);
+  }
+  [data-theme="light"] body::after {
+    background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  }
+
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
-  .topbar {
+  code { font-family: var(--mono); font-size: 12px; }
+
+  /* Top window chrome bar matching Atomic Desktop Home */
+  .chrome-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(12, 15, 21, 0.72);
+    border-bottom: 1px solid var(--border);
+  }
+  [data-theme="light"] .chrome-bar { background: rgba(243, 245, 249, 0.80); }
+  .chrome-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 11px 22px;
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 28px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
-  .brand-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-  .nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: -0.02em; color: var(--ink); }
+  .brand-mark { width: 20px; height: 20px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; box-shadow: 0 0 14px var(--accent-soft); }
+  .brand-mark::after { content: ""; width: 6px; height: 6px; border-radius: 999px; background: #0c0f15; }
+  .chrome-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .device-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding: 4px 10px; }
+  .dot-live { width: 7px; height: 7px; border-radius: 999px; background: var(--green); box-shadow: 0 0 8px rgba(74, 222, 128, 0.65); }
+
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--ink);
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
+    transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
   }
-  .btn:hover { border-color: var(--accent); text-decoration: none; }
-  .btn-primary { background: var(--accent); color: #0b0d12; border-color: var(--accent); }
+  .btn:hover { border-color: rgba(255,255,255,0.34); text-decoration: none; }
+  .btn-primary {
+    background: var(--accent);
+    color: #0b0d12;
+    border-color: var(--accent);
+    padding: 10px 16px;
+    font-size: 13.5px;
+    box-shadow: 0 8px 26px rgba(255, 77, 46, 0.28);
+  }
+  .btn-primary:hover { filter: brightness(1.06); }
   .btn-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-  h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; letter-spacing: -0.03em; margin: 0 0 12px; }
-  h2 { font-size: 20px; letter-spacing: -0.02em; margin: 0 0 8px; }
-  h3 { font-size: 14px; margin: 0 0 6px; }
-  .lead { color: var(--muted); font-size: 15px; max-width: 740px; margin: 0 0 20px; }
-  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-  .pill {
+  .keycap {
     font-family: var(--mono);
-    font-size: 11px;
-    padding: 4px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(11, 13, 18, 0.22);
+    border: 1px solid rgba(11, 13, 18, 0.24);
+    color: inherit;
+  }
+  .btn:not(.btn-primary) .keycap {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--border);
     color: var(--muted);
   }
-  .pill strong { color: var(--ink); }
-  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-  .card {
+
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 26px 22px 84px; }
+
+  /* 3-Column Asymmetric Atomic Home Stage */
+  .home-stage {
+    display: grid;
+    grid-template-columns: minmax(250px, 0.92fr) minmax(380px, 1.48fr) minmax(280px, 1fr);
+    gap: 28px;
+    align-items: center;
+    padding: 36px 0 34px;
+  }
+  @media (max-width: 1080px) {
+    .home-stage { grid-template-columns: 1fr; min-height: auto; }
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: #7aa2ff; }
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(34px, 4vw, 48px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin: 0 0 12px;
+  }
+  h2 { font-family: var(--display); font-size: 20px; letter-spacing: -0.02em; margin: 0 0 6px; }
+  h3 { font-size: 13.5px; margin: 0 0 4px; }
+  .hero-sub { color: var(--muted); font-size: 14.5px; margin: 0 0 20px; max-width: 340px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .hero-meta { font-family: var(--mono); font-size: 11.5px; color: var(--muted); opacity: 0.85; }
+
+  /* Center Preview Window — mirrors Atomic's # motion-loops Home preview */
+  .stage-window {
+    background: rgba(14, 17, 23, 0.82);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(18px);
+  }
+  .stage-head, .stage-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 4px;
+  }
+  .stage-head { margin-bottom: 10px; }
+  .stage-foot { margin-top: 10px; }
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .stage-tile {
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: #0a0d13;
+    aspect-ratio: 16 / 10;
+    position: relative;
+  }
+  .stage-tile video, .stage-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .stage-tile-tag {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(11, 13, 18, 0.82);
+    color: #e4e8f2;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .stage-alpha-strip {
+    margin-top: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    height: 118px;
+    position: relative;
+  }
+  .stage-alpha-strip video { width: 100%; height: 100%; object-fit: cover; object-position: left bottom; display: block; }
+
+  /* Right Rail — mirrors Atomic Home's BUILT BY AGENTS + STARTER GALLERY */
+  .rail-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rail-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 18px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .rail-pill:hover { border-color: var(--accent); text-decoration: none; }
+  .badge-agent {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(122, 162, 255, 0.16);
+    color: #9ec0ff;
+    margin-left: 6px;
+  }
+  .gallery-list { display: grid; gap: 8px; }
+  .gallery-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     background: var(--surface);
     border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .gallery-row:hover { border-color: var(--accent); background: var(--surface-2); text-decoration: none; }
+  .gallery-row .title { font-weight: 600; font-size: 13px; }
+  .gallery-row .sub { color: var(--muted); font-size: 11.5px; }
+  .cat-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Bottom Status Dock matching Atomic Desktop Home footer */
+  .dock-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 34px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .dock-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .dock-tab {
+    padding: 4px 9px;
+    border-radius: 7px;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid transparent;
+  }
+  .dock-tab:hover, .dock-tab.active {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--border);
+    text-decoration: none;
+  }
+
+  /* Sections below the fold */
+  .card {
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px;
-    margin-bottom: 18px;
+    padding: 20px;
+    margin-bottom: 20px;
   }
   .section-head {
     display: flex;
@@ -110,158 +355,238 @@
     gap: 10px;
     margin-bottom: 14px;
   }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .muted { color: var(--muted); font-size: 12.5px; }
-  .mono { font-family: var(--mono); font-size: 12px; }
-  .notice {
-    border-left: 3px solid var(--accent);
-    background: var(--surface-2);
-    padding: 10px 14px;
-    border-radius: 0 8px 8px 0;
-    font-size: 12.5px;
-    color: var(--muted);
-    margin-bottom: 24px;
-  }
-  .notice strong { color: var(--ink); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
-  /* Split compare widget */
-  .compare-shell {
-    position: relative;
-    width: 100%;
-    max-width: 390px;
-    aspect-ratio: 390 / 844;
-    margin: 0 auto;
-    border-radius: 14px;
-    overflow: hidden;
+  .plate-stage {
+    background: rgba(8, 10, 14, 0.72);
     border: 1px solid var(--border);
-    background: #0a0c10;
-    user-select: none;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
   }
-  .compare-shell img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
+  .plate-stage img { max-height: 620px; width: auto; max-width: 100%; border-radius: 8px; display: block; }
+
+  .alpha-checker {
+    background-image:
+      linear-gradient(45deg, #222834 25%, transparent 25%),
+      linear-gradient(-45deg, #222834 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #222834 75%),
+      linear-gradient(-45deg, transparent 75%, #222834 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    background-color: #151922;
   }
-  .compare-top {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    clip-path: inset(0 50% 0 0);
+  .alpha-photo { background: radial-gradient(circle at 22% 28%, #ff4d2e 0%, #243b6b 48%, #0b0d12 100%); }
+  .alpha-light { background: #eef2f8; }
+  .alpha-dark { background: #090b10; }
+
+  /* Split compare */
+  .compare-shell {
+    position: relative; width: 100%; max-width: 390px; aspect-ratio: 390 / 844;
+    margin: 0 auto; border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+    background: #0a0c10; user-select: none;
   }
-  .compare-line {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 2px;
-    background: var(--accent);
-    box-shadow: 0 0 12px var(--accent);
-    pointer-events: none;
-  }
-  .compare-tag {
-    position: absolute;
-    top: 10px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-family: var(--mono);
-    font-size: 10px;
-    background: rgba(11, 13, 18, 0.85);
-    color: #fff;
-    border: 1px solid rgba(255,255,255,0.16);
-  }
-  .tag-l { left: 10px; }
-  .tag-r { right: 10px; }
+  .compare-shell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .compare-top { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 50% 0 0); }
+  .compare-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--accent); box-shadow: 0 0 12px var(--accent); pointer-events: none; }
+  .compare-tag { position: absolute; top: 10px; padding: 3px 8px; border-radius: 999px; font-family: var(--mono); font-size: 10px; background: rgba(11,13,18,0.88); color: #fff; border: 1px solid rgba(255,255,255,0.16); }
+  .tag-l { left: 10px; } .tag-r { right: 10px; }
   .slider-wrap { max-width: 390px; margin: 12px auto 0; }
   .slider-wrap input[type=range] { width: 100%; accent-color: var(--accent); cursor: ew-resize; }
 
-  /* Interactive lint & pin sandbox */
   .sandbox-box {
-    background: var(--surface-2);
+    background: rgba(10, 13, 19, 0.85);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 14px;
     font-family: var(--mono);
     font-size: 12px;
     white-space: pre-wrap;
-    min-height: 128px;
+    min-height: 156px;
   }
-  .ok { color: var(--green); }
-  .err { color: var(--accent); }
-  .warn { color: var(--amber); }
+  .ok { color: var(--green); } .err { color: var(--accent); } .warn { color: var(--amber); }
 
-  /* Prototype iframe */
-  .proto-frame {
-    width: 100%;
-    height: 620px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: #0a0c10;
-  }
-
-  .gallery-img {
-    width: 100%;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    display: block;
-    background: #0a0c10;
-  }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .blind-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+  .blind-card.voted { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .blind-card img { max-width: 280px; width: 100%; border-radius: 10px; border: 1px solid var(--border); margin: 0 auto 10px; display: block; }
+  .gallery-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; background: #0a0c10; }
+  .proto-frame { width: 100%; height: 620px; border: 1px solid var(--border); border-radius: 12px; background: #0a0c10; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="brand"><span class="brand-dot"></span><span>Atomic · Public Preview</span></div>
-    <div class="nav">
-      <a class="btn btn-primary" href="./benchmark.html">DesignBench v2 Report</a>
-      <a class="btn" href="./mcp-manual.html">136-Entry MCP Manual</a>
-      <a class="btn" href="./prototype.html">Live Prototype</a>
-      <a class="btn" href="https://github.com/celloopa/atomic-preview/releases/tag/v0.1.0-preview.1" target="_blank" rel="noopener">Windows Preview Binary</a>
-      <button class="btn" id="themeBtn" type="button">Theme: Dark</button>
+
+<header class="chrome-bar">
+  <div class="chrome-inner">
+    <a class="brand" href="#"><span class="brand-mark"></span><span>Atomic</span></a>
+    <div class="chrome-right">
+      <span class="device-pill"><span class="dot-live"></span>On this device · 0 telemetry</span>
+      <a class="btn" href="./mcp-manual.html">MCP Manual <span class="keycap">137</span></a>
+      <a class="btn" href="./benchmark.html">DesignBench v2</a>
+      <a class="btn" href="https://github.com/celloopa/atomic-preview/releases/tag/v0.1.0-preview.1" target="_blank" rel="noopener">+ Download preview</a>
+      <button class="btn" id="themeBtn" type="button">Dark</button>
     </div>
   </div>
+</header>
 
-  <h1>Native GPU design engine built for human + agent co-authoring.</h1>
-  <p class="lead">
-    Atomic is a standalone native Rust desktop design tool with a built-in 17-tool stdio MCP server over plain project folders.
-    Private source stays private; this page hosts real Atomic-exported artifacts, interactive proof of fail-closed guardrails,
-    the searchable MCP manual, and the sanitized DesignBench v2 &amp; Decision-Tier report.
-  </p>
+<div class="wrap">
+  <!-- 3-Column Asymmetric Atomic Home Stage -->
+  <section class="home-stage">
+    <div>
+      <div class="eyebrow">Native GPU Design Engine</div>
+      <h1>Atomic</h1>
+      <p class="hero-sub">
+        Mac and Windows design app over plain local files with an 18-tool stdio MCP server, sub-millisecond lint, fail-closed taste pins, and 60 fps straight-alpha video.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/celloopa/atomic-preview/releases/download/v0.1.0-preview.1/atomic-macos-arm64.zip">Download macOS <span class="keycap">arm64</span></a>
+        <a class="btn" href="https://github.com/celloopa/atomic-preview/releases/download/v0.1.0-preview.1/atomic-windows-x86_64.zip">Windows <span class="keycap">x64</span></a>
+      </div>
+      <div class="hero-meta">
+        Private source stays private · Verified binaries &amp; SHA256SUMS · 0.089 ms engine lint on M1 Pro
+      </div>
+    </div>
 
-  <div class="pill-row">
-    <span class="pill"><strong>DesignBench v2.0:</strong> 94/100 vs Figma 80.5 · Paper 73.5</span>
-    <span class="pill"><strong>Decision 2 Micro-Bench:</strong> 35/35 · 2.2s · $0.0016 (904× cheaper than Opus 5.5)</span>
-    <span class="pill"><strong>Guardrails:</strong> &lt;1 ms offline lint · fail-closed tastePins · local branches</span>
-  </div>
+    <!-- Center Live Darkroom Stage (same layout grammar as Atomic Home preview) -->
+    <div class="stage-window">
+      <div class="stage-head">
+        <span># motion-loops</span>
+        <span>Metal · 60 fps</span>
+      </div>
+      <div class="stage-grid">
+        <div class="stage-tile">
+          <video autoplay loop muted playsinline preload="metadata" src="./assets/shader-sweep.mp4"></video>
+          <span class="stage-tile-tag">chromatic-glass · phase 0→1</span>
+        </div>
+        <div class="stage-tile">
+          <video autoplay loop muted playsinline preload="metadata" src="./assets/mesh-morph.mp4"></video>
+          <span class="stage-tile-tag">3×3 2D mesh · M0→M1→M0</span>
+        </div>
+      </div>
+      <div id="heroAlpha" class="stage-alpha-strip alpha-checker">
+        <video autoplay loop muted playsinline preload="metadata" poster="./assets/alpha-overlay-still.png" src="./assets/alpha-overlay.webm"></video>
+        <span class="stage-tile-tag" style="right:8px;left:auto">ProRes 4444 / VP9 straight alpha</span>
+      </div>
+      <div class="stage-foot">
+        <span>atomic-public-site</span>
+        <span style="display:flex;gap:6px;align-items:center">
+          <button class="btn btn-active" style="padding:2px 7px;font-size:10.5px" data-alpha="alpha-checker" type="button">Checker</button>
+          <button class="btn" style="padding:2px 7px;font-size:10.5px" data-alpha="alpha-photo" type="button">Gradient</button>
+          <button class="btn" style="padding:2px 7px;font-size:10.5px" data-alpha="alpha-light" type="button">Light</button>
+          <button class="btn" style="padding:2px 7px;font-size:10.5px" data-alpha="alpha-dark" type="button">Obsidian</button>
+        </span>
+      </div>
+    </div>
 
-  <div class="notice">
-    <strong>Preview scope &amp; honesty note:</strong> The browser demos below run against real exported Atomic artifacts (PNGs, native <code>prototype_html</code>, and 136-entry MCP manual) with zero source code exposed. To run a real live MCP edit + lint + PNG render locally, download the tested Windows x64 preview bundle from
-    <a href="https://github.com/celloopa/atomic-preview/releases/tag/v0.1.0-preview.1" target="_blank" rel="noopener">celloopa/atomic-preview (v0.1.0-preview.1)</a>
-    (unsigned binary with SHA-256 checksums and included <code>demo-project/</code> + verification script).
-  </div>
+    <!-- Right Rail (mirrors BUILT BY AGENTS + STARTER GALLERY) -->
+    <div>
+      <div class="rail-label"><span class="dot-live" style="background:#7aa2ff;box-shadow:none"></span>Public Preview · Ready (2)</div>
+      <a class="rail-pill" href="https://github.com/celloopa/atomic-preview/releases/tag/v0.1.0-preview.1" target="_blank" rel="noopener">
+        <div>
+          <div style="font-weight:600;font-size:13px">v0.1.0-preview.1 <span class="badge-agent">18 MCP tools</span></div>
+          <div class="muted" style="font-size:11.5px">macOS arm64 (26.3 MiB) · Win x64 (29.5 MiB)</div>
+        </div>
+        <span style="color:var(--green);font-weight:700">✓</span>
+      </a>
 
-  <!-- Demo 1: Visual Branch Compare & Taste-Pin Guardrail -->
-  <div class="card">
+      <div class="rail-label">Explore Atomic</div>
+      <div class="gallery-list">
+        <a class="gallery-row" href="#plates">
+          <div>
+            <div class="title">Designed Inside Atomic</div>
+            <div class="sub">Hero, Architecture, Benchmarks &amp; Mobile plates</div>
+          </div>
+          <span class="cat-tag">IDENTITY</span>
+        </a>
+        <a class="gallery-row" href="#guardrails">
+          <div>
+            <div class="title">Taste Pins &amp; Combined Frontier + Decision</div>
+            <div class="sub">TASTE_PINNED · returnPng: on_fail · swapVerify</div>
+          </div>
+          <span class="cat-tag">WORKFLOW</span>
+        </a>
+        <a class="gallery-row" href="#arena">
+          <div>
+            <div class="title">Blind Taste Arena (Sealed Key)</div>
+            <div class="sub">Judge Layer 2 X vs Y plates without bias</div>
+          </div>
+          <span class="cat-tag">ARENA</span>
+        </a>
+        <a class="gallery-row" href="#prototype">
+          <div>
+            <div class="title">Native Clickable Prototype Export</div>
+            <div class="sub">Standalone prototype_html + live token swap</div>
+          </div>
+          <span class="cat-tag">PROTOTYPE</span>
+        </a>
+        <a class="gallery-row" href="./benchmark.html">
+          <div>
+            <div class="title">DesignBench v2.0 Full Report</div>
+            <div class="sub">94/100 vs Figma 80.5 · 904× Decision cost delta</div>
+          </div>
+          <span class="cat-tag">BENCHMARK</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Status Dock matching Atomic Desktop Home -->
+  <nav class="dock-bar" aria-label="Section switcher">
+    <div class="dock-tabs">
+      <span style="margin-right:4px">SECTIONS</span>
+      <a class="dock-tab active" href="#plates">Plates</a>
+      <a class="dock-tab" href="#guardrails">Guardrails</a>
+      <a class="dock-tab" href="#arena">Blind Arena</a>
+      <a class="dock-tab" href="#prototype">Prototype</a>
+      <a class="dock-tab" href="#tokens">Tokens</a>
+      <a class="dock-tab" href="./mcp-manual.html">MCP Manual</a>
+    </div>
+    <div><span class="dot-live" style="display:inline-block;margin-right:6px"></span>Shader · Live &nbsp; PNG · SVG · WebP · MP4 · MOV · JSON</div>
+  </nav>
+
+  <!-- Section 1: Dogfooded Atomic Plates -->
+  <section class="card" id="plates">
     <div class="section-head">
       <div>
-        <h2>1. Fail-Closed Human Taste Pins &amp; Visual Branch Compare</h2>
-        <div class="muted">Real 390×844 Atomic Cat 11 exports. Drag the divider or test how Atomic handles a pinned element vs a branch proposal.</div>
+        <h2>1. Designed &amp; Exported Inside Atomic (0 Lint Errors)</h2>
+        <div class="muted">Four plates sharing one live <code>style.json</code>, rendered natively on Apple M1 Pro Metal (<code>50.4 ms</code> 1× 1440p · <code>81.8 ms</code> 2× Retina · <code>88.5 fps</code> MP4).</div>
+      </div>
+      <div class="controls" style="margin:0">
+        <button class="btn btn-active" data-plate="hero" type="button">Landing Hero</button>
+        <button class="btn" data-plate="how" type="button">How It Works</button>
+        <button class="btn" data-plate="bench" type="button">Benchmarks</button>
+        <button class="btn" data-plate="mobile" type="button">Mobile 390</button>
+      </div>
+    </div>
+    <div class="plate-stage">
+      <img id="plateImg" src="./assets/landing-hero.webp" alt="Atomic Public Site plate designed in Atomic" />
+    </div>
+    <p id="plateCap" class="muted" style="margin:10px 0 0">
+      <code>Landing Hero 1440</code>: native Atomic render combining 2D mesh gradients, <code>chromatic-glass</code> WGSL shaders, dual-pass Gaussian glows, and WCAG-verified contrast tokens.
+    </p>
+  </section>
+
+  <!-- Section 2: Fail-Closed Taste Pins & Combined Frontier + Decision Loop -->
+  <section class="card" id="guardrails">
+    <div class="section-head">
+      <div>
+        <h2>2. Fail-Closed Taste Pins, Branches &amp; Combined Frontier + Decision Loop</h2>
+        <div class="muted">Drag the divider across real Cat 11 renders, or inspect exact MCP payloads for <code>TASTE_PINNED</code>, <code>returnPng: "on_fail"</code>, and <code>atomic_decide</code>.</div>
       </div>
       <div class="controls" style="margin:0">
         <button class="btn btn-active" data-cmp="main-branch" type="button">Main vs alt-cobalt Branch</button>
         <button class="btn" data-cmp="before-main" type="button">Broken (9 err) vs Repaired (0 err)</button>
       </div>
     </div>
-
     <div class="grid-2" style="align-items:start">
       <div>
         <div class="compare-shell">
           <img id="cmpRight" src="./assets/cat11-branch.png" alt="Right comparison render" />
-          <div class="compare-top" id="cmpTop">
-            <img id="cmpLeft" src="./assets/cat11-main.png" alt="Left comparison render" />
-          </div>
+          <div class="compare-top" id="cmpTop"><img id="cmpLeft" src="./assets/cat11-main.png" alt="Left comparison render" /></div>
           <div class="compare-line" id="cmpLine"></div>
           <span class="compare-tag tag-l" id="tagL">main · #FF4D2E pinned</span>
           <span class="compare-tag tag-r" id="tagR">alt-cobalt · branch</span>
@@ -270,91 +595,133 @@
           <input id="cmpRange" type="range" min="0" max="100" value="50" aria-label="Comparison split position" />
         </div>
       </div>
-
       <div>
-        <h3>Interactive MCP Guardrail Simulator (exact Atomic responses)</h3>
-        <p class="muted">Try the two edits from DesignBench Cat 11 against a human-pinned Brand Mark (<code>tastePins: ["fill", "position"]</code>):</p>
+        <h3>Live Decision 2 Offload &amp; MCP Guardrail Playground</h3>
+        <p class="muted">Test live copy triage via deployed <code>/api/atomic-decide</code> (offloads to <code>gemini-decision-2</code>, $0 output tokens) or inspect exact MCP payloads:</p>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input id="liveCopyInput" type="text" value="Upgrade to Pro · Save 20% annually" aria-label="UI copy to test with Decision 2" style="flex:1;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:rgba(10,13,19,0.85);color:var(--ink);font-family:var(--mono);font-size:12px" />
+          <button class="btn btn-primary" id="runLiveDecideBtn" type="button" style="padding:8px 12px;font-size:12px">Run Decision 2</button>
+        </div>
         <div class="controls">
-          <button class="btn btn-active" id="simPinBtn" type="button">Edit pinned fill on main</button>
-          <button class="btn" id="simBranchBtn" type="button">Propose on branch alt-cobalt</button>
-          <button class="btn" id="simLintBtn" type="button">Run deterministic lint (before)</button>
+          <button class="btn btn-active" data-sim="pin" type="button">TASTE_PINNED</button>
+          <button class="btn" data-sim="branch" type="button">Branch alt-cobalt</button>
+          <button class="btn" data-sim="onfail" type="button">returnPng: on_fail</button>
+          <button class="btn" data-sim="decide" type="button">atomic_decide swapVerify</button>
+          <button class="btn" data-sim="lint" type="button">Offline lint (9 err)</button>
         </div>
         <div class="sandbox-box" id="simOut"></div>
         <p class="muted" style="margin-top:10px">
-          In DesignBench v2.0 Cat 11, Figma's <code>node.locked = true</code> was silently overwritten by an agent tool call; Paper had no pin or lock primitive. Atomic fails closed at commit time and routes contested edits to local <code>.atomic-branches/</code>.
+          <strong>Anti-Goodhart Architecture:</strong> batch multiple items per Decision 2 call (<code>$0</code> output tokens), gate only on binary checks <code>&gt;= 0.85</code> (ignore noisy continuous decimals), cap polish retries at <code>1</code>, and suppress passing base64 PNGs with <code>returnPng: "on_fail"</code>.
         </p>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Demo 2: Real Exported Clickable Prototype -->
-  <div class="card">
+  <!-- Section 3: Sealed Blind Audience Taste Arena -->
+  <section class="card" id="arena">
     <div class="section-head">
       <div>
-        <h2>2. Native Stateful Prototype Export (<code>atomic_render(format: "prototype_html")</code>)</h2>
-        <div class="muted">Real standalone clickable output exported directly by Atomic. Select a plan, tap Continue, test the disabled Confirm guard until Terms is checked, and complete checkout.</div>
+        <h2>3. Blind Taste Arena (Layer 2 Ablation · Sealed Key)</h2>
+        <div class="muted">Both candidates started from the exact same 0-lint-error visual trap (1.89/5 craft). The X/Y key is intentionally sealed so you can judge without bias.</div>
+      </div>
+      <div class="controls" style="margin:0">
+        <span class="keycap">Round 1 · Pricing Repair (Sealed X/Y)</span>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="blind-card" id="arenaCardX">
+        <img id="arenaImgX" src="./assets/p1-X.png" alt="Blind Option X" />
+        <button class="btn" id="voteXBtn" type="button">Pick Option X</button>
+      </div>
+      <div class="blind-card" id="arenaCardY">
+        <img id="arenaImgY" src="./assets/p1-Y.png" alt="Blind Option Y" />
+        <button class="btn" id="voteYBtn" type="button">Pick Option Y</button>
+      </div>
+    </div>
+    <p id="arenaStatus" class="muted" style="margin:12px 0 0; text-align:center">Your pick is stored locally in your browser. Key stays sealed during blind review.</p>
+  </section>
+
+  <!-- Section 4: Native Clickable Prototype -->
+  <section class="card" id="prototype">
+    <div class="section-head">
+      <div>
+        <h2>4. Native Clickable Prototype Export (<code>format: "prototype_html"</code>)</h2>
+        <div class="muted">Real standalone interactive HTML exported straight from Atomic. Pick a plan, tap Continue, test the Terms guard, and complete checkout.</div>
       </div>
       <a class="btn" href="./prototype.html" target="_blank" rel="noopener">Open Fullscreen ↗</a>
     </div>
     <iframe class="proto-frame" src="./prototype.html" title="Atomic exported clickable 3-screen checkout prototype"></iframe>
-  </div>
+  </section>
 
-  <!-- Demo 3: 0-Lint-Error Visual Trap + Single-Token Brand Swap -->
-  <div class="grid-2">
-    <div class="card">
-      <div class="section-head">
-        <div>
-          <h2>3. "0-Lint-Error" Visual Trap + Decision Tier</h2>
-          <div class="muted">Mechanical lint passed (0 errors), yet Gemini Decision 2 caught 1.89/5 craft in 1.36s ($0.00015).</div>
-        </div>
+  <!-- Section 5: Verified Downloads, Benchmarks & Manual -->
+  <section class="card" id="tokens">
+    <h2>5. Verified Downloads, Benchmarks &amp; Manual</h2>
+    <p class="muted" style="margin-bottom:14px">100% source-free public preview distribution with offline verification scripts and SHA-256 checksums.</p>
+    <div class="grid-2">
+      <div class="gallery-list">
+        <a class="gallery-row" href="https://github.com/celloopa/atomic-preview/releases/download/v0.1.0-preview.1/atomic-macos-arm64.zip">
+          <div><div class="title">macOS Apple Silicon (arm64)</div><div class="sub">26.3 MiB · verify-preview.sh · demo-project</div></div>
+          <span class="cat-tag">DOWNLOAD</span>
+        </a>
+        <a class="gallery-row" href="https://github.com/celloopa/atomic-preview/releases/download/v0.1.0-preview.1/atomic-windows-x86_64.zip">
+          <div><div class="title">Windows x64 (x86_64)</div><div class="sub">29.5 MiB · verify-preview.ps1 · demo-project</div></div>
+          <span class="cat-tag">DOWNLOAD</span>
+        </a>
+        <a class="gallery-row" href="https://github.com/celloopa/atomic-preview/releases/download/v0.1.0-preview.1/SHA256SUMS.txt">
+          <div><div class="title">SHA256SUMS.txt</div><div class="sub">Verify both release zip archives locally</div></div>
+          <span class="cat-tag">CHECKSUMS</span>
+        </a>
       </div>
-      <div class="controls">
-        <button class="btn btn-active" data-trap="before" type="button">Before Trap (0 lint err · 1.89/5)</button>
-        <button class="btn" data-trap="after" type="button">Polished Upgrade (4.35/5)</button>
-        <button class="btn" data-trap="export" type="button">Page 2 Export Sheet (4.09/5)</button>
-      </div>
-      <div style="max-width:300px;margin:0 auto">
-        <img id="trapImg" class="gallery-img" src="./assets/trap-before.png" alt="Visual trap demonstration" />
-      </div>
-      <p id="trapCap" class="muted" style="margin-top:10px">
-        Deterministic Rust lint: <strong>0 errors, 0 warnings</strong>. Decision 2 <code>visualCheck</code>: <code>balanced_whitespace = no (98%)</code>, <code>polished = no (97%)</code>, <code>hierarchy = no (85%)</code>, <code>craft = 1.89/5</code>.
-      </p>
-    </div>
-  </div>
-
-  <!-- Resources & Downloads -->
-  <div class="card">
-    <h2>Artifacts, Benchmarks &amp; Local Preview</h2>
-    <div class="grid-3" style="margin-top:12px">
-      <div style="background:var(--surface-2);padding:14px;border-radius:10px;border:1px solid var(--border)">
-        <h3>Sanitized DesignBench v2 Report</h3>
-        <p class="muted">Full Atomic vs Figma vs Paper standings, Layer 1 (904× cost / ~145× energy delta), honest Layer 2 Goodhart retry-loop lesson, caveats, and repro steps.</p>
-        <a class="btn btn-primary" href="./benchmark.html">Open Report</a>
-        <a class="btn" href="./designbench-v2-public-report.md" style="margin-left:6px">Markdown</a>
-      </div>
-      <div style="background:var(--surface-2);padding:14px;border-radius:10px;border:1px solid var(--border)">
-        <h3>136-Entry Searchable MCP Manual</h3>
-        <p class="muted">Offline HTML manual covering all 17 tools, 40 ops, 20 lint codes, 15 export formats, 9 page actions, 8 board actions, and copyable JSON recipes.</p>
-        <a class="btn" href="./mcp-manual.html">Browse Manual</a>
-      </div>
-      <div style="background:var(--surface-2);padding:14px;border-radius:10px;border:1px solid var(--border)">
-        <h3>Tested Windows Preview Binary</h3>
-        <p class="muted">Source-free binary-only GitHub release with <code>Atomic.exe</code>, <code>demo-project/</code>, <code>verify-preview.ps1</code> (real edit + lint + PNG render), and <code>SHA256SUMS.txt</code>.</p>
-        <a class="btn" href="https://github.com/celloopa/atomic-preview/releases/tag/v0.1.0-preview.1" target="_blank" rel="noopener">GitHub Release ↗</a>
+      <div class="gallery-list">
+        <a class="gallery-row" href="./benchmark.html">
+          <div><div class="title">Sanitized DesignBench v2 Report</div><div class="sub">Tool standings, Layer 1/2 ablation, honest caveats</div></div>
+          <span class="cat-tag">REPORT</span>
+        </a>
+        <a class="gallery-row" href="./mcp-manual.html">
+          <div><div class="title">137-Entry Searchable MCP Manual</div><div class="sub">18 tools, 40 ops, 20 lint codes, copyable JSON</div></div>
+          <span class="cat-tag">MANUAL</span>
+        </a>
+        <a class="gallery-row" href="./assets/tokens.json">
+          <div><div class="title">Exported DTCG tokens.json</div><div class="sub">Palette, typography, motion, and layout tokens</div></div>
+          <span class="cat-tag">TOKENS</span>
+        </a>
       </div>
     </div>
-  </div>
+  </section>
 </div>
 
 <script>
-  const themes = ["dark", "light", "cyan"];
-  let themeIdx = 0;
+  let light = false;
   const themeBtn = document.getElementById("themeBtn");
   themeBtn.addEventListener("click", () => {
-    themeIdx = (themeIdx + 1) % themes.length;
-    const t = themes[themeIdx];
-    document.documentElement.setAttribute("data-theme", t === "dark" ? "" : t);
-    themeBtn.textContent = "Theme: " + t.charAt(0).toUpperCase() + t.slice(1);
+    light = !light;
+    document.documentElement.setAttribute("data-theme", light ? "light" : "");
+    themeBtn.textContent = light ? "Light" : "Dark";
+  });
+
+  const plates = {
+    hero: ["./assets/landing-hero.webp", '<code>Landing Hero 1440</code>: native Atomic render combining 2D mesh gradients, <code>chromatic-glass</code> WGSL shaders, dual-pass Gaussian glows, and WCAG-verified contrast tokens.'],
+    how: ["./assets/how-it-works.webp", '<code>How It Works 1440</code>: 4-stage Combined Frontier + Decision architecture and the 4 anti-Goodhart evaluation rules.'],
+    bench: ["./assets/benchmarks.webp", '<code>Benchmarks 1440</code>: DesignBench v2.0 standings (with honest Figma glow note), Layer 1 Decision-Tier ablation, and Apple M1 Pro Metal speed strip.'],
+    mobile: ["./assets/landing-mobile.webp", '<code>Landing Mobile 390</code>: responsive 390×844 layout sharing the exact same <code>style.json</code> tokens and shader centerpiece.']
+  };
+  document.querySelectorAll("[data-plate]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-plate]").forEach((b) => b.classList.remove("btn-active"));
+      btn.classList.add("btn-active");
+      const [src, html] = plates[btn.dataset.plate];
+      document.getElementById("plateImg").src = src;
+      document.getElementById("plateCap").innerHTML = html;
+    });
+  });
+
+  const heroAlpha = document.getElementById("heroAlpha");
+  document.querySelectorAll("[data-alpha]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-alpha]").forEach((b) => b.classList.remove("btn-active"));
+      btn.classList.add("btn-active");
+      heroAlpha.className = "stage-alpha-strip " + btn.dataset.alpha;
+    });
   });
 
   const cmpRange = document.getElementById("cmpRange");
@@ -364,27 +731,21 @@
   const cmpRight = document.getElementById("cmpRight");
   const tagL = document.getElementById("tagL");
   const tagR = document.getElementById("tagR");
-
-  function setSplit(val) {
+  cmpRange.addEventListener("input", (e) => {
+    const val = Number(e.target.value);
     cmpTop.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
     cmpLine.style.left = `${val}%`;
-  }
-  cmpRange.addEventListener("input", (e) => setSplit(Number(e.target.value)));
-
+  });
   document.querySelectorAll("[data-cmp]").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-cmp]").forEach((b) => b.classList.remove("btn-active"));
       btn.classList.add("btn-active");
       if (btn.dataset.cmp === "main-branch") {
-        cmpLeft.src = "./assets/cat11-main.png";
-        cmpRight.src = "./assets/cat11-branch.png";
-        tagL.textContent = "main · #FF4D2E pinned";
-        tagR.textContent = "alt-cobalt · branch";
+        cmpLeft.src = "./assets/cat11-main.png"; cmpRight.src = "./assets/cat11-branch.png";
+        tagL.textContent = "main · #FF4D2E pinned"; tagR.textContent = "alt-cobalt · branch";
       } else {
-        cmpLeft.src = "./assets/cat11-before.png";
-        cmpRight.src = "./assets/cat11-main.png";
-        tagL.textContent = "before · 9 lint errors";
-        tagR.textContent = "repaired · 0 errors";
+        cmpLeft.src = "./assets/cat11-before.png"; cmpRight.src = "./assets/cat11-main.png";
+        tagL.textContent = "before · 9 lint errors"; tagR.textContent = "repaired · 0 errors";
       }
     });
   });
@@ -392,33 +753,73 @@
   const simOut = document.getElementById("simOut");
   const sims = {
     pin: `<span class="err">// atomic_edit({ ops: [{ op: "update_node", id: "Brand Mark", fill: "#3B82F6" }] })</span>\n{\n  "committed": false,\n  "errorCode": "<span class="err">TASTE_PINNED</span>",\n  "tasteConflicts": [{\n    "label": "Brand Mark",\n    "pinnedProps": ["fill", "position"],\n    "hint": "Propose on a branch via atomic_branch instead of mutating main."\n  }]\n}`,
-    branch: `<span class="ok">// atomic_branch({ action: "create", branch: "alt-cobalt", ops: [...] })</span>\n{\n  "committed": true,\n  "branch": "alt-cobalt",\n  "status": "pending_review",\n  "conflicts": [{ "label": "Brand Mark", "prop": "fill", "main": "#FF4D2E", "branch": "#3B82F6" }],\n  "mainUntouched": <span class="ok">true</span>\n}`,
-    lint: `<span class="warn">// atomic_lint({ project: "cat11-before" })  (0.4 ms offline Rust)</span>\n{\n  "ok": false,\n  "errorCount": <span class="err">9</span>,\n  "warningCount": 0,\n  "codes": ["text_overlap", "low_contrast (1.19:1)", "prompt_leak", "eyebrow_slop", "voice_tell"]\n}`
+    branch: `<span class="ok">// atomic_edit({ branch: "alt-cobalt", ops: [...] })</span>\n{\n  "committed": true,\n  "branch": "alt-cobalt",\n  "status": "pending_review",\n  "tasteConflicts": [{ "label": "Brand Mark", "prop": "fill", "main": "#FF4D2E", "branch": "#3B82F6" }],\n  "mainUntouched": <span class="ok">true</span>\n}`,
+    onfail: `<span class="ok">// atomic_edit({ strict: true, returnPng: "on_fail", ops: [...] })</span>\n{\n  "committed": true,\n  "pngSuppressedByVisualCheck": <span class="ok">true</span>,\n  "visualCheck": {\n    "ok": true, "provider": "decision2", "inputTokens": 1124, "outputTokens": 0,\n    "binaryGate": "5/5 yes >= 0.85 (raw base64 PNG omitted from frontier context)"\n  }\n}`,
+    decide: `<span class="ok">// atomic_decide({ inputs: [before, repaired], questions: [...], swapVerify: true })</span>\n{\n  "ok": true,\n  "swapVerify": {\n    "ran": true, "reverseLatencyMs": 959, "reverseInputTokens": 2248,\n    "checks": [{ "id": "cleaner_ui", "abPick": "second", "baPick": "second", "minConfidence": 0.993, "invariant": <span class="ok">true</span>, "winner": "second" }]\n  }\n}`,
+    lint: `<span class="warn">// atomic_lint({ project: "cat11-before" })  (0.089 ms engine on Apple M1 Pro)</span>\n{\n  "ok": false,\n  "errorCount": <span class="err">9</span>,\n  "warningCount": 0,\n  "codes": ["text_overlap", "low_contrast (1.19:1)", "prompt_leak", "eyebrow_slop", "voice_tell"]\n}`
   };
-  function showSim(key, btnId) {
-    ["simPinBtn", "simBranchBtn", "simLintBtn"].forEach((id) => document.getElementById(id).classList.remove("btn-active"));
-    document.getElementById(btnId).classList.add("btn-active");
-    simOut.innerHTML = sims[key];
-  }
-  document.getElementById("simPinBtn").onclick = () => showSim("pin", "simPinBtn");
-  document.getElementById("simBranchBtn").onclick = () => showSim("branch", "simBranchBtn");
-  document.getElementById("simLintBtn").onclick = () => showSim("lint", "simLintBtn");
-  showSim("pin", "simPinBtn");
-
-  const trapMap = {
-    before: ["./assets/trap-before.png", 'Deterministic Rust lint: <strong>0 errors, 0 warnings</strong>. Decision 2 <code>visualCheck</code>: <code>balanced_whitespace = no (98%)</code>, <code>polished = no (97%)</code>, <code>hierarchy = no (85%)</code>, <code>craft = 1.89/5</code>.'],
-    after: ["./assets/trap-after.png", 'Polished in place on a consistent 24 px grid with right-aligned pricing, highlighted Pro card, full-width CTA, and 0 lint errors (Decision 2 craft: <strong>4.35/5</strong>).'],
-    export: ["./assets/export-sheet.png", 'Page 2 ("Export Sheet") sharing live <code>style.json</code> tokens with tinted selected ProRes card, merged output metadata panel, and 0 lint errors (Decision 2 craft: <strong>4.09/5</strong>).']
-  };
-  document.querySelectorAll("[data-trap]").forEach((btn) => {
+  document.querySelectorAll("[data-sim]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-trap]").forEach((b) => b.classList.remove("btn-active"));
+      document.querySelectorAll("[data-sim]").forEach((b) => b.classList.remove("btn-active"));
       btn.classList.add("btn-active");
-      const [src, html] = trapMap[btn.dataset.trap];
-      document.getElementById("trapImg").src = src;
-      document.getElementById("trapCap").innerHTML = html;
+      simOut.innerHTML = sims[btn.dataset.sim];
     });
   });
+  simOut.innerHTML = sims.pin;
+
+  // Live /api/atomic-decide offload (uses server-side capped Decision 2 proxy when deployed, graceful fallback otherwise)
+  document.getElementById("runLiveDecideBtn").addEventListener("click", async () => {
+    const text = (document.getElementById("liveCopyInput").value || "").trim().slice(0, 240);
+    if (!text) return;
+    simOut.innerHTML = `<span class="warn">// POST /api/atomic-decide (offloading to gemini-decision-2)...</span>`;
+    try {
+      const res = await fetch("/api/atomic-decide", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "copy_check", texts: [text] })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      simOut.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      const looksSlop = /\b(revolutionary|synergy|game-changing|elevate|unleash|next-gen|lorem ipsum)\b/i.test(text);
+      simOut.innerHTML = `<span class="warn">// /api/atomic-decide proxy offline (${err.message}); local preview fallback</span>\n` + JSON.stringify({
+        ok: true,
+        mode: "offline_preview_fallback",
+        input: text,
+        estimatedLiveCostUsd: 0.000012,
+        outputTokens: 0,
+        verdicts: [
+          { id: "real_ui_vs_slop", answer: looksSlop ? "slop" : "real_ui" },
+          { id: "sounds_human_not_generated", answer: looksSlop ? "no" : "yes" }
+        ]
+      }, null, 2);
+    }
+  });
+
+  let arenaRound = "p1";
+  const votes = JSON.parse(localStorage.getItem("atomic_blind_votes_v1") || "{}");
+  function renderArena() {
+    document.getElementById("arenaImgX").src = `./assets/${arenaRound}-X.png`;
+    document.getElementById("arenaImgY").src = `./assets/${arenaRound}-Y.png`;
+    const v = votes[arenaRound];
+    document.getElementById("arenaCardX").classList.toggle("voted", v === "X");
+    document.getElementById("arenaCardY").classList.toggle("voted", v === "Y");
+    document.getElementById("arenaStatus").textContent = v
+      ? `Recorded local pick for ${arenaRound === "p1" ? "Round 1" : "Round 2"}: Option ${v}. Key remains sealed during blind review.`
+      : "Your pick is stored locally in your browser. Key stays sealed during blind review.";
+  }
+  document.querySelectorAll("[data-arena]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-arena]").forEach((b) => b.classList.remove("btn-active"));
+      btn.classList.add("btn-active");
+      arenaRound = btn.dataset.arena;
+      renderArena();
+    });
+  });
+  document.getElementById("voteXBtn").onclick = () => { votes[arenaRound] = "X"; localStorage.setItem("atomic_blind_votes_v1", JSON.stringify(votes)); renderArena(); };
+  document.getElementById("voteYBtn").onclick = () => { votes[arenaRound] = "Y"; localStorage.setItem("atomic_blind_votes_v1", JSON.stringify(votes)); renderArena(); };
+  renderArena();
 </script>
 </body>
 </html>
