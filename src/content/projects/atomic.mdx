@@ -1,6 +1,7 @@
 ---
 title: Atomic
 description: "A native vector and UI design studio in Rust with an MCP interface for structured edits, fast linting, and deterministic PNG renders. Preview in progress."
+url: https://cello.design/atomic/
 techStack:
   - Rust
   - MCP
@@ -46,6 +47,14 @@ Every Atomic project is a local folder containing its scene JSON, color palette,
 - Deterministic renders: `atomic_render` produces crisp PNGs from the same rendering path used by the desktop window, including custom project fonts staged in the folder.
 - Human pins: manual adjustments stay pinned so automated passes never overwrite intentional layout choices.
 
-## Preview status
+## Preview and benchmark
 
-Atomic is a preview in daily use across my own projects, including design plates for this site.
+<figure>
+  <video controls preload="none" poster="/media/demos/atomic-designbench-demo-poster.webp" style="width:100%;height:auto;display:block">
+    <source src="/media/demos/atomic-designbench-demo.webm" type="video/webm" />
+    <source src="/media/demos/atomic-designbench-demo.mp4" type="video/mp4" />
+    <track kind="captions" srclang="en" label="English" src="/media/demos/atomic-designbench-demo.vtt" default />
+  </video>
+</figure>
+
+Try the [Atomic public preview](/atomic/) or inspect the [DesignBench v2 benchmark](/atomic/benchmark.html) and [MCP manual](/atomic/mcp-manual.html). Atomic is in daily use across my own projects, including design plates for this site.
