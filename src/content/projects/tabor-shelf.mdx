@@ -1,0 +1,110 @@
+---
+title: Tabor Shelf
+description: Tabor Shelf is an open-source reference shelf that you and your AI agents share. Save a link with one note, and any agent you connect can find it later. It runs on your own computer, and it's MIT licensed.
+url: https://tabor.cello.design
+github: https://github.com/celloopa/tabor-shelf
+techStack:
+  - TypeScript
+  - Node
+  - Hono
+  - MCP
+  - Docker
+role: Designer and owner
+engagement: My project · Open source since December 2026
+highlights:
+  - One shelf for links, ideas, research pages and files, each with a note on why it matters
+  - Any agent that speaks MCP can save to it and search it
+  - A fresh install calls no outside model
+  - A suggestion from an agent waits until you keep it
+  - MIT licensed, and it installs from one prompt
+summary:
+  - label: Problem
+    value: "I switch between Claude, Codex and Gemini, and each one starts with no memory of what the last one read."
+  - label: Key decision
+    value: "Every saved item keeps the note you wrote about why it matters, and agents work from those notes."
+  - label: Shipped
+    value: "Public on GitHub under MIT, with a landing page and docs at tabor.cello.design."
+  - label: Tools
+    value: "TypeScript, Node 24, Hono, a local search model, MCP, Docker Compose."
+featured: false
+complete: true
+order: 2
+---
+
+Save a link with one note, and every AI agent you connect can find it later.
+
+## Why did I build it?
+
+I switch between Claude, Codex and Gemini, and each one starts with no memory of what the last one read. With no shared place, every new chat needs the same links and the same explanation again.
+
+Tabor Shelf is one shelf they all read. I save a source once with a line in my own words. The next agent searches the shelf before it starts, and it works from my note.
+
+## What goes on the shelf?
+
+- Links: posts, videos, articles and repos, each with a note on why it matters.
+- Ideas: plain text with no link.
+- Pages: research with evidence and sources, or a report too long for a chat.
+- Files: videos and images attached to an item.
+
+Every item keeps who saved it and the note they wrote. When an agent suggests a link or an idea, it waits for you to keep it.
+
+## How does an agent use it?
+
+The shelf speaks MCP, the standard way AI apps reach outside tools. An agent can save, search by words or by meaning, load your notes on a topic before it starts, and record which items a finished piece of work drew on.
+
+A later correction attaches to the original source, so the next reader sees both. The Wiki shows linked subjects three ways: Feed groups sources by subject, Map draws which subjects share a source, and Time puts them in date order.
+
+There's a command line too. `shelf save`, `shelf search` and `shelf recent` do the same jobs from a terminal.
+
+## How do you try it today?
+
+It stands alone. You can run Tabor Shelf with nothing else of mine installed.
+
+You need Linux or macOS (Windows works through WSL), git, curl, Node 24 or newer and pnpm 11. Allow about 1.5 GB of disk, and several minutes for the first install.
+
+The short way is one prompt. Open the install prompt in the repo and paste it into Claude Code, Codex or any agent with a shell. It clones the repo, installs the shelf, connects itself and saves one test item. It asks before it installs system software or replaces anything.
+
+To do it by hand, run these three commands:
+
+```bash
+git clone https://github.com/celloopa/tabor-shelf.git
+cd tabor-shelf
+scripts/install.sh
+```
+
+Keep that terminal open. In a second one, check the shelf and make your first save:
+
+```bash
+source ~/.local/share/tabor/env
+pnpm -s tabor doctor
+pnpm -s shelf save 'My first reference' --note 'saved from my laptop'
+pnpm -s shelf search reference
+```
+
+The installer prints a command that connects Claude Code. Run it, then ask Claude to save a link and find it again. The README covers Docker Compose for a server, and the docs cover connecting claude.ai, ChatGPT and Gemini.
+
+## What stays on your computer?
+
+A fresh install calls no outside model. Search runs on a small model that downloads once and stays on your machine. Your data sits in one folder: a database, your files and your keys.
+
+Setup makes two keys. The owner key is yours, for signing in to the shelf's page. The agent key is limited, and it's the one you hand to an agent.
+
+Two extras are off until you turn them on. One writes short descriptions of saved items using a model endpoint you choose. The other is a curator that proposes boards and waits for your approval before it files anything.
+
+## Demo
+
+<figure>
+  <video controls preload="none" poster="/media/demos/tabor-shelf-demo-poster.webp" style="width:100%;height:auto;display:block">
+    <source src="/media/demos/tabor-shelf-demo.webm" type="video/webm" />
+    <source src="/media/demos/tabor-shelf-demo.mp4" type="video/mp4" />
+    <track kind="captions" srclang="en" label="English" src="/media/demos/tabor-shelf-demo.vtt" default />
+  </video>
+</figure>
+
+## Where does it stand?
+
+Tabor Shelf is public and MIT licensed. On every push, GitHub installs it from scratch on a fresh Ubuntu machine, saves an item, attaches files and reads them back, all inside ten minutes.
+
+I haven't yet watched someone outside my own setup install it from the README. If you try it and something breaks, the repo's issues page is the place to tell me.
+
+This page covers what's in the public repo today. My own Tabor has pieces I'm still building in private, and I'll add them here when they're public.

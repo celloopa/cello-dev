@@ -82,6 +82,7 @@ const explorations = defineCollection({
 		// A clip (.mp4 or .webm) under /explorations/; a .webm or .mp4 beside it with the same name is used too.
 		media: z.string().regex(/^\/explorations\/.+\.(?:mp4|webm)$/).optional(),
 		poster: z.string().regex(/^\/explorations\/.+\.(?:webp|jpe?g|png)$/),
+		url: z.url().optional(),
 	}),
 });
 

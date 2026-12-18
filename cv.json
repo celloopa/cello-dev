@@ -6,7 +6,7 @@
     "email": "cello@cello.design",
     "phone": "",
     "url": "https://cello.design",
-    "summary": "Product designer and design engineer focused on design systems and human-centered AI tools. I build and run what I design: deterministic code does everything it can, the model gets the smallest trustworthy job, and human approval sits where the consequences are. Recent work includes an AI video pipeline for Asheville Dispensary, where a weekly product story that took seven tools and a few hours now arrives as a draft for review; Ghosted, my AI resume-tailoring product, which 38 people have tested since October 8, 2026 and 15 used in the last month (as of December 4, 2026); and a Payload CMS that two non-technical editors run every day.",
+    "summary": "Product designer and design engineer focused on design systems and human-centered AI tools. I build and run what I design: deterministic code does everything it can, the model gets the smallest trustworthy job, and human approval sits where the consequences are. Recent work includes Ghosted, my AI resume-tailoring product with 39 invited beta testers (34 active, 22 who have tailored at least one job across 151 tailored jobs, and 2,375 passing automated tests as of December 15, 2026); Tabor Shelf, an open-source reference shelf for people and agents; an AI video pipeline for Asheville Dispensary; and a Payload CMS that two non-technical editors run every day.",
     "location": {
       "address": "",
       "postalCode": "",
@@ -45,7 +45,7 @@
         "The Green Phial: redesigned and maintained the WordPress storefront, translating brand direction into responsive, accessible front-end implementation with improved performance and SEO.",
         "Accessibility consulting: improved WCAG 2.1 compliance for multiple organizations, including River Phoenix Center for Peacebuilding, covering screen-reader behavior, keyboard navigation, and performance.",
         "Legal Impact for Chickens: built secure internal tooling for data-management workflows, handling confidential materials with discretion.",
-        "Ghosted (my product, since January 2026): designed and run an AI resume-tailoring product that 38 people have tested since October 8, 2026, and 15 used in the last month (as of December 4, 2026), with their feedback shaping each release."
+        "Ghosted (my product, since January 2026): designed and run an AI resume-tailoring product with 39 invited beta testers (34 active, 22 who have tailored 151 jobs, 13 who marked an application sent, and 2,375 passing automated tests as of December 15, 2026), with their feedback shaping each release."
       ]
     },
     {
@@ -264,11 +264,11 @@
   "projects": [
     {
       "name": "Ghosted",
-      "description": "My AI resume-tailoring product, tested by 38 people since October 8, 2026, 15 of them in the last month (as of December 4, 2026): a live resume you edit by chatting, where every AI change is a proposal you keep or reject.",
+      "description": "My AI resume-tailoring product, with 39 invited beta testers (34 active, 22 who tailored 151 jobs, and 2,375 passing automated tests as of December 15, 2026): connected agents propose changes for review, while in-app chat saves directly with Undo and History.",
       "highlights": [
-        "Designed a live React + Typst resume canvas where every AI edit lands as a highlighted, versioned proposal the person keeps, rejects, or fixes by clicking the line.",
+        "Designed a live React + Typst resume canvas where connected agents propose highlighted edits for review, and in-app chat saves directly with Undo and History.",
         "Designed Fit and Research from three prototypes tested on a real job: a one-line read, proof-first checklists, and research links that come only from real searches, never typed by the AI.",
-        "Built the brand and motion system from the product's yellow highlight, which only ever means \"the AI changed this\", and a scroll-driven showcase landing page (Lighthouse mobile 93 → 98, JavaScript 288 → 81 kB).",
+        "Built the brand and motion system from the product's yellow highlight, which only ever means \"the AI changed this\", and a scroll-driven landing page (Lighthouse mobile 93 → 98, JavaScript 288 → 81 kB).",
         "Logged 70 production releases in the first four days, most traced to tester feedback; a phone focus pass moved the resume from 522 px to 233 px down the first screen.",
         "Designed a guided walkthrough over the live app, a first-resume interview for students, and Spanish CVs for Latin America."
       ],
@@ -284,6 +284,30 @@
       ],
       "startDate": "2026-01",
       "url": "https://ghosted.cello.design",
+      "type": "application"
+    },
+    {
+      "name": "Tabor Shelf",
+      "description": "Open-source (MIT) reference shelf for people and coding agents, searchable from the browser, terminal, or MCP.",
+      "highlights": [
+        "Standalone self-hosted core at tabor.cello.design with MIT source on GitHub.",
+        "Plain-file research pages and citations shared across Claude, Codex, and Gemini."
+      ],
+      "keywords": ["TypeScript", "MCP", "Open Source", "Knowledge Tools"],
+      "startDate": "2026-12",
+      "url": "https://tabor.cello.design",
+      "type": "application"
+    },
+    {
+      "name": "Atomic",
+      "description": "Native vector and UI design studio in Rust with an MCP interface for structured edits, sub-millisecond structural lint, and deterministic PNG renders (preview).",
+      "highlights": [
+        "Plain local project files with staged fonts and human-pinned edits.",
+        "Deterministic desktop and headless MCP rendering across Windows and macOS."
+      ],
+      "keywords": ["Rust", "MCP", "Design Tools", "Headless Rendering"],
+      "startDate": "2026-12",
+      "url": "https://cello.design/projects/atomic/",
       "type": "application"
     }
   ]

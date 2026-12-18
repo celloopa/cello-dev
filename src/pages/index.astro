@@ -23,7 +23,7 @@ const hero = homePlace("hero");
 const linkedin = basics.profiles.find(({ network }) => network === "LinkedIn")?.url;
 
 const allProjects = await getCollection("projects");
-const HOME_ORDER = ["ghosted", "asheville-dispensary", "vegavengers"];
+const HOME_ORDER = ["ghosted", "tabor-shelf", "atomic", "how-i-work", "asheville-dispensary", "vegavengers"];
 const featuredProjects = HOME_ORDER.flatMap(id => allProjects.filter(p => p.id === id && p.data.complete));
 const posts = (await getCollection("blog"))
   .filter(post => !post.data.draft)
@@ -92,7 +92,7 @@ const homeDescription =
     title="Selected Case Studies"
     titleId="work-title"
     stop="Selected Case Studies"
-    intro="Work for clients and a product of my own."
+    intro="My own products and tools first, then client work."
     data-scene-focus
   >
       <PaintedPlace slot="background" {...homePlace("work")} />
@@ -112,7 +112,7 @@ const homeDescription =
           ))
         }
       </ol>
-      <div class="container view-all-row"><ArrowLink href="/projects/" class="view-all">All case studies</ArrowLink></div>
+      <div class="container view-all-row"><ArrowLink href="/projects/" class="view-all">All case studies</ArrowLink><ArrowLink href="/explorations/#sea-to-sky" class="view-all">Explorations &amp; Sea to Sky (desktop WIP)</ArrowLink></div>
       <Section id="parts" class="parts-strip container" title="Parts" titleId="home-parts-title" intro={homePartsIntro}>
         <div class="home-parts-grid">
           <PartCard part={parts[0]} source="home-parts" compact />
