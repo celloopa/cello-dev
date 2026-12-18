@@ -84,6 +84,15 @@ Running `(Image A, Image B)` and `(Image B, Image A)` in both orders on `gemini-
 | **Est. Compute Energy*** | **`~21.1 Wh`** | **`~37.3 Wh`** (`0.09 Wh` D2) | Extra frontier decode turns dominated energy |
 | **Pairwise Visual Check** | Page 1 tie (`4.29`); Page 2 `3.92` | Page 1 tie (`4.35`); **Page 2 invariant win (`4.09`)** | Higher Page 2 polish, at steep retry cost |
 
+### 3.4 How It Works: The Fixed Combined Frontier + Decision Architecture
+
+The Layer 1 and Layer 2 results directly shaped Atomic's **Combined Frontier + Decision Workflow**:
+
+1. **Deterministic Core (`<1 ms`, 100% offline):** Structural lint, WCAG AA contrast, overlap/clipping, human `tastePins` (`TASTE_PINNED`), and local branches run locally on every strict write.
+2. **Smart Vision-Skip (`returnPng: "on_fail"` on `atomic_create` / `atomic_edit`):** Renders the committed screen, runs one batched Decision 2 binary gate (`visual_hierarchy_clear`, `no_awkward_crop_or_clip`, `balanced_whitespace_and_alignment`, `looks_polished_not_slop`, `text_readable_at_glance`), and **omits the inline base64 PNG** from the MCP reply when every binary check passes at `>= 0.85` confidence. Raw images only enter the frontier model's context when a binary check fails.
+3. **General-Purpose Batch Evaluator (`atomic_decide`, 18th MCP tool):** Lets frontier agents evaluate batches of text strings, rendered project pages, or local media files in a single prefill-only call (`0` output tokens), with `swapVerify: true` for order-swap-invariant `(A, B)` / `(B, A)` pairwise checks.
+4. **Anti-Goodhart Rules:** (a) Batch multiple items per HTTP call, (b) gate only on high-confidence binary verdicts (`>= 0.85`) and ignore noisy continuous decimals like `3.97` vs `4.00`, (c) cap frontier polish retries at `1`, and (d) withhold passing PNGs via `returnPng: "on_fail"`.
+
 ---
 
 ## 4. Scope Limitations & Honest Caveats
@@ -108,7 +117,7 @@ cargo test --test oss_hygiene
 # 2. Build the native release binary
 cargo build --release --bin atomic
 
-# 3. Smoke-test stdio MCP (expect 17 tools and 6 embedded docs resources)
+# 3. Smoke-test stdio MCP (expect 18 tools and 6 embedded docs resources)
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"repro","version":"1"}}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
   | ./target/release/atomic --mcp
 ```
