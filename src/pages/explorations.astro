@@ -25,7 +25,7 @@ const kinds = ["all", "video", "code", "image"]
 const first = pieces[0];
 // The first row of frames is in the first view everywhere; later posters wait until scrolled to.
 const EAGER_FRAMES = 3;
-const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, ratio, url }) => ({ slug, title, kind, date: dateLabel, note, poster, sources, ratio, url: url ?? null }));
+const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, ratio }) => ({ slug, title, kind, date: dateLabel, note, poster, sources, ratio }));
 ---
 
 <SceneLayout
@@ -67,7 +67,6 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
           <Button variant="secondary" size="sm" data-step="1">Next →</Button>
           <Button variant="secondary" size="sm" data-replay hidden={!first.sources.length}>Replay</Button>
           <Button variant="secondary" size="sm" data-reel aria-pressed="false">Play all</Button>
-          <a class="xp-demo" data-demo href={first.url ?? "#"} target="_blank" rel="noopener noreferrer" hidden={!first.url}>Open live demo ↗</a>
         </div>
         </div>
       </div>
@@ -127,7 +126,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
 </SceneLayout>
 
 <script>
-  type Piece = { slug: string; title: string; kind: string; date: string; note: string; poster: string; sources: string[]; ratio: string; url: string | null };
+  type Piece = { slug: string; title: string; kind: string; date: string; note: string; poster: string; sources: string[]; ratio: string };
   const PIECES: Piece[] = JSON.parse(document.getElementById("xp-data")!.textContent!);
   const REEL = 7000;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -139,7 +138,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
 
   const frames = $(".xp-frames"), stage = $(".xp-stage"), openBtn = $<HTMLButtonElement>(".xp-open"), cap = $(".xp-cap"), bar = $(".xp-progress i"), col = $(".xp-stagecol");
   const dlg = $<HTMLDialogElement>(".xp-loupe"), big = $(".xp-big"), lcap = $(".xp-lcap"), rail = $(".xp-rail");
-  const reelBtn = $("[data-reel]"), replayBtn = $("[data-replay]"), demoLink = $<HTMLAnchorElement>("[data-demo]");
+  const reelBtn = $("[data-reel]"), replayBtn = $("[data-replay]");
   const mini = $(".xp-mini"), miniThumb = $<HTMLImageElement>(".xp-mini-thumb"), miniT = $(".xp-mini-t"), miniOpen = $(".xp-mini-open");
   bar.style.setProperty("--xp-reel", `${REEL}ms`);
   const all = [...frames.querySelectorAll<HTMLElement>(".xp-frame")];
@@ -195,7 +194,6 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     cap.innerHTML = `<div class="big num" style="--j:0">${pad(i + 1)}</div><div class="label" style="--j:1">${label(i)}</div>
       <h2 style="--j:2">${esc(p.title)}</h2><p class="note" style="--j:3">${esc(p.note)}</p>`;
     replayBtn.hidden = reduce || !p.sources.length;
-    if (p.url) { demoLink.href = p.url; demoLink.hidden = false; } else { demoLink.hidden = true; }
     ambient(p.poster);
     markLifted();
     if (share) history.replaceState(null, "", `#${p.slug}`);
@@ -355,7 +353,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
     const v = big.querySelector("video");
     if (v) { v.loop = true; v.preload = "auto"; if (!reduce) v.play().catch(() => {}); }
     lcap.innerHTML = `<div class="big num">${pad(i + 1)}</div><div class="label">${label(i)}</div>
-      <h2>${esc(p.title)}</h2><p class="note">${esc(p.note)}</p>${p.url ? `<p class="xp-ldemo"><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Open live demo ↗</a></p>` : ""}`;
+      <h2>${esc(p.title)}</h2><p class="note">${esc(p.note)}</p>`;
     const vis = visible();
     rail.querySelectorAll<HTMLElement>("button").forEach((b) => { b.setAttribute("aria-current", String(+b.dataset.i! === i)); b.hidden = !vis.includes(+b.dataset.i!); });
     history.replaceState(null, "", `#${p.slug}`);
@@ -592,9 +590,7 @@ const data = pieces.map(({ slug, title, kind, dateLabel, note, poster, sources, 
   /* Words wait for the frame to land. */
   .xp-cap > * { --enter-distance: var(--space-8); animation: enter-rise var(--motion-entry) var(--ease-out) both; animation-delay: calc(var(--motion-entry) * 0.5 + var(--j, 0) * var(--motion-stagger)); }
   .xp-ctlrow { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-12); align-items: center; }
-  .xp-ctlrow .button[hidden], .xp-demo[hidden] { display: none; }
-  .xp-demo, .xp-ldemo a { color: var(--text-accent); font: var(--weight-semibold) var(--type-small) / 1 var(--font-mono); text-decoration: underline; text-underline-offset: 0.2em; }
-  .xp-ldemo { margin: var(--space-12) 0 0; }
+  .xp-ctlrow .button[hidden] { display: none; }
 
   .xp-frames { --xp-col-gap: var(--space-16); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); gap: var(--space-16) var(--xp-col-gap); margin: 0; padding: 0; list-style: none; }
   .xp-frame[hidden] { display: none; }

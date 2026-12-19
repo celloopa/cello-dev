@@ -11,7 +11,7 @@ export const projectStories: Record<string, { problem: string; decision: string;
     nowName: "Ghosted",
     problem: "Tailoring a resume for every job is repetitive. An AI can do it faster, but only if you can see every change it made.",
     decision: "Make each edit a yellow proposal on the real resume, ready to keep, reject, or fix yourself.",
-    outcome: "39 people have been invited to test it, and 22 have tailored at least one job (as of December 15). Their reports set what I build next. I haven’t measured hiring outcomes.",
+    outcome: "38 people have tested it since October 8, and 15 used it in the last month (as of December 4). Their reports set what I build next. I haven’t measured hiring outcomes.",
     mark: "/images/project-marks/ghosted.svg",
   },
   vegavengers: {
